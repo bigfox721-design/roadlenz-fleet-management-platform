@@ -296,14 +296,14 @@ export function FleetMap({
           className="pointer-events-none absolute z-[750]"
           style={{
             /*
-             * The card is ~222px tall / 420px wide and is anchored by its
-             * bottom-centre point (the little pointer), centred over its marker.
+             * The card is ~215px tall / 492px wide and is anchored by its
+             * bottom-centre point, so it sits just above the selected marker.
              * Every edge is clamped so the card always stays fully inside the
              * map and clear of the right-hand control column (48px) and the
              * bottom-left legend (12px).
              */
-            left: `clamp(12px, ${Math.round(anchorPoint.x - 210)}px, max(12px, calc(100% - 468px)))`,
-            top: `clamp(236px, ${Math.round(anchorPoint.y - 14)}px, calc(100% - 24px))`,
+            left: `clamp(12px, ${Math.round(anchorPoint.x - 246)}px, max(12px, calc(100% - 540px)))`,
+            top: `clamp(228px, ${Math.round(anchorPoint.y - 14)}px, calc(100% - 24px))`,
             transform: "translateY(-100%)",
           }}
         >
