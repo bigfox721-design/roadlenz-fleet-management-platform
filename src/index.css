@@ -168,13 +168,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   border-radius: 9999px;
   border: 2px solid #fff;
   color: #fff;
-  font: 700 14px/1 var(--font-sans);
-  box-shadow: 0 2px 6px rgba(11, 31, 58, 0.45);
+  font: 700 12px/1 var(--font-sans);
+  box-shadow: 0 2px 6px rgba(11, 31, 58, 0.4);
 }
 
 .rl-s {
@@ -185,18 +185,16 @@
   background: #dc2626;
 }
 
-.rl-stop {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 4px;
+/* Intermediate recorded position: small circular dot, white ring, soft shadow.
+   Namespaced rl-trk-* so it cannot clash with the Live Fleet .rl-dot marker.
+   Replaces the old square "P" parking badge. */
+.rl-trk-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
   background: #1f6feb;
-  border: 1.5px solid #fff;
-  color: #fff;
-  font: 700 10px/1 var(--font-sans);
-  box-shadow: 0 1px 4px rgba(11, 31, 58, 0.4);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(11, 31, 58, 0.35);
 }
 
 .rl-gap {
@@ -257,4 +255,33 @@
   background: #1f6feb;
   border: 2px solid #fff;
   cursor: pointer;
+}
+
+/* Start / End location labels shown next to the endpoint markers */
+.leaflet-tooltip.rl-trk-label {
+  padding: 3px 7px;
+  border: 1px solid #dbe1ea;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(11, 31, 58, 0.16);
+  color: #0b1f3a;
+  white-space: nowrap;
+}
+
+.leaflet-tooltip.rl-trk-label::before {
+  display: none;
+}
+
+.rl-trk-label-title {
+  display: block;
+  font: 700 9px/1.3 var(--font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.rl-trk-label-sub {
+  display: block;
+  font: 600 11px/1.35 var(--font-sans);
+  color: #0b1f3a;
 }

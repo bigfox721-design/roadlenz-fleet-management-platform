@@ -4,7 +4,7 @@ import L from "leaflet";
 import { Map as LeafletMap } from "leaflet";
 import { CHENNAI_CENTER, CHENNAI_ZOOM } from "@/data/vehicles";
 import { fmtTime } from "@/lib/format";
-import type { GpsRecord, TrackHistory } from "@/data/trackHistory";
+import { haversineKm, type GpsRecord, type TrackHistory } from "@/data/trackHistory";
 
 export type MapType = "map" | "satellite";
 
@@ -13,17 +13,18 @@ export type MapType = "map" | "satellite";
 const endpointIcon = (kind: "S" | "E") =>
   L.divIcon({
     className: "rl-icon",
-    iconSize: [30, 30],
-    iconAnchor: [15, 15],
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
     html: `<div class="rl-endpoint rl-${kind.toLowerCase()}">${kind}</div>`,
   });
 
-const parkingIcon = () =>
+/** Small circular intermediate point (replaces the old square "P" badges). */
+const pointIcon = () =>
   L.divIcon({
     className: "rl-icon",
-    iconSize: [20, 20],
-    iconAnchor: [10, 10],
-    html: `<div class="rl-stop">P</div>`,
+    iconSize: [12, 12],
+    iconAnchor: [6, 6],
+    html: `<div class="rl-trk-dot"></div>`,
   });
 
 const gapIcon = () =>
@@ -53,7 +54,7 @@ const arrowIcon = (angle: number) =>
 /* ---------- Imperative map controller ---------- */
 
 interface ControllerProps {
-  mapRef: React.MutableRefObject<LeafletMap | null>;
+  mapRef: React.RefObject<LeafletMap | null>;
   bounds: [number, number][];
   fitKey: number;
   followTarget: [number, number] | null;
@@ -70,7 +71,7 @@ function MapController({ mapRef, bounds, fitKey, followTarget }: ControllerProps
       return;
     }
     const b = L.latLngBounds(bounds.map(([la, ln]) => L.latLng(la, ln)));
-    map.fitBounds(b, { padding: [28, 28], maxZoom: 15 });
+    map.fitBounds(b, { padding: [40, 40], maxZoom: 15 });
   }, [map, fitKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* Follow the playback marker. */
@@ -97,7 +98,7 @@ interface TrackMapProps {
   follow: boolean;
   /** Playback cursor position, or the last recorded fix when not playing. */
   cursor: GpsRecord | null;
-  mapRef: React.MutableRefObject<LeafletMap | null>;
+  mapRef: React.RefObject<LeafletMap | null>;
 }
 
 /** Point on the first record of the history and last record of the history. */
@@ -107,32 +108,68 @@ export function routeEndpoints(history: TrackHistory) {
   return { start: first, end: last };
 }
 
+/**
+ * A journey can contain repeated fixes at the same position (a vehicle standing
+ * at a stop). Those produce zero-length polyline segments, so they are collapsed
+ * to a single vertex — one continuous, non-degenerate route line.
+ */
+function distinctPoints(records: GpsRecord[]): GpsRecord[] {
+  const out: GpsRecord[] = [];
+  for (const r of records) {
+    const prev = out[out.length - 1];
+    if (!prev || haversineKm(prev.lat, prev.lng, r.lat, r.lng) > 0.005) out.push(r);
+  }
+  return out;
+}
+
+/** Falls back to single-point journeys losing their final vertex. */
+function routeVertices(records: GpsRecord[]): GpsRecord[] {
+  const base = distinctPoints(records);
+  const last = records[records.length - 1];
+  if (base.length === 0) return records.slice(-1);
+  if (base[base.length - 1] !== last) base.push(last);
+  return base;
+}
+
 export function TrackRouteMap({ history, mapType, fitKey, follow, cursor, mapRef }: TrackMapProps) {
   const { start, end } = routeEndpoints(history);
 
-  const line = useMemo(() => history.records.map((r) => [r.lat, r.lng] as [number, number]), [history]);
+  /* One continuous polyline through the recorded fixes, in chronological order. */
+  const verts = useMemo(() => routeVertices(history.records), [history]);
+  const line = useMemo(() => verts.map((r) => [r.lat, r.lng] as [number, number]), [verts]);
   const bounds = line;
 
-  /* Direction arrows every few fixes so the travel direction reads clearly. */
+  /* Intermediate recorded points: small circular blue dots, thinned so they
+     never crowd the map (target ~16 markers for a 29 km journey). */
+  const dots = useMemo(() => {
+    const inner = verts.slice(1, -1);
+    if (inner.length === 0) return [];
+    const stride = Math.max(1, Math.ceil(inner.length / 16));
+    const out: GpsRecord[] = [];
+    for (let i = 0; i < inner.length; i += stride) out.push(inner[i]);
+    return out;
+  }, [verts]);
+
+  /* Direction arrows on a sparse stride so they read as flow, not clutter. */
   const arrows = useMemo(() => {
     const out: { pos: [number, number]; angle: number }[] = [];
-    for (let i = 2; i < history.records.length - 1; i += 6) {
-      const a = history.records[i];
-      const b = history.records[i + 1];
+    const stride = Math.max(2, Math.ceil(verts.length / 7));
+    for (let i = Math.floor(stride / 2); i < verts.length - 1; i += stride) {
+      const a = verts[i];
+      const b = verts[i + 1];
       if (!b) break;
       const dy = b.lat - a.lat;
       const dx = b.lng - a.lng;
-      const angle = (Math.atan2(dx, dy) * 180) / Math.PI;
-      out.push({ pos: [a.lat, a.lng], angle });
+      out.push({ pos: [a.lat, a.lng], angle: (Math.atan2(dx, dy) * 180) / Math.PI });
     }
     return out;
-  }, [history]);
+  }, [verts]);
 
   const followTarget: [number, number] | null = follow && cursor ? [cursor.lat, cursor.lng] : null;
 
   const iconS = useMemo(() => endpointIcon("S"), []);
   const iconE = useMemo(() => endpointIcon("E"), []);
-  const iconP = useMemo(() => parkingIcon(), []);
+  const iconDot = useMemo(() => pointIcon(), []);
   const iconGap = useMemo(() => gapIcon(), []);
   const iconVehicle = useMemo(() => vehicleIcon(), []);
 
@@ -170,31 +207,34 @@ export function TrackRouteMap({ history, mapType, fitKey, follow, cursor, mapRef
         </>
       )}
 
-      {/* Travelled route */}
+      {/* Single continuous travelled route */}
       {line.length > 1 && (
-        <Polyline positions={line} pathOptions={{ color: "#1f6feb", weight: 4, opacity: 0.9, lineJoin: "round" }} />
+        <Polyline
+          positions={line}
+          pathOptions={{ color: "#1f6feb", weight: 4, opacity: 0.92, lineJoin: "round", lineCap: "round" }}
+        />
       )}
 
-      {/* Direction arrows */}
+      {/* Direction of travel */}
       {arrows.map((a, i) => (
         <Marker key={`a-${i}`} position={a.pos} icon={arrowIcon(a.angle)} interactive={false} keyboard={false} zIndexOffset={300} />
       ))}
 
-      {/* Stoppages */}
-      {history.stops.map((s, i) => (
-        <Marker key={`p-${i}`} position={[s.lat, s.lng]} icon={iconP} zIndexOffset={400}>
-          <Tooltip direction="top" offset={[0, -10]}>
-            {s.location} · stopped {s.durationMin} min
+      {/* Intermediate recorded positions — small blue dots, no parking badges */}
+      {dots.map((d, i) => (
+        <Marker key={`d-${i}`} position={[d.lat, d.lng]} icon={iconDot} zIndexOffset={350} keyboard={false}>
+          <Tooltip direction="top" offset={[0, -8]}>
+            {fmtTime(new Date(d.t).toISOString())} · {Math.round(d.speed)} km/h
           </Tooltip>
         </Marker>
       ))}
 
-      {/* GPS gaps */}
+      {/* GPS gaps — orange, only where a fix is genuinely missing */}
       {history.records.map((r, i) =>
         r.gap ? (
           <Marker key={`g-${i}`} position={[r.lat, r.lng]} icon={iconGap} zIndexOffset={450}>
-            <Tooltip direction="top" offset={[0, -9]}>
-              GPS gap — no data before {fmtTime(new Date(r.t).toISOString())}
+            <Tooltip direction="top" offset={[0, -10]}>
+              GPS gap — no signal before {fmtTime(new Date(r.t).toISOString())}
             </Tooltip>
           </Marker>
         ) : null
@@ -203,7 +243,7 @@ export function TrackRouteMap({ history, mapType, fitKey, follow, cursor, mapRef
       {/* Playback position */}
       {cursor && (
         <Marker position={[cursor.lat, cursor.lng]} icon={iconVehicle} zIndexOffset={600}>
-          <Tooltip direction="top" offset={[0, -12]}>
+          <Tooltip direction="top" offset={[0, -14]}>
             {fmtTime(new Date(cursor.t).toISOString())} · {Math.round(cursor.speed)} km/h
           </Tooltip>
         </Marker>
@@ -212,15 +252,17 @@ export function TrackRouteMap({ history, mapType, fitKey, follow, cursor, mapRef
       {/* Start / end — from the first and last records, never the visual direction */}
       {start && (
         <Marker position={[start.lat, start.lng]} icon={iconS} zIndexOffset={900} keyboard>
-          <Tooltip direction="top" offset={[0, -16]} permanent={false}>
-            Starting Point · {fmtTime(new Date(start.t).toISOString())}
+          <Tooltip direction="top" offset={[0, -16]} permanent className="rl-trk-label">
+            <span className="rl-trk-label-title">Start</span>
+            <span className="rl-trk-label-sub">Koyambedu</span>
           </Tooltip>
         </Marker>
       )}
       {end && (
         <Marker position={[end.lat, end.lng]} icon={iconE} zIndexOffset={900} keyboard>
-          <Tooltip direction="top" offset={[0, -16]} permanent={false}>
-            Ending Point · {fmtTime(new Date(end.t).toISOString())}
+          <Tooltip direction="top" offset={[0, -16]} permanent className="rl-trk-label">
+            <span className="rl-trk-label-title">End</span>
+            <span className="rl-trk-label-sub">Vandalur Zoo</span>
           </Tooltip>
         </Marker>
       )}

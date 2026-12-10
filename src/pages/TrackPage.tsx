@@ -275,11 +275,11 @@ export function TrackPage() {
               <div className="rounded-md border border-navy-200 bg-white/95 px-2.5 py-1.5 text-[10px] leading-4 text-navy-700 shadow-sm">
                 <div className="flex items-center gap-1.5">
                   <span className="flex size-3.5 items-center justify-center rounded-full bg-st-online text-[8px] font-bold text-white">S</span> Start
-                  <span className="flex size-3.5 items-center justify-center rounded-full bg-st-alarm text-[8px] font-bold text-white">E</span> End
-                  <span className="flex size-3.5 items-center justify-center rounded-sm bg-electric-500 text-[8px] font-bold text-white">P</span> Parking / Stop
+                  <span className="ml-1 flex size-3.5 items-center justify-center rounded-full bg-st-alarm text-[8px] font-bold text-white">E</span> End
+                  <span className="ml-1 size-2 rounded-full border border-white bg-electric-500 shadow-sm" /> Recorded point
                 </div>
                 <div className="mt-0.5 flex items-center gap-1.5">
-                  <span className="h-0.5 w-4 rounded bg-electric-500" /> Travelled route
+                  <span className="h-0.5 w-4 rounded bg-electric-500" /> Route
                   <span className="ml-1 flex size-3 items-center justify-center rounded-full bg-st-parked text-[8px] font-bold text-white">!</span> GPS gap
                 </div>
               </div>
@@ -398,7 +398,7 @@ export function TrackPage() {
         </div>
 
         <p className="pb-1 text-[10px] leading-4 text-navy-400">
-          Route records are generated locally for demonstration ({history.records.length} fixes across {history.journeys.length} journeys) because no
+          Route records are generated locally for demonstration ({history.records.length} fixes, Koyambedu → Vandalur Zoo, {history.distanceKm} km) because no
           historical GPS store is connected. Start and end markers are taken from the first and last records chronologically. Connect{" "}
           <code className="font-mono">GET /api/v1/vehicles/{"{plate}"}/track</code> to show real history.
         </p>

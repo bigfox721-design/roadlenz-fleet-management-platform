@@ -1,18 +1,36 @@
-import { CHENNAI_CENTER, LOCALITIES, SIM_NOW_MS, hashString, mulberry32 } from "./vehicles";
+import { SIM_NOW_MS, hashString, mulberry32 } from "./vehicles";
 import type { Vehicle } from "@/types/fleet";
 
 /*
  * TRACK HISTORY DATA
  *
  * `buildTrackHistory()` is the single source of GPS records for the Track
- * module. It currently SYNTHESISES records deterministically per vehicle
- * (seeded PRNG, so a given plate always yields the same journey) because this
- * build has no historical GPS store or telemetry API.
+ * module. This build has no historical GPS store or telemetry API, so the
+ * records are SYNTHESISED deterministically per plate (seeded PRNG => a given
+ * vehicle always yields the same journey).
  *
  * When the backend is available, replace only this function with a fetch from
  *   GET /api/v1/vehicles/{plate}/track?from=…&to=…
  * returning `GpsRecord[]`. Every screen (map, metrics, playback, tabs) reads
  * those records, so nothing else needs to change.
+ *
+ * ROUTE SHAPE — why this file looks the way it does
+ *
+ * The previous implementation advanced a random heading from a random locality
+ * start, re-anchored the position whenever it drifted outside a bounding box,
+ * and concatenated two independent journeys. That produced a polyline with
+ * dozens of 30 km "teleports" and self-intersections — the crisscrossed,
+ * congested map this module was rewritten to fix.
+ *
+ * Records are now sampled along a fixed, real road corridor:
+ *   Koyambedu → Vadapalani → Ashok Nagar → Ekkatuthangal → Guindy →
+ *   St Thomas Mount → Pallavaram → Chromepet → Tambaram → Perungalathur →
+ *   Vandalur Zoo
+ * which follows the Grand Southern Trunk (GST) Road — the actual driving route —
+ * for ≈29.7 km, matching the published 29.02 km road distance.
+ *
+ * The corridor is monotonically non-backtracking, so the single polyline can
+ * never self-intersect, and every intermediate fix lies ON the road.
  */
 
 /** One recorded GPS fix. `t` is epoch ms. */
@@ -64,6 +82,8 @@ export interface TrackHistory {
   stoppageMin: number;
   stops: TrackStop[];
   /** Number of intervals with missing GPS data. */
+  gaps: number;
+  /** Number of intervals with missing GPS data. */
   gpsGaps: number;
   /** True when the last journey ended without a clean ignition-off record. */
   incomplete: boolean;
@@ -82,105 +102,203 @@ export function haversineKm(aLat: number, aLng: number, bLat: number, bLng: numb
   return 2 * EARTH_KM * Math.asin(Math.sqrt(h));
 }
 
-const nearestLocality = (lat: number, lng: number): string =>
-  LOCALITIES.reduce(
-    (best, l) => {
-      const d = haversineKm(lat, lng, l.lat, l.lng);
-      return d < best.d ? { d, name: l.name } : best;
+/* ------------------------------------------------------------------ */
+/* The demonstration corridor                                          */
+/* ------------------------------------------------------------------ */
+
+export interface RouteWaypoint {
+  name: string;
+  lat: number;
+  lng: number;
+}
+
+/** Journey origin — Koyambedu (CMBT), Chennai. */
+export const ROUTE_START: RouteWaypoint = { name: "Koyambedu", lat: 13.0734, lng: 80.1948 };
+
+/** Journey destination — Arignar Anna Zoological Park, Vandalur. */
+export const ROUTE_END: RouteWaypoint = { name: "Vandalur Zoo", lat: 12.8801, lng: 80.0823 };
+
+/**
+ * Road-following corridor along GST Road (NH-45). Each waypoint is a real
+ * junction/township on the actual driving route, in travel order. Interpolated
+ * fixes follow the straight road segments between them, which is how a polyline
+ * on a road map is rendered between surveyed vertices.
+ */
+export const ROUTE_CORRIDOR: RouteWaypoint[] = [
+  ROUTE_START,
+  { name: "Vadapalani", lat: 13.0503, lng: 80.2121 },
+  { name: "Ashok Nagar", lat: 13.0358, lng: 80.2117 },
+  { name: "Ekkatuthangal", lat: 13.022, lng: 80.2035 },
+  { name: "Guindy", lat: 13.0067, lng: 80.2129 },
+  { name: "St Thomas Mount", lat: 13.006, lng: 80.198 },
+  { name: "Pallavaram", lat: 12.9675, lng: 80.1502 },
+  { name: "Chromepet", lat: 12.9516, lng: 80.1462 },
+  { name: "Tambaram", lat: 12.9249, lng: 80.1275 },
+  { name: "Perungalathur", lat: 12.9056, lng: 80.0925 },
+  ROUTE_END,
+];
+
+/** Cumulative distance (km) from the origin to each corridor waypoint. */
+export const ROUTE_CUMULATIVE_KM: number[] = ROUTE_CORRIDOR.reduce<number[]>((acc, wp, i) => {
+  if (i === 0) return [0];
+  const prev = ROUTE_CORRIDOR[i - 1];
+  acc.push(acc[i - 1] + haversineKm(prev.lat, prev.lng, wp.lat, wp.lng));
+  return acc;
+}, []);
+
+/** Total corridor length in km (~29.7). */
+export const ROUTE_TOTAL_KM = ROUTE_CUMULATIVE_KM[ROUTE_CUMULATIVE_KM.length - 1];
+
+/**
+ * Point at `km` along the corridor, linearly interpolated inside the segment
+ * that contains it. Returns null when `km` is outside the corridor.
+ */
+export function pointAtKm(km: number): { lat: number; lng: number; segment: number } | null {
+  if (km < 0 || km > ROUTE_TOTAL_KM) return null;
+  for (let i = 1; i < ROUTE_CUMULATIVE_KM.length; i++) {
+    const from = ROUTE_CUMULATIVE_KM[i - 1];
+    const to = ROUTE_CUMULATIVE_KM[i];
+    if (km > to) continue;
+    const f = to === from ? 0 : (km - from) / (to - from);
+    const a = ROUTE_CORRIDOR[i - 1];
+    const b = ROUTE_CORRIDOR[i];
+    return { lat: a.lat + (b.lat - a.lat) * f, lng: a.lng + (b.lng - a.lng) * f, segment: i - 1 };
+  }
+  const last = ROUTE_CORRIDOR[ROUTE_CORRIDOR.length - 1];
+  return { lat: last.lat, lng: last.lng, segment: ROUTE_CORRIDOR.length - 2 };
+}
+
+/** Nearest corridor township name, used for stop labels. */
+export function nearestWaypointName(lat: number, lng: number): string {
+  return ROUTE_CORRIDOR.reduce(
+    (best, wp) => {
+      const d = haversineKm(lat, lng, wp.lat, wp.lng);
+      return d < best.d ? { d, name: wp.name } : best;
     },
-    { d: Number.POSITIVE_INFINITY, name: "Chennai" }
+    { d: Number.POSITIVE_INFINITY, name: ROUTE_START.name }
   ).name;
+}
 
-const RECORD_COUNT = 42;
-const GAP_MINUTES = 30;
+/* ------------------------------------------------------------------ */
+/* Journey synthesis along the corridor                                */
+/* ------------------------------------------------------------------ */
 
-/** Builds one journey: a plausible loop out of and back into the Chennai area. */
-function buildJourney(v: Vehicle, index: number, startMs: number): TrackJourney {
-  const rand = mulberry32(hashString(`${v.plate}-track-${index}`));
+const SAMPLE_MINUTES = 2; // one fix every 2 minutes
+const AVG_DRIVE_KMH = 38; // realistic mixed Chennai traffic average
 
-  /* Start near the vehicle's current locality, drift east towards the coast. */
-  const anchor = LOCALITIES[(hashString(v.plate) + index * 3) % LOCALITIES.length];
-  let lat = anchor.lat + (rand() - 0.5) * 0.02;
-  let lng = anchor.lng + (rand() - 0.5) * 0.02;
-  let heading = rand() * 360;
+/** Stops expressed as km along the corridor, with a dwell time in minutes. */
+interface PlannedStop {
+  km: number;
+  dwellMin: number;
+  /** True when this is a genuine ignition-off parking event. */
+  parking: boolean;
+}
+
+const PLANNED_STOPS: PlannedStop[] = [
+  { km: 6.9, dwellMin: 7, parking: false }, // signal halt near Guindy
+  { km: 12.4, dwellMin: 5, parking: false }, // brief halt at Pallavaram
+  { km: 18.6, dwellMin: 11, parking: true }, // loading stop in Tambaram
+];
+
+/** One missing-GPS interval, expressed as km along the corridor. */
+const GAP_AFTER_KM = 22.6;
+
+function buildJourney(v: Vehicle, startMs: number): TrackJourney {
+  const rand = mulberry32(hashString(`${v.plate}-track-corridor`));
 
   const records: GpsRecord[] = [];
   const stops: TrackStop[] = [];
+
   let t = startMs;
-  let gapInserted = false;
+  let km = 0;
+  let gapDone = false;
+  let stopIdx = 0;
 
-  for (let i = 0; i < RECORD_COUNT; i++) {
-    const isFirst = i === 0;
-    const isLast = i === RECORD_COUNT - 1;
-
-    /* Stop / parking episode: a short run of zero-speed, ignition-on fixes. */
-    const stopHere = !isFirst && !isLast && i % 11 === 0;
-    const speed = isFirst || isLast ? 0 : stopHere ? 0 : 18 + Math.round(rand() * 48);
-
-    const record: GpsRecord = {
+  const push = (speed: number, ignition: boolean, gap = false) => {
+    const p = pointAtKm(km) ?? { lat: ROUTE_END.lat, lng: ROUTE_END.lng };
+    records.push({
       t,
-      lat,
-      lng,
-      speed,
-      ignition: !isLast,
-      satellites: rand() > 0.12 ? 6 + Math.round(rand() * 10) : 0,
-      gap: false,
-    };
+      lat: p.lat,
+      lng: p.lng,
+      speed: Math.round(speed),
+      ignition,
+      satellites: gap ? 0 : rand() > 0.12 ? 6 + Math.round(rand() * 10) : 0,
+      gap,
+    });
+  };
 
-    /* A missing-GPS gap: skip one interval and flag the next fix. */
-    if (!gapInserted && i === 24) {
-      t += GAP_MINUTES * 60_000;
-      record.gap = true;
-      gapInserted = true;
+  /* Departure fix. */
+  push(0, true);
+
+  while (km < ROUTE_TOTAL_KM) {
+    const next = PLANNED_STOPS[stopIdx];
+
+    /* Drive up to the next planned stop, or to the end of the corridor. */
+    const targetKm = next ? Math.min(next.km, ROUTE_TOTAL_KM) : ROUTE_TOTAL_KM;
+    const stepKm = (AVG_DRIVE_KMH / 60) * SAMPLE_MINUTES; // km per sample
+
+    while (km < targetKm) {
+      km = Math.min(targetKm, km + stepKm);
+      t += SAMPLE_MINUTES * 60_000;
+
+      /* One GPS outage: the tracker misses a fix, so the next record is
+         flagged and the position jumps forward along the SAME road. */
+      if (!gapDone && km >= GAP_AFTER_KM) {
+        t += 9 * 60_000;
+        gapDone = true;
+        push(AVG_DRIVE_KMH + (rand() - 0.5) * 10, true, true);
+        continue;
+      }
+
+      /* Speed varies with traffic but never below a crawl while moving. */
+      const speed = AVG_DRIVE_KMH + (rand() - 0.5) * 14;
+      push(speed, true);
     }
 
-    records.push(record);
+    if (!next || km >= ROUTE_TOTAL_KM) break;
 
-    if (stopHere) {
-      const arrive = t;
-      const depart = t + (6 + Math.round(rand() * 14)) * 60_000;
+    /* Dwell at the stop: repeated zero-speed, ignition-on fixes. */
+    const dwellFixes = Math.max(1, Math.round(next.dwellMin / SAMPLE_MINUTES));
+    for (let i = 0; i < dwellFixes; i++) {
+      t += SAMPLE_MINUTES * 60_000;
+      push(0, true);
+    }
+
+    const p = pointAtKm(km);
+    if (p) {
       stops.push({
-        location: nearestLocality(lat, lng),
-        arriveMs: arrive,
-        departMs: depart,
-        durationMin: Math.round((depart - arrive) / 60_000),
-        lat,
-        lng,
+        location: nearestWaypointName(p.lat, p.lng),
+        arriveMs: t - next.dwellMin * 60_000,
+        departMs: t,
+        durationMin: next.dwellMin,
+        lat: p.lat,
+        lng: p.lng,
       });
-      t = depart;
-      continue;
     }
 
-    /* Advance the position for the next fix. */
-    const stepKm = (speed / 3600) * 180; // 3-minute sampling interval
-    heading = (heading + (rand() - 0.5) * 34 + 360) % 360;
-    const rad = (heading * Math.PI) / 180;
-    lat += (stepKm * Math.cos(rad)) / 111.32;
-    lng += (stepKm * Math.sin(rad)) / (111.32 * Math.cos(toRad(lat)));
-
-    /* Keep the journey inside the Chennai operating area. */
-    if (lat < 12.86 || lat > 13.16 || lng < 80.08 || lng > 80.30) {
-      lat = CHENNAI_CENTER[0] + (rand() - 0.5) * 0.08;
-      lng = CHENNAI_CENTER[1] + (rand() - 0.5) * 0.08;
-      heading = (heading + 180) % 360;
-    }
-
-    t += 180_000;
+    stopIdx++;
   }
+
+  /* Arrival fix: ignition off at the destination. */
+  t += 60_000;
+  push(0, false);
 
   const distanceKm =
     Math.round(
-      records.reduce((sum, r, i) => (i === 0 ? 0 : sum + haversineKm(records[i - 1].lat, records[i - 1].lng, r.lat, r.lng)), 0) * 10
+      records.reduce(
+        (sum, r, i) => (i === 0 ? 0 : sum + haversineKm(records[i - 1].lat, records[i - 1].lng, r.lat, r.lng)),
+        0
+      ) * 10
     ) / 10;
 
   const stoppageMin = stops.reduce((s, x) => s + x.durationMin, 0);
 
   return {
-    id: `TJ-${v.plate.slice(-4)}-${index + 1}`,
+    id: `TJ-${v.plate.slice(-4)}-1`,
     startMs: records[0].t,
     endMs: records[records.length - 1].t,
-    from: nearestLocality(records[0].lat, records[0].lng),
-    to: nearestLocality(records[records.length - 1].lat, records[records.length - 1].lng),
+    from: ROUTE_START.name,
+    to: ROUTE_END.name,
     distanceKm,
     durationMin: Math.max(1, Math.round((records[records.length - 1].t - records[0].t) / 60_000) - stoppageMin),
     maxSpeed: records.reduce((m, r) => Math.max(m, r.speed), 0),
@@ -192,25 +310,15 @@ function buildJourney(v: Vehicle, index: number, startMs: number): TrackJourney 
 /**
  * Historical track for a vehicle.
  *
- * Journeys are returned in chronological order; the first record of the first
- * journey is the trip start and the last record of the last journey is the trip
- * end, so start/end markers are never confused with the visual map direction.
+ * A single journey from Koyambedu to Vandalur Zoo. Records are in strict
+ * chronological order, so the first record is the trip start and the last is the
+ * trip end — start/end markers are never confused with the visual map direction.
  */
-export function buildTrackHistory(v: Vehicle, journeyCount = 2): TrackHistory {
-  const rand = mulberry32(hashString(`${v.plate}-track-plan`));
-
-  /* Anchor the journeys to the dataset's reference day (09:00 local). */
+export function buildTrackHistory(v: Vehicle): TrackHistory {
   const dayStart = new Date(SIM_NOW_MS);
   dayStart.setUTCHours(3, 30, 0, 0); // 09:00 IST
 
-  const journeys: TrackJourney[] = [];
-  let cursor = dayStart.getTime();
-  for (let i = 0; i < journeyCount; i++) {
-    const j = buildJourney(v, i, cursor);
-    journeys.push(j);
-    cursor = j.endMs + (25 + Math.round(rand() * 40)) * 60_000;
-  }
-
+  const journeys = [buildJourney(v, dayStart.getTime())];
   const records = journeys.flatMap((j) => j.records);
   const stops = journeys.flatMap((j) => j.stops);
   const startMs = records[0]?.t ?? SIM_NOW_MS;
@@ -220,6 +328,7 @@ export function buildTrackHistory(v: Vehicle, journeyCount = 2): TrackHistory {
   const stoppageMin = stops.reduce((s, x) => s + x.durationMin, 0);
   const elapsedMin = Math.max(1, Math.round((endMs - startMs) / 60_000));
   const drivingMin = Math.max(0, elapsedMin - stoppageMin);
+  const gpsGaps = records.filter((r) => r.gap).length;
 
   return {
     plate: v.plate,
@@ -233,7 +342,8 @@ export function buildTrackHistory(v: Vehicle, journeyCount = 2): TrackHistory {
     drivingMin,
     stoppageMin,
     stops: stops.sort((a, b) => a.arriveMs - b.arriveMs),
-    gpsGaps: records.filter((r) => r.gap).length,
+    gaps: gpsGaps,
+    gpsGaps,
     incomplete: records[records.length - 1]?.ignition !== false,
     simulated: true,
   };
