@@ -285,3 +285,28 @@
   font: 600 11px/1.35 var(--font-sans);
   color: #0b1f3a;
 }
+
+/* Recorded stop marker (Track). Larger than a plain recorded dot so it reads as
+   a stop, but still a clean circle — no square "P" badge. */
+.rl-trk-stop {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #1f6feb;
+  border: 2.5px solid #fff;
+  box-shadow: 0 0 0 2px rgba(31, 111, 235, 0.25), 0 1px 4px rgba(11, 31, 58, 0.4);
+}
+
+/* Selected stop card shown by the map */
+.rl-trk-stopcard {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 600;
+  width: 208px;
+  padding: 8px 10px;
+  border: 1px solid #dbe1ea;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(11, 31, 58, 0.16);
+}

@@ -13,7 +13,7 @@ export function StatusFooter() {
   }, []);
 
   const items = [
-    { label: "Total", value: counts.total, dot: "bg-navy-700" },
+    { label: "Total Vehicles", value: counts.total, dot: "bg-navy-700" },
     { label: "Online", value: counts.online, dot: "bg-st-online" },
     { label: "Driving", value: counts.driving, dot: "bg-st-driving" },
     { label: "Parking", value: counts.parked, dot: "bg-st-parked" },
@@ -22,20 +22,22 @@ export function StatusFooter() {
   ];
 
   return (
-    <footer className="flex h-8 shrink-0 items-center justify-between border-t border-navy-200 bg-white px-4 text-xs text-navy-600">
-      <div className="flex min-w-0 items-center gap-1 overflow-x-auto scroll-thin">
+    /* Fixed height, never shrinks, never wraps: the status bar is always fully
+       visible regardless of viewport height or how many counters are shown. */
+    <footer className="flex h-8 min-h-8 shrink-0 items-center gap-3 border-t border-navy-200 bg-white px-3 text-[11px] text-navy-600">
+      <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto whitespace-nowrap scroll-thin">
         {items.map((item, i) => (
           <div key={item.label} className="flex shrink-0 items-center">
-            {i > 0 && <span className="mx-3 h-3 w-px bg-navy-200" />}
-            <span className="flex items-center gap-1.5">
-              <span className={`size-1.5 rounded-full ${item.dot}`} />
-              <span>{item.label}</span>
+            {i > 0 && <span className="mr-2 h-3 w-px shrink-0 bg-navy-200" />}
+            <span className="flex items-center gap-1">
+              <span className={`size-1.5 shrink-0 rounded-full ${item.dot}`} />
+              <span className="hidden sm:inline">{item.label}</span>
               <span className="font-semibold tabular-nums text-navy-900">{item.value}</span>
             </span>
           </div>
         ))}
       </div>
-      <div className="flex shrink-0 items-center gap-4">
+      <div className="flex shrink-0 items-center gap-3">
         <span className="tabular-nums text-navy-600">{fmtClock(now)}</span>
         <span className="flex items-center gap-1.5 font-medium text-st-online">
           <span className="relative flex size-1.5">

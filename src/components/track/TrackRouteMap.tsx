@@ -27,6 +27,15 @@ const pointIcon = () =>
     html: `<div class="rl-trk-dot"></div>`,
   });
 
+/** Dedicated recorded-stop marker: a filled blue dot inside a soft halo. */
+const stopIcon = () =>
+  L.divIcon({
+    className: "rl-icon",
+    iconSize: [16, 16],
+    iconAnchor: [8, 8],
+    html: `<div class="rl-trk-stop"></div>`,
+  });
+
 const gapIcon = () =>
   L.divIcon({
     className: "rl-icon",
@@ -99,6 +108,13 @@ interface TrackMapProps {
   /** Playback cursor position, or the last recorded fix when not playing. */
   cursor: GpsRecord | null;
   mapRef: React.RefObject<LeafletMap | null>;
+  /** Index into history.stops of the stop the operator selected, or null. */
+  selectedStop: number | null;
+  onSelectStop: (index: number | null) => void;
+  /** Layer visibility, driven by the Layers menu. */
+  showStops: boolean;
+  showGaps: boolean;
+  showArrows: boolean;
 }
 
 /** Point on the first record of the history and last record of the history. */
@@ -131,13 +147,33 @@ function routeVertices(records: GpsRecord[]): GpsRecord[] {
   return base;
 }
 
-export function TrackRouteMap({ history, mapType, fitKey, follow, cursor, mapRef }: TrackMapProps) {
+export function TrackRouteMap({
+  history,
+  mapType,
+  fitKey,
+  follow,
+  cursor,
+  mapRef,
+  selectedStop,
+  onSelectStop,
+  showStops,
+  showGaps,
+  showArrows,
+}: TrackMapProps) {
   const { start, end } = routeEndpoints(history);
 
   /* One continuous polyline through the recorded fixes, in chronological order. */
   const verts = useMemo(() => routeVertices(history.records), [history]);
   const line = useMemo(() => verts.map((r) => [r.lat, r.lng] as [number, number]), [verts]);
-  const bounds = line;
+
+  /* Fit must frame the whole journey INCLUDING every stop, gap and endpoint, so
+     no marker can fall outside the fitted view. */
+  const bounds = useMemo(() => {
+    const pts: [number, number][] = line.map((p) => [p[0], p[1]] as [number, number]);
+    for (const st of history.stops) pts.push([st.lat, st.lng]);
+    for (const r of history.records) if (r.gap) pts.push([r.lat, r.lng]);
+    return pts;
+  }, [line, history]);
 
   /* Intermediate recorded points: small circular blue dots, thinned so they
      never crowd the map (target ~16 markers for a 29 km journey). */
@@ -146,9 +182,14 @@ export function TrackRouteMap({ history, mapType, fitKey, follow, cursor, mapRef
     if (inner.length === 0) return [];
     const stride = Math.max(1, Math.ceil(inner.length / 16));
     const out: GpsRecord[] = [];
-    for (let i = 0; i < inner.length; i += stride) out.push(inner[i]);
+    for (let i = 0; i < inner.length; i += stride) {
+      const d = inner[i];
+      /* Never stack a plain dot on a stop marker. */
+      if (history.stops.some((st) => haversineKm(st.lat, st.lng, d.lat, d.lng) < 0.03)) continue;
+      out.push(d);
+    }
     return out;
-  }, [verts]);
+  }, [verts, history.stops]);
 
   /* Direction arrows on a sparse stride so they read as flow, not clutter. */
   const arrows = useMemo(() => {
@@ -170,6 +211,7 @@ export function TrackRouteMap({ history, mapType, fitKey, follow, cursor, mapRef
   const iconS = useMemo(() => endpointIcon("S"), []);
   const iconE = useMemo(() => endpointIcon("E"), []);
   const iconDot = useMemo(() => pointIcon(), []);
+  const iconStop = useMemo(() => stopIcon(), []);
   const iconGap = useMemo(() => gapIcon(), []);
   const iconVehicle = useMemo(() => vehicleIcon(), []);
 
@@ -216,7 +258,7 @@ export function TrackRouteMap({ history, mapType, fitKey, follow, cursor, mapRef
       )}
 
       {/* Direction of travel */}
-      {arrows.map((a, i) => (
+      {showArrows && arrows.map((a, i) => (
         <Marker key={`a-${i}`} position={a.pos} icon={arrowIcon(a.angle)} interactive={false} keyboard={false} zIndexOffset={300} />
       ))}
 
@@ -229,8 +271,28 @@ export function TrackRouteMap({ history, mapType, fitKey, follow, cursor, mapRef
         </Marker>
       ))}
 
+      {/* Recorded stops — one marker per entry in history.stops, which is the
+          same array the "Total Stops" metric counts. No slicing, no limit. */}
+      {showStops && history.stops.map((st, i) => (
+        <Marker
+          key={`st-${i}`}
+          position={[st.lat, st.lng]}
+          icon={iconStop}
+          zIndexOffset={selectedStop === i ? 700 : 500}
+          eventHandlers={{ click: () => onSelectStop(selectedStop === i ? null : i) }}
+        >
+          <Tooltip direction="top" offset={[0, -12]}>
+            <span className="block font-semibold">{st.location}</span>
+            <span className="block">
+              {fmtTime(new Date(st.arriveMs).toISOString())} → {fmtTime(new Date(st.departMs).toISOString())}
+            </span>
+            <span className="block">Stopped {st.durationMin} min</span>
+          </Tooltip>
+        </Marker>
+      ))}
+
       {/* GPS gaps — orange, only where a fix is genuinely missing */}
-      {history.records.map((r, i) =>
+      {showGaps && history.records.map((r, i) =>
         r.gap ? (
           <Marker key={`g-${i}`} position={[r.lat, r.lng]} icon={iconGap} zIndexOffset={450}>
             <Tooltip direction="top" offset={[0, -10]}>
