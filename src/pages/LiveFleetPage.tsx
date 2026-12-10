@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useFleet } from "@/context/FleetContext";
 import type { MediaRow } from "@/data/vehicleDetails";
@@ -27,12 +27,26 @@ export default function LiveFleetPage() {
   const [video, setVideo] = useState<VideoState>({ open: false, mode: "live" });
   const [commandOpen, setCommandOpen] = useState(false);
 
-  /** Marker or sidebar selection: show that vehicle's card and re-centre on it. */
+  /** Marker selection: show that vehicle's card and re-centre on it. */
   const handleSelect = (plate: string) => {
     if (plate !== vehicle?.plate) setRecenterKey((k) => k + 1);
     selectVehicle(plate);
     setPopupOpen(true);
   };
+
+  /*
+   * The sidebar selects through the shared context, so watch the selection
+   * instead of relying on callbacks: any selection change (or re-selecting the
+   * same vehicle after the card was closed) brings the card back and re-centres.
+   */
+  const selectedPlate = selectedVehicle?.plate ?? null;
+  const lastSelected = useRef(selectedPlate);
+  useEffect(() => {
+    if (lastSelected.current === selectedPlate) return;
+    lastSelected.current = selectedPlate;
+    setPopupOpen(true);
+    setRecenterKey((k) => k + 1);
+  }, [selectedPlate]);
 
   const handleShowDetails = () => {
     setRecenterKey((k) => k + 1);
