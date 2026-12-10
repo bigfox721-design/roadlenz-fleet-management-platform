@@ -1,5 +1,5 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapContainer, Marker, Popup, Polyline, TileLayer, Circle, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { MapContainer, Marker, Polyline, TileLayer, Circle, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import {
   Crosshair,
@@ -13,11 +13,10 @@ import type { Map as LeafletMap } from "leaflet";
 import { useFleet } from "@/context/FleetContext";
 import { CHENNAI_CENTER, CHENNAI_ZOOM, GEOFENCES, LOCALITIES } from "@/data/vehicles";
 import { trailPoints } from "@/data/vehicleDetails";
-import { fmtDateTime, fmtInt } from "@/lib/format";
+import { fmtInt } from "@/lib/format";
 import { STATUS_META, STATUS_ORDER } from "@/lib/status";
 import type { Vehicle } from "@/types/fleet";
 import { cn } from "@/utils/cn";
-import { StatusBadge } from "@/components/common/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
@@ -27,6 +26,20 @@ export interface MapLayers {
   localities: boolean;
   geofences: boolean;
   history: boolean;
+}
+
+/** Vehicle the floating card should follow, with its current coordinates. */
+export interface MapAnchor {
+  plate: string;
+  lat: number;
+  lng: number;
+}
+
+/** Pixel position of the anchor marker inside the map container. */
+interface AnchorPoint {
+  plate: string;
+  x: number;
+  y: number;
 }
 
 export const DEFAULT_LAYERS: MapLayers = { markers: true, labels: true, localities: true, geofences: false, history: false };
@@ -97,42 +110,11 @@ const VehicleMarker = memo(function VehicleMarker({ vehicle, selected, showLabel
       icon={icon}
       zIndexOffset={selected ? 1000 : 0}
       eventHandlers={{ click: () => onSelect(vehicle.plate) }}
-    >
-      <Popup>
-        <div className="w-56 text-[12px] text-navy-900">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[13px] font-semibold tracking-wide">{vehicle.plate}</span>
-            <StatusBadge status={vehicle.status} />
-          </div>
-          <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[11px]">
-            <dt className="text-navy-500">Company</dt>
-            <dd className="font-medium">{vehicle.company}</dd>
-            <dt className="text-navy-500">Location</dt>
-            <dd className="font-medium">{vehicle.location}, Chennai</dd>
-            <dt className="text-navy-500">Speed</dt>
-            <dd className="font-medium tabular-nums">{Math.round(vehicle.speed)} km/h</dd>
-            <dt className="text-navy-500">Device</dt>
-            <dd className="font-medium tabular-nums">{vehicle.deviceNo}</dd>
-            <dt className="text-navy-500">GPS time</dt>
-            <dd className="font-medium tabular-nums">{fmtDateTime(vehicle.gpsTime)}</dd>
-          </dl>
-          <p className="mt-2 border-t border-navy-100 pt-1.5 text-[10px] text-navy-400">Simulated GPS position</p>
-        </div>
-      </Popup>
-    </Marker>
+    />
   );
 });
 
 /* ---------- Public component ---------- */
-
-interface FleetMapProps {
-  vehicles: Vehicle[];
-  selected: Vehicle | null;
-  layers: MapLayers;
-  onLayersChange: (layers: MapLayers) => void;
-  trackOn: boolean;
-  onSelect: (plate: string) => void;
-}
 
 const LAYER_LABELS: { key: keyof MapLayers; label: string }[] = [
   { key: "markers", label: "Vehicle markers" },
@@ -142,13 +124,73 @@ const LAYER_LABELS: { key: keyof MapLayers; label: string }[] = [
   { key: "history", label: "Location history (selected)" },
 ];
 
-export function FleetMap({ vehicles, selected, layers, onLayersChange, trackOn, onSelect }: FleetMapProps) {
+interface FleetMapProps {
+  vehicles: Vehicle[];
+  selected: Vehicle | null;
+  layers: MapLayers;
+  onLayersChange: (layers: MapLayers) => void;
+  trackOn: boolean;
+  onSelect: (plate: string) => void;
+  /** Floating overlay (selected-vehicle card) rendered on top of the map. */
+  overlay?: ReactNode;
+  /** Vehicle the overlay should stay attached to; `null` hides it. */
+  anchor?: MapAnchor | null;
+  /** Increment to re-centre the map on the current selection. */
+  recenterKey?: number;
+}
+
+/** Keeps the floating card attached to its vehicle as the map is panned/zoomed. */
+function AnchorTracker({ anchor, onAnchorChange }: { anchor: MapAnchor | null; onAnchorChange?: (a: AnchorPoint | null) => void }) {
+  const map = useMap();
+  const callback = useRef(onAnchorChange);
+  callback.current = onAnchorChange;
+
+  useEffect(() => {
+    if (!anchor || !callback.current) return;
+    const pin = L.latLng(anchor.lat, anchor.lng);
+
+    const sync = () => {
+      const point = map.latLngToContainerPoint(pin);
+      callback.current?.({
+        plate: anchor.plate,
+        x: Math.round(point.x * 10) / 10,
+        y: Math.round(point.y * 10) / 10,
+      });
+    };
+
+    sync();
+    map.on("move zoom resize", sync);
+    return () => {
+      map.off("move zoom resize", sync);
+    };
+  }, [map, anchor?.plate, anchor?.lat, anchor?.lng]);
+
+  return null;
+}
+
+export function FleetMap({
+  vehicles,
+  selected,
+  layers,
+  onLayersChange,
+  trackOn,
+  onSelect,
+  overlay,
+  anchor = null,
+  recenterKey = 0,
+}: FleetMapProps) {
   const { flyRequest } = useFleet();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const [mapType, setMapType] = useState<MapType>("map");
   const [zoom, setZoom] = useState(CHENNAI_ZOOM);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  /* Pixel position of the anchored marker, kept up to date by AnchorTracker. */
+  const [anchorPoint, setAnchorPoint] = useState<AnchorPoint | null>(null);
+  const hasAnchor = Boolean(anchor);
+  useEffect(() => {
+    if (!hasAnchor) setAnchorPoint(null);
+  }, [hasAnchor]);
 
   useEffect(() => {
     const handler = () => setIsFullscreen(document.fullscreenElement === wrapperRef.current);
@@ -164,6 +206,14 @@ export function FleetMap({ vehicles, selected, layers, onLayersChange, trackOn, 
       /* fullscreen may be blocked by the embedding context */
     }
   }, []);
+
+  const recenter = useCallback(() => {
+    if (selected && recenterKey > 0) {
+      mapRef.current?.flyTo([selected.lat, selected.lng], Math.max(mapRef.current.getZoom(), 14), { duration: 0.8 });
+    } else {
+      mapRef.current?.flyTo(CHENNAI_CENTER, CHENNAI_ZOOM, { duration: 0.8 });
+    }
+  }, [selected, recenterKey]);
 
   const trail = useMemo(() => (selected && layers.history ? trailPoints(selected) : []), [selected, layers.history]);
   const showLabels = layers.labels && zoom >= LABEL_MIN_ZOOM;
@@ -182,6 +232,7 @@ export function FleetMap({ vehicles, selected, layers, onLayersChange, trackOn, 
       >
         <ZoomTracker onZoom={setZoom} />
         <MapController target={selected} flyId={flyRequest?.id ?? 0} follow={trackOn} />
+        <AnchorTracker anchor={anchor} onAnchorChange={setAnchorPoint} />
 
         {mapType === "map" ? (
           <TileLayer
@@ -236,6 +287,29 @@ export function FleetMap({ vehicles, selected, layers, onLayersChange, trackOn, 
           <Polyline positions={trail} pathOptions={{ color: "#1f6feb", weight: 3, dashArray: "6 6", opacity: 0.85 }} />
         )}
       </MapContainer>
+
+      {/* Floating vehicle card, anchored to the selected marker where possible */}
+      {overlay && anchorPoint && (
+        <div
+          /* Above Leaflet's marker (600) and popup (700) panes, below its
+             control containers (800) and the app's dialogs. */
+          className="pointer-events-none absolute z-[750]"
+          style={{
+            /*
+             * The card is ~262px tall / 420px wide and is anchored by its
+             * bottom-centre point (the little pointer), centred over its marker.
+             * Every edge is clamped so the card always stays fully inside the
+             * map and clear of the right-hand control column (48px) and the
+             * bottom-left legend (12px).
+             */
+            left: `clamp(12px, ${Math.round(anchorPoint.x - 210)}px, max(12px, calc(100% - 468px)))`,
+            top: `clamp(276px, ${Math.round(anchorPoint.y - 14)}px, calc(100% - 24px))`,
+            transform: "translateY(-100%)",
+          }}
+        >
+          {overlay}
+        </div>
+      )}
 
       {/* Top-left status chip */}
       <div className="pointer-events-none absolute left-3 top-3 z-[500] flex items-center gap-2 rounded-md border border-navy-200 bg-white/95 px-2.5 py-1.5 shadow-sm">
@@ -303,10 +377,10 @@ export function FleetMap({ vehicles, selected, layers, onLayersChange, trackOn, 
         <div className="h-px bg-navy-200" />
         <button
           type="button"
-          onClick={() => mapRef.current?.flyTo(CHENNAI_CENTER, CHENNAI_ZOOM, { duration: 0.8 })}
+          onClick={recenter}
           className="flex size-8 items-center justify-center text-navy-700 hover:bg-navy-50"
-          aria-label="Recentre on Chennai"
-          title="Recentre on Chennai"
+          aria-label={selected && recenterKey > 0 ? "Recentre on selected vehicle" : "Recentre on Chennai"}
+          title={selected && recenterKey > 0 ? "Recentre on selected vehicle" : "Recentre on Chennai"}
         >
           <Crosshair className="size-4" />
         </button>

@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { ChevronUp } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { useFleet } from "@/context/FleetContext";
 import type { MediaRow } from "@/data/vehicleDetails";
-import { DEFAULT_LAYERS, FleetMap, type MapLayers } from "@/components/live/FleetMap";
+import { DEFAULT_LAYERS, FleetMap, type MapAnchor, type MapLayers } from "@/components/live/FleetMap";
 import { VehicleInfoPanel } from "@/components/live/VehicleInfoPanel";
+import { VehiclePopup } from "@/components/live/VehiclePopup";
 import { VehicleSidebar } from "@/components/live/VehicleSidebar";
 import { LiveVideoDialog, SendCommandDialog } from "@/components/live/DemoDialogs";
-import { STATUS_META } from "@/lib/status";
 
 interface VideoState {
   open: boolean;
@@ -16,15 +16,32 @@ interface VideoState {
 
 export default function LiveFleetPage() {
   const { vehicles, selectedVehicle, selectVehicle } = useFleet();
+  const navigate = useNavigate();
   const vehicle = selectedVehicle ?? vehicles[0];
 
   const [layers, setLayers] = useState<MapLayers>(DEFAULT_LAYERS);
   const [trackOn, setTrackOn] = useState(false);
-  const [panelOpen, setPanelOpen] = useState(true);
+  const [panelCollapsed, setPanelCollapsed] = useState(false);
+  const [popupOpen, setPopupOpen] = useState(true);
+  const [recenterKey, setRecenterKey] = useState(0);
   const [video, setVideo] = useState<VideoState>({ open: false, mode: "live" });
   const [commandOpen, setCommandOpen] = useState(false);
 
+  /** Marker or sidebar selection: show that vehicle's card and re-centre on it. */
+  const handleSelect = (plate: string) => {
+    if (plate !== vehicle?.plate) setRecenterKey((k) => k + 1);
+    selectVehicle(plate);
+    setPopupOpen(true);
+  };
+
+  const handleShowDetails = () => {
+    setRecenterKey((k) => k + 1);
+    setPopupOpen(true);
+  };
+
   if (!vehicle) return null;
+
+  const anchor: MapAnchor | null = popupOpen ? { plate: vehicle.plate, lat: vehicle.lat, lng: vehicle.lng } : null;
 
   return (
     <div className="flex h-full min-h-0">
@@ -38,38 +55,36 @@ export default function LiveFleetPage() {
             layers={layers}
             onLayersChange={setLayers}
             trackOn={trackOn}
-            onSelect={(plate) => selectVehicle(plate)}
+            onSelect={handleSelect}
+            anchor={anchor}
+            recenterKey={recenterKey}
+            overlay={
+              popupOpen ? (
+                <VehiclePopup
+                  vehicle={vehicle}
+                  trackOn={trackOn}
+                  historyOn={layers.history}
+                  onClose={() => setPopupOpen(false)}
+                  onLiveVideo={() => setVideo({ open: true, mode: "live" })}
+                  onPlayback={() => navigate(`/playback?plate=${vehicle.plate}`)}
+                  onToggleTrack={() => setTrackOn((t) => !t)}
+                  onToggleHistory={() => setLayers((l) => ({ ...l, history: !l.history }))}
+                  onSendCommand={() => setCommandOpen(true)}
+                />
+              ) : null
+            }
           />
         </div>
 
-        {panelOpen ? (
-          <VehicleInfoPanel
-            vehicle={vehicle}
-            onClose={() => setPanelOpen(false)}
-            trackOn={trackOn}
-            onToggleTrack={() => setTrackOn((t) => !t)}
-            historyOn={layers.history}
-            onToggleHistory={() => setLayers((l) => ({ ...l, history: !l.history }))}
-            onLiveVideo={() => setVideo({ open: true, mode: "live" })}
-            onPlayMedia={(row: MediaRow) => setVideo({ open: true, mode: "playback", clip: `${row.channel} · ${row.start} · ${row.type}` })}
-            onSendCommand={() => setCommandOpen(true)}
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={() => setPanelOpen(true)}
-            className="flex h-8 shrink-0 items-center justify-between border-t border-navy-200 bg-white px-3 text-xs hover:bg-navy-50"
-          >
-            <span className="flex items-center gap-2">
-              <span className={`size-1.5 rounded-full ${STATUS_META[vehicle.status].dot}`} />
-              <span className="font-semibold text-navy-900">{vehicle.plate}</span>
-              <span className="text-navy-500">Vehicle information panel</span>
-            </span>
-            <span className="flex items-center gap-1 font-semibold text-electric-600">
-              Show panel <ChevronUp className="size-3.5" />
-            </span>
-          </button>
-        )}
+        <VehicleInfoPanel
+          vehicle={vehicle}
+          collapsed={panelCollapsed}
+          onToggleCollapsed={() => setPanelCollapsed((c) => !c)}
+          onShowDetails={handleShowDetails}
+          onPlayMedia={(row: MediaRow) =>
+            setVideo({ open: true, mode: "playback", clip: `${row.channel} · ${row.start} · ${row.type}` })
+          }
+        />
       </section>
 
       <LiveVideoDialog
