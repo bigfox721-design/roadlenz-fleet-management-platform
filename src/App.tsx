@@ -3,12 +3,12 @@ import { FleetProvider } from "@/context/FleetContext";
 import { AppLayout } from "@/components/layout/AppLayout";
 import DashboardPage from "@/pages/DashboardPage";
 import LiveFleetPage from "@/pages/LiveFleetPage";
+import { TrackPage } from "@/pages/TrackPage";
 import {
   OperationsPage,
   PlaybackPage,
   ReportsPage,
   ServerPage,
-  TrackPage,
   VideoMonitorPage,
 } from "@/pages/PlaceholderPages";
 

@@ -162,3 +162,99 @@
   color: #3d4f69;
   text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff;
 }
+
+/* ---------- Track module map markers ---------- */
+.rl-endpoint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  border: 2px solid #fff;
+  color: #fff;
+  font: 700 14px/1 var(--font-sans);
+  box-shadow: 0 2px 6px rgba(11, 31, 58, 0.45);
+}
+
+.rl-s {
+  background: #16a34a;
+}
+
+.rl-e {
+  background: #dc2626;
+}
+
+.rl-stop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: #1f6feb;
+  border: 1.5px solid #fff;
+  color: #fff;
+  font: 700 10px/1 var(--font-sans);
+  box-shadow: 0 1px 4px rgba(11, 31, 58, 0.4);
+}
+
+.rl-gap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #f97316;
+  border: 1.5px solid #fff;
+  color: #fff;
+  font: 700 10px/1 var(--font-sans);
+}
+
+.rl-playhead {
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background: #1f6feb;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.35), 0 2px 6px rgba(11, 31, 58, 0.45);
+}
+
+.rl-arrow {
+  color: #1a5dd0;
+  font: 700 10px/14px var(--font-sans);
+  text-align: center;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff;
+}
+
+/* Range input used by the playback timeline */
+.rl-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: #dbe1ea;
+  outline: none;
+}
+
+.rl-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #1f6feb;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(11, 31, 58, 0.4);
+  cursor: pointer;
+}
+
+.rl-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #1f6feb;
+  border: 2px solid #fff;
+  cursor: pointer;
+}

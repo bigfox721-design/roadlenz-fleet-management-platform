@@ -7,7 +7,7 @@ import { ALARM_EVENTS, DATE_RANGE_OPTIONS, REPORTS } from "@/data/fleetData";
 import { overviewFacts, tripRows } from "@/data/vehicleDetails";
 import { hashString, mulberry32 } from "@/data/vehicles";
 import { PageHeader } from "@/components/common/PageHeader";
-import { StatusBadge, PriorityBadge } from "@/components/common/StatusBadge";
+import { PriorityBadge } from "@/components/common/StatusBadge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
@@ -77,101 +77,6 @@ function SimpleTable({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   );
 }
 
-function VehicleSelect({ vehicles, value, onChange }: { vehicles: Vehicle[]; value: string; onChange: (plate: string) => void }) {
-  return (
-    <Select value={value} onChange={(e) => onChange(e.target.value)} aria-label="Vehicle" className="w-52">
-      {vehicles.map((v) => (
-        <option key={v.plate} value={v.plate}>
-          {v.plate} · {v.company}
-        </option>
-      ))}
-    </Select>
-  );
-}
-
-/* ---------- Track ---------- */
-
-export function TrackPage() {
-  const { vehicles, selectedPlate } = useFleet();
-  const [plate, setPlate] = useState(selectedPlate);
-  const [requested, setRequested] = useState(false);
-  const selected = vehicles.find((v) => v.plate === plate) ?? vehicles[0];
-
-  return (
-    <ModulePage breadcrumb="Operations / Track" title="Track" subtitle="Historical route tracking for a selected vehicle">
-      <Card className="flex flex-wrap items-end gap-3 p-3">
-        <label className="space-y-1">
-          <span className="block text-[10px] font-semibold uppercase tracking-wide text-navy-500">Vehicle</span>
-          <VehicleSelect vehicles={vehicles} value={selected.plate} onChange={(p) => { setPlate(p); setRequested(false); }} />
-        </label>
-        <label className="space-y-1">
-          <span className="block text-[10px] font-semibold uppercase tracking-wide text-navy-500">From</span>
-          <Input type="date" defaultValue="2026-11-23" className="w-40" />
-        </label>
-        <label className="space-y-1">
-          <span className="block text-[10px] font-semibold uppercase tracking-wide text-navy-500">To</span>
-          <Input type="date" defaultValue="2026-11-23" className="w-40" />
-        </label>
-        <Button onClick={() => setRequested(true)}>
-          <Route /> Load track
-        </Button>
-        <span className="ml-auto text-[11px] text-navy-500">Current position: {selected.location}, Chennai</span>
-      </Card>
-
-      {requested && (
-        <PreviewNotice>
-          Track history for <span className="font-semibold">{selected.plate}</span> requires the historical GPS store (<code className="font-mono">GET /api/v1/vehicles/{selected.plate}/track</code>). It is not connected in this preview, so no route is drawn.
-        </PreviewNotice>
-      )}
-
-      <div className="grid grid-cols-12 gap-3">
-        <Card className="col-span-8 flex flex-col">
-          <CardHeader>
-            <CardTitle>Route Map</CardTitle>
-            <CardDescription>OpenStreetMap base layer · route overlay pending data source</CardDescription>
-          </CardHeader>
-          <div className="flex h-[340px] items-center justify-center bg-navy-50">
-            <div className="flex flex-col items-center gap-2 rounded-md border border-dashed border-navy-300 bg-white/90 px-6 py-5 text-center">
-              <MapPin className="size-5 text-navy-400" />
-              <p className="text-xs font-semibold text-navy-800">Route will render here</p>
-              <p className="text-[11px] text-navy-500">Start, stop and alert markers appear once track history is loaded.</p>
-            </div>
-          </div>
-        </Card>
-
-        <Card className="col-span-4 flex flex-col">
-          <CardHeader>
-            <CardTitle>Track Summary</CardTitle>
-            <StatusBadge status={selected.status} />
-          </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-3">
-            {[
-              ["Distance", "—"],
-              ["Moving time", "—"],
-              ["Stops", "—"],
-              ["Max speed", "—"],
-              ["Start point", "—"],
-              ["End point", "—"],
-            ].map(([k, v]) => (
-              <div key={k} className="border-b border-navy-100 pb-1.5">
-                <div className="text-[10px] font-semibold uppercase tracking-wide text-navy-500">{k}</div>
-                <div className="text-xs font-semibold text-navy-400">{v}</div>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Track Points</CardTitle>
-          <span className="text-[11px] text-navy-500">0 points loaded</span>
-        </CardHeader>
-        <EmptyState icon={Activity} title="No track points loaded" text="Select a vehicle and date range, then load track to list GPS points with speed, heading and ignition state." />
-      </Card>
-    </ModulePage>
-  );
-}
 
 /* ---------- Video monitor ---------- */
 

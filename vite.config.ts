@@ -23,14 +23,16 @@ export default defineConfig({
    * protection), which blocked the hosted preview with HTTP 403. Bind to every
    * interface so the preview proxy can reach the server, and allowlist only the
    * exact preview hostname (port-stripped, as Vite compares the hostname only).
-   * localhost and IP literals stay permitted by Vite's own rules.
+   * localhost and IP literals stay permitted by Vite's own rules. The hosted
+   * preview sandbox ID changes between sessions, so allow the whole e2b.app
+   * domain (leading dot = suffix match) instead of one pinned hostname.
    */
   server: {
     host: true,
-    allowedHosts: ["5173-izigo7gdmv6q1cfw4u7bn.e2b.app"],
+    allowedHosts: [".e2b.app"],
   },
   preview: {
     host: true,
-    allowedHosts: ["5173-izigo7gdmv6q1cfw4u7bn.e2b.app"],
+    allowedHosts: [".e2b.app"],
   },
 });
