@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+/* ROADLENZ design tokens: deep navy typography, electric blue accents, status palette */
+@theme {
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-navy-50: #f5f7fa;
+  --color-navy-100: #eceff4;
+  --color-navy-200: #dbe1ea;
+  --color-navy-300: #b8c3d3;
+  --color-navy-400: #8594aa;
+  --color-navy-500: #5e6f88;
+  --color-navy-600: #46566e;
+  --color-navy-700: #2f3f5a;
+  --color-navy-800: #1b2f4f;
+  --color-navy-900: #0b1f3a;
+  --color-navy-950: #071426;
+
+  --color-electric-50: #eef4ff;
+  --color-electric-100: #d9e7ff;
+  --color-electric-300: #94b9ff;
+  --color-electric-400: #4c8dff;
+  --color-electric-500: #1f6feb;
+  --color-electric-600: #1a5dd0;
+  --color-electric-700: #1849a6;
+
+  --color-page: #f3f5f8;
+
+  --color-st-online: #16a34a;
+  --color-st-driving: #1f6feb;
+  --color-st-parked: #f97316;
+  --color-st-offline: #8b95a7;
+  --color-st-alarm: #dc2626;
+
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-page text-navy-900 antialiased;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #b8c3d3 transparent;
+}
+
+.scroll-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: #b8c3d3;
+  border-radius: 3px;
+}
+
+/* Leaflet overrides for a compact enterprise look */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #e8ecf1;
+}
+
+.leaflet-control-attribution {
+  font-size: 9px !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(11, 31, 58, 0.18);
+  padding: 0;
+}
+
+.leaflet-popup-content {
+  margin: 10px 12px;
+}
+
+.leaflet-tooltip {
+  font-size: 11px;
+  border-radius: 4px;
+  padding: 3px 6px;
+  border: 1px solid #dbe1ea;
+  box-shadow: none;
+  color: #0b1f3a;
+}
+
+.rl-icon {
+  background: transparent;
+  border: 0;
+}
+
+.rl-marker {
+  position: relative;
+  width: 14px;
+  height: 14px;
+}
+
+.rl-dot {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: var(--c);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(11, 31, 58, 0.45), 0 1px 3px rgba(11, 31, 58, 0.35);
+  transition: transform 0.15s ease;
+}
+
+.rl-marker.is-selected .rl-dot {
+  transform: scale(1.35);
+  box-shadow: 0 0 0 4px rgba(31, 111, 235, 0.28), 0 0 0 1px #0b1f3a;
+}
+
+.rl-label {
+  position: absolute;
+  left: 13px;
+  top: -6px;
+  white-space: nowrap;
+  font: 600 10px/14px var(--font-sans);
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #0b1f3a;
+  border: 1px solid #c5cfdc;
+  box-shadow: 0 1px 2px rgba(11, 31, 58, 0.15);
+}
+
+.rl-marker.is-selected .rl-label {
+  background: #0b1f3a;
+  border-color: #0b1f3a;
+  color: #fff;
+}
+
+.rl-locality {
+  position: relative;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font: 600 9px/12px var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #3d4f69;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff;
+}

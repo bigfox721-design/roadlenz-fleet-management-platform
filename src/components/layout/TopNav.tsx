@@ -1,0 +1,229 @@
+import { useMemo, useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { Bell, ChevronDown, LogOut, Search, Settings, User, Radio } from "lucide-react";
+import { useFleet } from "@/context/FleetContext";
+import { ALARM_EVENTS } from "@/data/fleetData";
+import { filterVehicles } from "@/lib/fleet";
+import { fmtTime } from "@/lib/format";
+import { STATUS_META } from "@/lib/status";
+import { cn } from "@/utils/cn";
+import { StatusDot } from "@/components/common/StatusBadge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+export const NAV_ITEMS = [
+  { to: "/dashboard", label: "Overview" },
+  { to: "/live-fleet", label: "Live Fleet" },
+  { to: "/track", label: "Track" },
+  { to: "/video-monitor", label: "Video Monitor" },
+  { to: "/playback", label: "Playback" },
+  { to: "/reports", label: "Reports" },
+  { to: "/operations", label: "Operations" },
+  { to: "/server", label: "Server" },
+];
+
+function Logo() {
+  return (
+    <div className="flex items-center gap-2">
+      <svg viewBox="0 0 28 28" className="size-7 shrink-0" aria-hidden="true">
+        <rect width="28" height="28" rx="6" fill="#1f6feb" />
+        <path d="M6 20 C10 8, 18 22, 22 8" fill="none" stroke="#ffffff" strokeWidth="2.6" strokeLinecap="round" />
+        <circle cx="6" cy="20" r="2.2" fill="#ffffff" />
+        <circle cx="22" cy="8" r="2.2" fill="#ffffff" />
+      </svg>
+      <div className="leading-none">
+        <div className="text-[15px] font-bold tracking-[0.12em] text-white">ROADLENZ</div>
+        <div className="mt-0.5 text-[9px] font-semibold tracking-[0.22em] text-navy-300">UNIFIED PRO</div>
+      </div>
+    </div>
+  );
+}
+
+function VehicleSearch() {
+  const { vehicles, selectVehicle } = useFleet();
+  const navigate = useNavigate();
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+
+  const results = useMemo(() => (query.trim() ? filterVehicles(vehicles, { query }).slice(0, 8) : []), [vehicles, query]);
+
+  const go = (plate: string) => {
+    selectVehicle(plate, { fly: true });
+    setQuery("");
+    setOpen(false);
+    navigate("/live-fleet");
+  };
+
+  return (
+    <div className="relative">
+      <div className="flex h-8 w-56 items-center gap-2 rounded-md border border-white/15 bg-white/5 px-2.5 transition-colors focus-within:border-electric-400 focus-within:bg-white/10">
+        <Search className="size-3.5 shrink-0 text-navy-300" />
+        <input
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setOpen(false)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && results[0]) go(results[0].plate);
+            if (e.key === "Escape") setOpen(false);
+          }}
+          placeholder="Search vehicle no."
+          aria-label="Search vehicle registration"
+          className="w-full bg-transparent text-xs text-white placeholder:text-navy-300 outline-none"
+        />
+      </div>
+      {open && query.trim() && (
+        <div className="absolute right-0 top-9 z-[1100] w-80 rounded-md border border-navy-200 bg-white p-1 shadow-lg">
+          {results.length === 0 ? (
+            <div className="px-2 py-3 text-xs text-navy-500">No vehicle matches “{query}”.</div>
+          ) : (
+            results.map((v) => (
+              <button
+                key={v.plate}
+                type="button"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  go(v.plate);
+                }}
+                className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-navy-900 hover:bg-navy-50"
+              >
+                <StatusDot status={v.status} />
+                <span className="text-xs font-semibold">{v.plate}</span>
+                <span className="min-w-0 truncate text-[11px] text-navy-500">
+                  {v.company} · {v.location}
+                </span>
+                <span className={cn("ml-auto text-[11px] font-medium", STATUS_META[v.status].text)}>{STATUS_META[v.status].label}</span>
+              </button>
+            ))
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function NotificationsMenu() {
+  const [unread, setUnread] = useState(2);
+  const items = ALARM_EVENTS.slice(0, 4);
+  return (
+    <DropdownMenu onOpenChange={(open) => open && setUnread(0)}>
+      <DropdownMenuTrigger asChild>
+        <button type="button" className="relative flex size-8 items-center justify-center rounded-md text-navy-200 hover:bg-white/10 hover:text-white" aria-label="Notifications">
+          <Bell className="size-4" />
+          {unread > 0 && (
+            <span className="absolute right-1 top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-st-alarm px-0.5 text-[9px] font-bold text-white">
+              {unread}
+            </span>
+          )}
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-80">
+        <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+        {items.map((a) => (
+          <DropdownMenuItem key={a.id} className="items-start py-2" onSelect={() => undefined}>
+            <span
+              className={cn(
+                "mt-1 size-1.5 shrink-0 rounded-full",
+                a.priority === "High" ? "bg-st-alarm" : a.priority === "Medium" ? "bg-st-parked" : "bg-st-driving"
+              )}
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs font-medium text-navy-900">
+                {a.type} · <span className="font-semibold">{a.plate}</span>
+              </span>
+              <span className="block text-[11px] text-navy-500">
+                {a.location} · {fmtTime(a.time)}
+              </span>
+            </span>
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <NavLink to="/reports?report=alarm" className="justify-center font-medium text-electric-600">
+            View all alarms
+          </NavLink>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function ProfileMenu() {
+  const navigate = useNavigate();
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button type="button" className="flex h-8 items-center gap-2 rounded-md px-1.5 text-left hover:bg-white/10" aria-label="Profile menu">
+          <span className="flex size-6 items-center justify-center rounded-full bg-electric-500 text-[10px] font-bold text-white">AK</span>
+          <span className="hidden leading-tight xl:block">
+            <span className="block text-xs font-medium text-white">Arun Kumar</span>
+            <span className="block text-[10px] text-navy-300">Fleet Manager</span>
+          </span>
+          <ChevronDown className="size-3.5 text-navy-300" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-60">
+        <DropdownMenuLabel>Arun Kumar · Fleet Manager</DropdownMenuLabel>
+        <div className="px-2 pb-2 text-[11px] text-navy-500">RoadLenz Logistics · Chennai Region</div>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => navigate("/operations")}>
+          <User className="size-3.5 text-navy-500" /> My profile
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => navigate("/server")}>
+          <Radio className="size-3.5 text-navy-500" /> System status
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => navigate("/operations")}>
+          <Settings className="size-3.5 text-navy-500" /> Preferences
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem>
+          <LogOut className="size-3.5 text-navy-500" /> Sign out (demo session)
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+export function TopNav() {
+  return (
+    <header className="flex h-[52px] shrink-0 items-center gap-5 bg-navy-900 px-4 text-white">
+      <NavLink to="/dashboard" className="shrink-0" aria-label="ROADLENZ home">
+        <Logo />
+      </NavLink>
+
+      <nav className="flex h-full min-w-0 items-stretch gap-0.5 overflow-x-auto scroll-thin" aria-label="Primary">
+        {NAV_ITEMS.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            className={({ isActive }) =>
+              cn(
+                "relative flex shrink-0 items-center px-2.5 text-[13px] whitespace-nowrap transition-colors",
+                isActive
+                  ? "font-semibold text-white after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:rounded-full after:bg-electric-400"
+                  : "text-navy-300 hover:text-white"
+              )
+            }
+          >
+            {item.label}
+          </NavLink>
+        ))}
+      </nav>
+
+      <div className="ml-auto flex shrink-0 items-center gap-1.5">
+        <VehicleSearch />
+        <NotificationsMenu />
+        <ProfileMenu />
+      </div>
+    </header>
+  );
+}

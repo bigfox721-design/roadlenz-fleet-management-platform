@@ -1,0 +1,40 @@
+import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
+import { FleetProvider } from "@/context/FleetContext";
+import { AppLayout } from "@/components/layout/AppLayout";
+import DashboardPage from "@/pages/DashboardPage";
+import LiveFleetPage from "@/pages/LiveFleetPage";
+import {
+  OperationsPage,
+  PlaybackPage,
+  ReportsPage,
+  ServerPage,
+  TrackPage,
+  VideoMonitorPage,
+} from "@/pages/PlaceholderPages";
+
+/**
+ * HashRouter keeps every route (/dashboard, /live-fleet, ...) working when the
+ * single-file production build is served from any static host without rewrites.
+ */
+export default function App() {
+  return (
+    <FleetProvider>
+      <HashRouter>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/live-fleet" element={<LiveFleetPage />} />
+            <Route path="/track" element={<TrackPage />} />
+            <Route path="/video-monitor" element={<VideoMonitorPage />} />
+            <Route path="/playback" element={<PlaybackPage />} />
+            <Route path="/reports" element={<ReportsPage />} />
+            <Route path="/operations" element={<OperationsPage />} />
+            <Route path="/server" element={<ServerPage />} />
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          </Route>
+        </Routes>
+      </HashRouter>
+    </FleetProvider>
+  );
+}
