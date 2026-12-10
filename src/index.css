@@ -44,6 +44,10 @@
   body,
   #root {
     height: 100%;
+    /* dvh tracks the real visible viewport on mobile browsers, where 100% of
+       html can be taller than the visible area because of the URL bar. */
+    height: 100dvh;
+    overflow: hidden;
   }
 
   body {

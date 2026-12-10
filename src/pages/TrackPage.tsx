@@ -381,7 +381,7 @@ export function TrackPage() {
         )}
 
         {/* Map + playback */}
-        <div ref={wrapperRef} className="flex min-h-[200px] flex-1 flex-col overflow-hidden rounded-md border border-navy-200 bg-white">
+        <div ref={wrapperRef} className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-navy-200 bg-white">
           <div className="relative min-h-0 flex-1">
             <TrackRouteMap
               history={history}
@@ -578,8 +578,15 @@ export function TrackPage() {
           />
         </div>
 
-        {/* Bottom information tabs */}
-        <div className="flex h-[168px] shrink-0 flex-col overflow-hidden rounded-md border border-navy-200 bg-white">
+        {/*
+         * Bottom information panel. Fixed in place (flex-shrink-0) so it never
+         * moves when the map is panned or zoomed. Its height is calculated from
+         * the viewport rather than a hard pixel value: ~34% of the available
+         * page height, clamped to 168-220px. The previous fixed 168px clipped
+         * the Trip Summary rows at 1366x768.
+         * Anything taller than the panel scrolls inside its own tab only.
+         */}
+        <div className="flex h-[clamp(180px,36vh,240px)] shrink-0 flex-col overflow-hidden rounded-md border border-navy-200 bg-white">
           <TrackTabs history={history} />
         </div>
 
