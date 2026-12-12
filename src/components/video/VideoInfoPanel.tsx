@@ -4,6 +4,8 @@ import { GPSMonitor } from "./GPSMonitor";
 import { MediaFiles } from "./MediaFiles";
 import { CommandTracking } from "./CommandTracking";
 import type { Vehicle } from "@/types/fleet";
+import type { VehicleScope } from "@/data/videoSelection";
+import type { CommandRecord } from "@/data/videoDemo";
 
 /*
  * BOTTOM INFORMATION PANEL
@@ -23,26 +25,30 @@ export const INFO_TABS = [
 export type InfoTab = (typeof INFO_TABS)[number]["key"];
 
 interface Props {
+  /** Vehicles in the shared selection scope (empty = nothing selected). */
   vehicles: Vehicle[];
-  plate: string;
+  scope: VehicleScope;
+  /** Session command log, owned by the page so it survives tab switches. */
+  commands: CommandRecord[];
+  onCommands: (next: CommandRecord[]) => void;
   tab: InfoTab;
   onTab: (t: InfoTab) => void;
   collapsed: boolean;
   onToggleCollapsed: () => void;
-  onSelectVehicle: (plate: string) => void;
-  onExport: (csv: string) => void;
+  onExport: (csv: string, rowCount: number, plate: string | null) => void;
   /** Fixed body height in px when expanded. */
   height: number;
 }
 
 export function VideoInfoPanel({
   vehicles,
-  plate,
+  scope,
+  commands,
+  onCommands,
   tab,
   onTab,
   collapsed,
   onToggleCollapsed,
-  onSelectVehicle,
   onExport,
   height,
 }: Props) {
@@ -85,9 +91,11 @@ export function VideoInfoPanel({
       {/* Body */}
       {!collapsed && (
         <div className="flex min-h-0 flex-1 flex-col" role="tabpanel">
-          {tab === "gps" && <GPSMonitor vehicles={vehicles} onSelectVehicle={onSelectVehicle} onExport={onExport} />}
-          {tab === "media" && <MediaFiles vehicles={vehicles} plate={plate} />}
-          {tab === "commands" && <CommandTracking vehicles={vehicles} plate={plate} />}
+          {tab === "gps" && <GPSMonitor vehicles={vehicles} scope={scope} onExport={onExport} />}
+          {tab === "media" && <MediaFiles vehicles={vehicles} scope={scope} />}
+          {tab === "commands" && (
+            <CommandTracking vehicles={vehicles} scope={scope} log={commands} onLog={onCommands} />
+          )}
         </div>
       )}
     </div>

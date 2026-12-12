@@ -11,6 +11,8 @@ import { VideoPlayerFullscreen } from "@/components/video/VideoPanel";
 import { PlaybackControls } from "@/components/video/PlaybackControls";
 import { VideoInfoPanel, type InfoTab } from "@/components/video/VideoInfoPanel";
 import { DEMO_MODE } from "@/data/videoStream";
+import { primaryPlate, scopeVehicles, type VehicleScope } from "@/data/videoSelection";
+import type { CommandRecord } from "@/data/videoDemo";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
@@ -38,13 +40,15 @@ export default function VideoMonitorPage() {
   const { vehicles, selectVehicle, selectedPlate, lastUpdated } = useFleet();
 
   const [picked, setPicked] = useState<SelectedCamera | null>(null);
-  const [checked, setChecked] = useState<Set<string>>(new Set());
-  const [focusedPlate, setFocusedPlate] = useState<string | null>(selectedPlate ?? null);
+  /**
+   * THE selection. One list drives the navigator highlight, the map selection,
+   * the playback bar and all three information-panel tabs, so they cannot
+   * disagree about which vehicle is being looked at.
+   */
+  const [selected, setSelected] = useState<string[]>([]);
   const [audioOn, setAudioOn] = useState(true);
-  const [micOn, setMicOn] = useState(false);
-  const [realtime, setRealtime] = useState(true);
-  const [recording, setRecording] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [commandLog, setCommandLog] = useState<CommandRecord[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [infoTab, setInfoTab] = useState<InfoTab>("gps");
@@ -57,6 +61,38 @@ export default function VideoMonitorPage() {
   const dragging = useRef(false);
 
   const byPlate = useMemo(() => new Map(vehicles.map((v) => [v.plate, v])), [vehicles]);
+
+  const scope: VehicleScope = useMemo(
+    () => ({ plates: selected, multi: selected.length > 1 }),
+    [selected]
+  );
+  const scopedVehicles = useMemo(() => scopeVehicles(vehicles, scope), [vehicles, scope]);
+  /** The one vehicle the single-vehicle surfaces (map card, playback) follow. */
+  const focusedPlate = primaryPlate(scope);
+
+  /* Selection actions: replace (single pick) or toggle (multi pick). */
+  const selectOne = useCallback((plate: string) => setSelected([plate]), []);
+  const toggleSelected = useCallback(
+    (plate: string) =>
+      setSelected((prev) => (prev.includes(plate) ? prev.filter((p) => p !== plate) : [...prev, plate])),
+    []
+  );
+  const setSelectedMany = useCallback((plates: string[], on: boolean) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      for (const p of plates) {
+        if (on) next.add(p);
+        else next.delete(p);
+      }
+      return [...next];
+    });
+  }, []);
+
+  /* Follow the shell's vehicle selection when it changes elsewhere in the app. */
+  useEffect(() => {
+    if (selectedPlate) setSelected((prev) => (prev.includes(selectedPlate) ? prev : [selectedPlate]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedPlate]);
 
   const channelHealth = useCallback(
     (plate: string, channel: CameraId) => {
@@ -93,45 +129,19 @@ export default function VideoMonitorPage() {
       setPicked(camera);
       if (!camera) return;
       wall.assign(targetPanel(), { plate: camera.plate, channel: camera.channel });
-      setFocusedPlate(camera.plate);
+      /* A camera pick is a vehicle pick: keep the context in step. */
+      selectOne(camera.plate);
     },
     [wall, targetPanel]
   );
 
-  const handleSetChecked = useCallback((plates: string[], value: boolean) => {
-    setChecked((prev) => {
-      const next = new Set(prev);
-      for (const p of plates) {
-        if (value) next.add(p);
-        else next.delete(p);
-      }
-      return next;
-    });
-  }, []);
-
-  const toggleChecked = useCallback((plate: string) => {
-    setChecked((prev) => {
-      const next = new Set(prev);
-      if (next.has(plate)) next.delete(plate);
-      else next.add(plate);
-      return next;
-    });
-  }, []);
-
+  /** Map click: makes that vehicle the selection and syncs the shell + panels. */
   const handleMapSelect = useCallback(
     (plate: string) => {
-      setFocusedPlate(plate);
+      selectOne(plate);
       selectVehicle(plate);
     },
-    [selectVehicle]
-  );
-
-  const handleLocate = useCallback(
-    (plate: string) => {
-      setFocusedPlate(plate);
-      selectVehicle(plate);
-    },
-    [selectVehicle]
+    [selectOne, selectVehicle]
   );
 
   /* ---------------- toolbar actions ---------------- */
@@ -153,25 +163,18 @@ export default function VideoMonitorPage() {
     });
   }, [wall]);
 
-  const handleExport = useCallback((csv: string) => {
+  const handleExport = useCallback((csv: string, rowCount: number, plate: string | null) => {
     /* Real file download: the CSV is generated from the rows on screen. */
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `roadlenz-gps-monitor-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `roadlenz-gps-${plate ?? "selection"}-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    setExportNotice(`Exported ${csv.split("\n").length - 1} GPS rows to CSV.`);
+    setExportNotice(`Exported ${rowCount} GPS row${rowCount === 1 ? "" : "s"} for ${plate ?? `${scope.plates.length} vehicles`}.`);
     setTimeout(() => setExportNotice(null), 4000);
   }, []);
-
-  /* Real-time mode re-requests sessions periodically. */
-  useEffect(() => {
-    if (!realtime) return;
-    const id = setInterval(() => wall.refresh(), 30_000);
-    return () => clearInterval(id);
-  }, [realtime]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -205,12 +208,11 @@ export default function VideoMonitorPage() {
   /* ---------------- derived ---------------- */
 
   const onlineVideoCapable = useMemo(() => {
-    const scope = checked.size > 0 ? [...checked] : vehicles.map((v) => v.plate);
-    return scope.reduce((n, plate) => {
+    return selected.reduce((n, plate) => {
       const v = byPlate.get(plate);
       return n + (v && isVideoCapable(v) ? 1 : 0);
     }, 0);
-  }, [checked, byPlate, vehicles]);
+  }, [selected, byPlate]);
 
   const activeCamera = wall.panels[wall.activePanel];
   const fullscreen = wall.fullscreenPanel !== null ? wall.panels[wall.fullscreenPanel] : null;
@@ -228,11 +230,11 @@ export default function VideoMonitorPage() {
           selected={picked}
           onSelectCamera={handleSelectCamera}
           onWall={onWall}
-          checked={checked}
-          onToggleChecked={toggleChecked}
-          onSetChecked={handleSetChecked}
+          checked={new Set(selected)}
+          onToggleChecked={toggleSelected}
+          onSetChecked={setSelectedMany}
           focusedPlate={focusedPlate}
-          onFocusVehicle={setFocusedPlate}
+          onFocusVehicle={selectOne}
           collapsed={sidebarCollapsed}
           onToggleCollapsed={() => setSidebarCollapsed((c) => !c)}
         />
@@ -250,12 +252,6 @@ export default function VideoMonitorPage() {
             refreshing={refreshing}
             audioOn={audioOn}
             onAudio={handleAudio}
-            micOn={micOn}
-            onMic={() => setMicOn((m) => !m)}
-            realtime={realtime}
-            onRealtime={() => setRealtime((r) => !r)}
-            recording={recording}
-            onRecording={() => setRecording((r) => !r)}
             onSnapshotAll={handleSnapshotAll}
             onClearAll={wall.clearAll}
             onSettings={() => setSettingsOpen(true)}
@@ -349,13 +345,14 @@ export default function VideoMonitorPage() {
 
           {/* Bottom information panel */}
           <VideoInfoPanel
-            vehicles={vehicles}
-            plate={focusedPlate ?? vehicles[0]?.plate ?? ""}
+            vehicles={scopedVehicles}
+            scope={scope}
+            commands={commandLog}
+            onCommands={setCommandLog}
             tab={infoTab}
             onTab={setInfoTab}
             collapsed={infoCollapsed}
             onToggleCollapsed={() => setInfoCollapsed((c) => !c)}
-            onSelectVehicle={handleLocate}
             onExport={handleExport}
             height={INFO_H}
           />
@@ -364,7 +361,7 @@ export default function VideoMonitorPage() {
 
       {/* ---------------- Fixed status bar ---------------- */}
       <VideoStatusBar
-        selectedVehicles={checked.size}
+        selectedVehicles={selected.length}
         onlineVideoCapable={onlineVideoCapable}
         activePanels={wall.activeCount}
         totalSlots={wall.layout}
@@ -450,7 +447,13 @@ export default function VideoMonitorPage() {
               </span>
             </Row>
             <Row label="Recording">
-              <span className="font-semibold">{recording ? "Armed (no storage)" : "Off"}</span>
+              <span className="font-semibold text-navy-500">Not available — no recording service</span>
+            </Row>
+            <Row label="Microphone">
+              <span className="font-semibold text-navy-500">Not available — no capture path</span>
+            </Row>
+            <Row label="Selected vehicle">
+              <span className="font-semibold">{scope.plates.length === 0 ? "None" : scope.multi ? `${scope.plates.length} vehicles` : focusedPlate}</span>
             </Row>
             <p className="rounded-md border border-navy-200 bg-navy-50 px-2 py-1.5 text-[10.5px] leading-4 text-navy-600">
               No MDVR gateway is connected, so panels show simulated placeholders rather than footage. Stream URLs are
@@ -475,7 +478,11 @@ export default function VideoMonitorPage() {
       </Dialog>
 
       {exportNotice && (
-        <div className="pointer-events-none absolute bottom-8 right-3 z-[1000] rounded-md border border-green-200 bg-green-50 px-2.5 py-1.5 text-[10.5px] font-medium text-green-800 shadow-sm">
+        <div
+          role="status"
+          data-export-notice
+          className="pointer-events-none absolute bottom-8 right-3 z-[1000] rounded-md border border-green-200 bg-green-50 px-2.5 py-1.5 text-[10.5px] font-medium text-green-800 shadow-sm"
+        >
           {exportNotice}
         </div>
       )}

@@ -1,16 +1,4 @@
-import {
-  Camera,
-  Circle,
-  Eraser,
-  Maximize2,
-  Mic,
-  MicOff,
-  RefreshCw,
-  Settings,
-  SquareStack,
-  Volume2,
-  VolumeX,
-} from "lucide-react";
+import { Camera, Eraser, Maximize2, RefreshCw, Settings, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { type LayoutCount, type ViewingMode } from "@/hooks/useVideoWall";
 import { DEMO_MODE, QUALITY_META, type StreamQuality } from "@/data/videoStream";
@@ -20,9 +8,19 @@ import { ViewingModeSelector } from "./ViewingModeSelector";
 /*
  * VIDEO TOOLBAR
  *
- * Compact single row. The grid selector is a dropdown (not five buttons), the
- * viewing mode is a three-way segmented control, and every other control is
- * wired to real state — nothing here is decorative.
+ * Audited down to controls that actually do something. Every button below has a
+ * purpose, a tooltip, a click handler and a disabled state that explains itself.
+ *
+ * Retained: viewing mode, grid layout, Sub/Main stream, active panel count,
+ * refresh, audio, snapshot, clear all, settings, fullscreen.
+ *
+ * Removed on purpose:
+ *   • Microphone — no capture path exists, so a mic button could only lie.
+ *   • Recording — no storage/recording service, so no REC control is shown.
+ *   • Real-time / status indicator buttons — they toggled local booleans that
+ *     changed nothing observable.
+ *   • The duplicate "active panels" icon on the right edge — the count badge
+ *     already covers it.
  */
 
 interface Props {
@@ -37,12 +35,6 @@ interface Props {
   refreshing: boolean;
   audioOn: boolean;
   onAudio: () => void;
-  micOn: boolean;
-  onMic: () => void;
-  realtime: boolean;
-  onRealtime: () => void;
-  recording: boolean;
-  onRecording: () => void;
   onSnapshotAll: () => void;
   onClearAll: () => void;
   onSettings: () => void;
@@ -61,18 +53,14 @@ export function VideoToolbar({
   refreshing,
   audioOn,
   onAudio,
-  micOn,
-  onMic,
-  realtime,
-  onRealtime,
-  recording,
-  onRecording,
   onSnapshotAll,
   onClearAll,
   onSettings,
   onFullscreen,
 }: Props) {
   const videoVisible = mode !== "map";
+  /* Nothing is assigned ⇒ refresh/snapshot/audio/clear have nothing to act on. */
+  const hasPanels = activeCount > 0;
 
   return (
     <div className="flex h-9 shrink-0 items-center gap-1 border-b border-navy-200 bg-white px-2">
@@ -82,9 +70,9 @@ export function VideoToolbar({
 
       <Divider />
 
-      {/* ---- Grid layout dropdown (hidden in Map Only) ---- */}
       {videoVisible && (
         <>
+          {/* ---- Grid layout dropdown ---- */}
           <GridLayoutDropdown layout={layout} onChange={onLayout} />
 
           <Divider />
@@ -97,7 +85,7 @@ export function VideoToolbar({
                 type="button"
                 onClick={() => onQuality(q)}
                 aria-pressed={quality === q}
-                title={`${QUALITY_META[q].label} — ${QUALITY_META[q].purpose}`}
+                title={`${QUALITY_META[q].label} — ${QUALITY_META[q].purpose} (${QUALITY_META[q].resolution}, ${QUALITY_META[q].bitrate})`}
                 className={cn(
                   "h-6 rounded-sm px-2 text-[10px] font-medium transition-colors",
                   quality === q ? "bg-electric-500 text-white" : "text-navy-600 hover:bg-navy-50"
@@ -113,56 +101,63 @@ export function VideoToolbar({
 
           <Divider />
 
-          <span className="rounded-sm bg-navy-100 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-navy-700">
+          {/* ---- Active panel count (a readout, not a button) ---- */}
+          <span
+            title={`${activeCount} of ${layout} panels have a camera assigned`}
+            className="rounded-sm bg-navy-100 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-navy-700"
+          >
             {activeCount}/{layout} active
           </span>
 
           <Divider />
 
-          <ToolButton label="Refresh streams" onClick={onRefresh}>
+          {/* ---- Actions ---- */}
+          <ToolButton
+            label="Refresh the streams on assigned panels"
+            onClick={onRefresh}
+            disabled={!hasPanels || refreshing}
+          >
             <RefreshCw className={cn(refreshing && "animate-spin")} />
           </ToolButton>
-          <ToolButton label={audioOn ? "Mute all audio" : "Unmute all audio"} onClick={onAudio} active={audioOn}>
+          <ToolButton
+            label={audioOn ? "Mute audio on all panels" : "Unmute audio on all panels"}
+            onClick={onAudio}
+            active={audioOn}
+            disabled={!hasPanels}
+          >
             {audioOn ? <Volume2 /> : <VolumeX />}
           </ToolButton>
-          <ToolButton label={micOn ? "Turn microphone off" : "Turn microphone on"} onClick={onMic} active={micOn} danger={micOn}>
-            {micOn ? <Mic /> : <MicOff />}
-          </ToolButton>
-          <ToolButton label={realtime ? "Real-time mode on" : "Real-time mode off"} onClick={onRealtime} active={realtime}>
-            <span className={cn("size-2 rounded-full", realtime ? "bg-green-500" : "bg-navy-300")} />
-          </ToolButton>
-          <ToolButton label={recording ? "Stop recording" : "Start recording"} onClick={onRecording} active={recording} danger={recording}>
-            <span className={cn("size-2 rounded-full", recording ? "bg-red-500" : "bg-navy-300")} />
-          </ToolButton>
-          <ToolButton label="Snapshot all active panels" onClick={onSnapshotAll}>
+          <ToolButton
+            label="Take a snapshot of every assigned panel"
+            onClick={onSnapshotAll}
+            disabled={!hasPanels}
+          >
             <Camera />
           </ToolButton>
-          <ToolButton label="Clear all panels" onClick={onClearAll}>
+          <ToolButton label="Remove every camera from the wall" onClick={onClearAll} disabled={!hasPanels}>
             <Eraser />
           </ToolButton>
         </>
       )}
 
       <div className="ml-auto flex items-center gap-1">
-        {recording && (
-          <span className="hidden items-center gap-1 rounded-sm border border-red-200 bg-red-50 px-1.5 py-0.5 text-[9px] font-bold text-red-700 sm:flex">
-            <Circle className="size-2 fill-red-600 text-red-600" />
-            REC
-          </span>
-        )}
         {DEMO_MODE && (
-          <span className="hidden rounded-sm border border-orange-300 bg-orange-50 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-orange-700 lg:inline">
+          <span
+            title="No video gateway is connected — panels show simulated placeholders"
+            className="hidden rounded-sm border border-orange-300 bg-orange-50 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-orange-700 lg:inline"
+          >
             DEMO · NO STREAM SOURCE
           </span>
         )}
         <ToolButton label="Video settings" onClick={onSettings}>
           <Settings />
         </ToolButton>
-        <ToolButton label="Fullscreen" onClick={onFullscreen}>
+        <ToolButton
+          label={hasPanels ? "Open the first assigned camera full screen" : "Assign a camera to enable fullscreen"}
+          onClick={onFullscreen}
+          disabled={!hasPanels}
+        >
           <Maximize2 />
-        </ToolButton>
-        <ToolButton label="Active panels" onClick={() => undefined} active>
-          <SquareStack />
         </ToolButton>
       </div>
     </div>
@@ -178,28 +173,28 @@ function ToolButton({
   label,
   onClick,
   active,
-  danger,
+  disabled,
 }: {
   children: React.ReactNode;
   label: string;
   onClick: () => void;
   active?: boolean;
-  danger?: boolean;
+  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
       aria-label={label}
       aria-pressed={active}
       title={label}
       className={cn(
         "flex size-6 shrink-0 items-center justify-center rounded-sm border transition-colors [&_svg]:size-3.5",
-        danger
-          ? "border-red-300 bg-red-50 text-red-600 hover:bg-red-100"
-          : active
-            ? "border-electric-300 bg-electric-50 text-electric-700"
-            : "border-navy-200 text-navy-600 hover:border-navy-300 hover:bg-navy-50"
+        "disabled:cursor-not-allowed disabled:border-navy-100 disabled:text-navy-300 disabled:hover:bg-transparent",
+        active
+          ? "border-electric-300 bg-electric-50 text-electric-700"
+          : "border-navy-200 text-navy-600 hover:border-navy-300 hover:bg-navy-50"
       )}
     >
       {children}

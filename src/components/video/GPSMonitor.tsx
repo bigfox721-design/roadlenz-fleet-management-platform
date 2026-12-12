@@ -1,57 +1,65 @@
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, Download, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, Crosshair, Download, Search } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { STATUS_META } from "@/lib/status";
 import { fmtDateTime } from "@/lib/format";
-import { gpsRows, gpsToCsv, type GpsRow } from "@/data/videoDemo";
-import { videoProfile } from "@/data/videoCameras";
+import { CAPABILITY_META, videoProfile } from "@/data/videoCameras";
+import { compassPoint, gpsHistoryToCsv, gpsRowsFor, gpsSummary, type GpsHistoryRow } from "@/data/videoGps";
 import type { Vehicle } from "@/types/fleet";
+import type { VehicleScope } from "@/data/videoSelection";
 import { Input } from "@/components/ui/input";
 
 /*
  * GPS MONITOR TAB
  *
- * A real view of application state: every coordinate, speed and timestamp comes
- * from the shared fleet dataset, so this table cannot disagree with the map or
- * the sidebar. Rows scroll inside their own region only.
+ * Shows GPS records for the vehicles in the shared selection scope — and only
+ * those. The row set is built per selected vehicle by `gpsRowsFor`, so there is
+ * no fleet-wide record list here that could leak another vehicle's data. Search,
+ * sort, paging and export all operate on that filtered set.
+ *
+ * With nothing selected it shows a prompt rather than defaulting to the fleet.
  */
 
-type SortKey = "plate" | "company" | "location" | "speed" | "gpsMs" | "status";
+type SortKey = "gpsMs" | "plate" | "speed" | "location" | "status";
 
 const PAGE_SIZE = 40;
 
 export function GPSMonitor({
   vehicles,
-  onSelectVehicle,
+  scope,
   onExport,
 }: {
+  /** Vehicles in scope, already resolved from the fleet list. */
   vehicles: Vehicle[];
-  onSelectVehicle: (plate: string) => void;
-  onExport: (csv: string) => void;
+  scope: VehicleScope;
+  onExport: (csv: string, rowCount: number, plate: string | null) => void;
 }) {
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "plate", dir: 1 });
+  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "gpsMs", dir: -1 });
   const [page, setPage] = useState(0);
 
-  const all = useMemo(
-    () => gpsRows(vehicles, (plate) => {
+  /* Queried per selected vehicle: one selection ⇒ that vehicle's rows only. */
+  const scoped = useMemo(
+    () => gpsRowsFor(vehicles, (plate) => {
       const v = vehicles.find((x) => x.plate === plate);
       return v ? videoProfile(v).liveChannels : 0;
     }),
     [vehicles]
   );
 
+  const summary = useMemo(() => gpsSummary(scoped), [scoped]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toUpperCase();
     const rows = q
-      ? all.filter(
+      ? scoped.filter(
           (r) =>
             r.plate.includes(q) ||
-            r.company.toUpperCase().includes(q) ||
             r.location.toUpperCase().includes(q) ||
+            r.company.toUpperCase().includes(q) ||
             r.grouping.toUpperCase().includes(q)
         )
-      : all;
+      : scoped;
     return [...rows].sort((a, b) => {
       const { key, dir } = sort;
       const av = a[key];
@@ -59,18 +67,71 @@ export function GPSMonitor({
       if (typeof av === "number" && typeof bv === "number") return (av - bv) * dir;
       return String(av).localeCompare(String(bv)) * dir;
     });
-  }, [all, query, sort]);
+  }, [scoped, query, sort]);
+
+  const toggleSort = (key: SortKey) =>
+    setSort((s) => (s.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: key === "gpsMs" ? -1 : 1 }));
+
+  /* ---- No selection: explicit prompt, never the whole fleet ---- */
+  if (scope.plates.length === 0) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center gap-1 px-6 text-center">
+        <Crosshair className="size-6 text-navy-300" />
+        <p className="text-[11px] font-semibold text-navy-700">Select a vehicle to view GPS information.</p>
+        <p className="max-w-[520px] text-[10.5px] leading-4 text-navy-500">
+          Pick a vehicle in the navigator, or click a marker on the map. The table then lists that vehicle&apos;s GPS
+          records only.
+        </p>
+      </div>
+    );
+  }
+
+  /* ---- Selected, but this vehicle produced no fixes ---- */
+  if (scoped.length === 0) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center gap-1 px-6 text-center">
+        <Crosshair className="size-6 text-navy-300" />
+        <p className="text-[11px] font-semibold text-navy-700">No GPS history available for this vehicle.</p>
+        <p className="max-w-[520px] text-[10.5px] leading-4 text-navy-500">
+          {scopeLabelText(vehicles, scope)} has not reported any position fixes in the queried window.
+        </p>
+      </div>
+    );
+  }
 
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, pages - 1);
   const visible = filtered.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE);
 
-  const toggleSort = (key: SortKey) =>
-    setSort((s) => (s.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: 1 }));
-
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {/* Toolbar */}
+      {/* ---- Selected vehicle heading + record count ---- */}
+      <div className="flex h-6 shrink-0 items-center gap-1.5 border-b border-navy-100 bg-navy-50/60 px-2">
+        {scope.multi ? (
+          <span className="text-[10.5px] font-semibold text-navy-800">{scope.plates.length} vehicles selected</span>
+        ) : (
+          <SelectionHeading vehicle={vehicles[0]} />
+        )}
+        <span className="rounded-sm border border-navy-200 bg-white px-1.5 text-[9.5px] font-semibold tabular-nums text-navy-700">
+          {scoped.length} GPS record{scoped.length === 1 ? "" : "s"}
+        </span>
+        <span className="hidden text-[9.5px] text-navy-500 sm:inline">
+          max {summary.maxSpeed} km/h · avg {summary.avgSpeed} km/h · {summary.stops} stop{summary.stops === 1 ? "" : "s"}
+        </span>
+        <span
+          title="History rows are synthesised locally; the newest row per vehicle is the live feed fix"
+          className={cn(
+            "ml-auto shrink-0 rounded-sm border px-1.5 text-[9px] font-bold tracking-wide",
+            summary.simulatedCount > 0
+              ? "border-orange-300 bg-orange-50 text-orange-700"
+              : "border-green-200 bg-green-50 text-green-700"
+          )}
+        >
+          {summary.simulatedCount > 0 ? `SIMULATED HISTORY · ${summary.simulatedCount}` : "LIVE FEED"}
+        </span>
+      </div>
+
+      {/* ---- Toolbar ---- */}
       <div className="flex h-7 shrink-0 items-center gap-1.5 border-b border-navy-100 px-2">
         <div className="relative">
           <Search className="pointer-events-none absolute left-2 top-1/2 size-3 -translate-y-1/2 text-navy-400" />
@@ -80,18 +141,19 @@ export function GPSMonitor({
               setQuery(e.target.value);
               setPage(0);
             }}
-            placeholder="Search vehicle, company, location…"
+            placeholder="Search these records…"
             aria-label="Search GPS records"
-            className="h-6 w-52 pl-6 text-[10.5px]"
+            className="h-6 w-48 pl-6 text-[10.5px]"
           />
         </div>
         <span className="text-[10px] tabular-nums text-navy-500">
-          {filtered.length} record{filtered.length === 1 ? "" : "s"}
+          {filtered.length} shown
         </span>
         <button
           type="button"
-          onClick={() => onExport(gpsToCsv(filtered))}
+          onClick={() => onExport(gpsHistoryToCsv(filtered), filtered.length, scope.multi ? null : vehicles[0]?.plate ?? null)}
           aria-label="Export GPS table to CSV"
+          title={`Download these ${filtered.length} filtered rows as CSV`}
           className="ml-auto flex h-6 items-center gap-1 rounded-sm border border-navy-200 px-1.5 text-[10px] font-medium text-navy-700 hover:bg-navy-50"
         >
           <Download className="size-3" />
@@ -120,50 +182,39 @@ export function GPSMonitor({
         </div>
       </div>
 
-      {/* Table */}
+      {/* ---- Table ---- */}
       <div className="scroll-thin min-h-0 flex-1 overflow-auto">
         <table className="w-full border-collapse text-[10.5px]">
           <thead className="sticky top-0 z-10 bg-navy-50">
             <tr className="border-b border-navy-200 text-left text-[9.5px] font-semibold uppercase tracking-wide text-navy-500">
-              <Th label="Operate" />
-              <Th label="Index" />
-              <Th label="Vehicle Number" onClick={() => toggleSort("plate")} sort={sort} sortKey="plate" />
-              <Th label="Company" onClick={() => toggleSort("company")} sort={sort} sortKey="company" />
-              <Th label="Grouping" />
-              <Th label="Lines in Operation" className="text-right" />
               <Th label="GPS Time" onClick={() => toggleSort("gpsMs")} sort={sort} sortKey="gpsMs" />
-              <Th label="Longitude / Latitude" />
+              <Th label="Vehicle Number" onClick={() => toggleSort("plate")} sort={sort} sortKey="plate" />
               <Th label="Speed" onClick={() => toggleSort("speed")} sort={sort} sortKey="speed" className="text-right" />
               <Th label="Location" onClick={() => toggleSort("location")} sort={sort} sortKey="location" />
+              <Th label="Longitude" className="text-right" />
+              <Th label="Latitude" className="text-right" />
+              <Th label="Direction" />
               <Th label="Status" onClick={() => toggleSort("status")} sort={sort} sortKey="status" />
+              <Th label="" />
             </tr>
           </thead>
           <tbody className="divide-y divide-navy-100">
-            {visible.map((r: GpsRow, i) => {
+            {visible.map((r: GpsHistoryRow, i) => {
               const meta = STATUS_META[r.status];
               return (
-                <tr key={r.plate} className="hover:bg-electric-50/40">
-                  <td className="whitespace-nowrap px-2 py-[3px]">
-                    <button
-                      type="button"
-                      onClick={() => onSelectVehicle(r.plate)}
-                      className="rounded-sm border border-electric-200 bg-electric-50 px-1.5 py-px text-[9.5px] font-semibold text-electric-700 hover:bg-electric-100"
-                    >
-                      Locate
-                    </button>
-                  </td>
-                  <td className="whitespace-nowrap px-2 py-[3px] tabular-nums text-navy-500">{safePage * PAGE_SIZE + i + 1}</td>
-                  <td className="whitespace-nowrap px-2 py-[3px] font-semibold text-navy-900">{r.plate}</td>
-                  <td className="whitespace-nowrap px-2 py-[3px] text-navy-700">{r.company}</td>
-                  <td className="whitespace-nowrap px-2 py-[3px] text-navy-600">{r.grouping}</td>
-                  <td className="whitespace-nowrap px-2 py-[3px] text-right tabular-nums text-navy-700">{r.lines}</td>
-                  <td className="whitespace-nowrap px-2 py-[3px] tabular-nums text-navy-600">{fmtDateTime(new Date(r.gpsMs).toISOString())}</td>
+                <tr key={`${r.plate}-${r.gpsMs}-${i}`} className="hover:bg-electric-50/40">
                   <td className="whitespace-nowrap px-2 py-[3px] tabular-nums text-navy-600">
-                    {r.lng.toFixed(5)} / {r.lat.toFixed(5)}
+                    {fmtDateTime(new Date(r.gpsMs).toISOString())}
                   </td>
+                  <td className="whitespace-nowrap px-2 py-[3px] font-semibold text-navy-900">{r.plate}</td>
                   <td className="whitespace-nowrap px-2 py-[3px] text-right tabular-nums text-navy-700">{r.speed}</td>
-                  <td className="max-w-[170px] truncate px-2 py-[3px] text-navy-700" title={r.location}>
+                  <td className="max-w-[150px] truncate px-2 py-[3px] text-navy-700" title={r.location}>
                     {r.location}
+                  </td>
+                  <td className="whitespace-nowrap px-2 py-[3px] text-right tabular-nums text-navy-600">{r.lng.toFixed(5)}</td>
+                  <td className="whitespace-nowrap px-2 py-[3px] text-right tabular-nums text-navy-600">{r.lat.toFixed(5)}</td>
+                  <td className="whitespace-nowrap px-2 py-[3px] text-navy-600">
+                    {compassPoint(r.heading)} <span className="tabular-nums text-navy-400">{r.heading}°</span>
                   </td>
                   <td className="whitespace-nowrap px-2 py-[3px]">
                     <span className={cn("inline-flex items-center gap-1 text-[10px] font-medium", meta.text)}>
@@ -171,13 +222,24 @@ export function GPSMonitor({
                       {meta.label}
                     </span>
                   </td>
+                  <td className="whitespace-nowrap px-2 py-[3px]">
+                    {r.kind === "current" ? (
+                      <span className="rounded-sm border border-green-200 bg-green-50 px-1 text-[8.5px] font-bold text-green-700" title="Live feed fix">
+                        LIVE
+                      </span>
+                    ) : (
+                      <span className="rounded-sm border border-orange-200 bg-orange-50 px-1 text-[8.5px] font-bold text-orange-700" title="Synthesised history row">
+                        SIM
+                      </span>
+                    )}
+                  </td>
                 </tr>
               );
             })}
             {visible.length === 0 && (
               <tr>
-                <td colSpan={11} className="px-3 py-6 text-center text-[11px] text-navy-500">
-                  No GPS records match this search.
+                <td colSpan={9} className="px-3 py-6 text-center text-[11px] text-navy-500">
+                  No records match “{query}”.
                 </td>
               </tr>
             )}
@@ -186,6 +248,29 @@ export function GPSMonitor({
       </div>
     </div>
   );
+}
+
+/** "TN09DC4016 | PRM TRAVELS | Container Truck" plus its video capability. */
+function SelectionHeading({ vehicle }: { vehicle?: Vehicle }) {
+  if (!vehicle) return <span className="text-[10.5px] font-semibold text-navy-800">—</span>;
+  const cap = CAPABILITY_META[videoProfile(vehicle).capability];
+  return (
+    <span className="flex items-center gap-1.5">
+      <span className="text-[10.5px] font-semibold text-navy-900">{vehicle.plate}</span>
+      <span className="text-navy-300">|</span>
+      <span className="text-[10px] font-medium uppercase tracking-wide text-navy-600">{vehicle.company}</span>
+      <span className="text-navy-300">|</span>
+      <span className="text-[10px] text-navy-600">{vehicle.type}</span>
+      <span className={cn("flex items-center gap-1 text-[9px] font-medium", cap.text)}>
+        <span className={cn("size-1.5 rounded-full", cap.dot)} />
+        {cap.label}
+      </span>
+    </span>
+  );
+}
+
+function scopeLabelText(vehicles: Vehicle[], scope: VehicleScope) {
+  return scope.multi ? `${scope.plates.length} selected vehicles` : vehicles[0]?.plate ?? "The selected vehicle";
 }
 
 function Th({
@@ -205,7 +290,7 @@ function Th({
   return (
     <th className={cn("whitespace-nowrap px-2 py-1 font-semibold", className)}>
       {onClick ? (
-        <button type="button" onClick={onClick} className="inline-flex items-center gap-0.5 hover:text-navy-800">
+        <button type="button" onClick={onClick} className="inline-flex items-center gap-0.5 hover:text-navy-800" title={`Sort by ${label}`}>
           {label}
           {active ? (
             sort!.dir === 1 ? (
