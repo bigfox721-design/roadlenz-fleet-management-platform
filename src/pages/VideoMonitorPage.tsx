@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFleet } from "@/context/FleetContext";
-import { isVideoCapable, videoProfile, type CameraId } from "@/data/videoCameras";
+import { videoProfile, type CameraId } from "@/data/videoCameras";
 import { useVideoWall } from "@/hooks/useVideoWall";
 import { VehicleChannelSidebar, type SelectedCamera } from "@/components/video/VehicleChannelSidebar";
 import { VideoGrid } from "@/components/video/VideoGrid";
 import { VideoToolbar } from "@/components/video/VideoToolbar";
 import { VideoMap } from "@/components/video/VideoMap";
-import { VideoStatusBar } from "@/components/video/VideoStatusBar";
+import { SplitHandle } from "@/components/video/SplitHandle";
+import { useVideoLayout } from "@/hooks/useVideoLayout";
 import { VideoPlayerFullscreen } from "@/components/video/VideoPanel";
 import { PlaybackControls } from "@/components/video/PlaybackControls";
 import { VideoInfoPanel, type InfoTab } from "@/components/video/VideoInfoPanel";
@@ -29,16 +30,19 @@ import { Button } from "@/components/ui/button";
  * camera the operator placed.
  */
 
-/** Fixed heights for the bottom regions, so the grid gets everything left over. */
-const PLAYBACK_H = 42;
-const INFO_H = 186;
-
-/** Minimum / maximum for the draggable camera-vs-map split, in percent. */
-const SPLIT_MIN = 40;
-const SPLIT_MAX = 80;
+/**
+ * Vertical budget, as shares of the workspace rather than fixed pixels so the
+ * camera area scales with the viewport instead of shrinking on short screens:
+ *
+ *   toolbar   44px  (fixed — it is the control surface)
+ *   playback  36px  (fixed — a slim transport)
+ *   info      24% of the space below the toolbar, draggable 12–52%
+ *   cameras   everything left, which is >= 55% at 1365x768
+ */
+const PLAYBACK_H = 36;
 
 export default function VideoMonitorPage() {
-  const { vehicles, selectVehicle, selectedPlate, lastUpdated } = useFleet();
+  const { vehicles, selectVehicle, selectedPlate } = useFleet();
 
   const [picked, setPicked] = useState<SelectedCamera | null>(null);
   /**
@@ -54,12 +58,13 @@ export default function VideoMonitorPage() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [infoTab, setInfoTab] = useState<InfoTab>("gps");
   const [infoCollapsed, setInfoCollapsed] = useState(false);
+  const [infoExpanded, setInfoExpanded] = useState(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
 
-  /** Camera : map split of the remaining width, draggable in Camera + Map mode. */
-  const [splitPct, setSplitPct] = useState(70);
+  /** Camera/map split and workspace/information split, both draggable. */
+  const layout = useVideoLayout();
   const splitAreaRef = useRef<HTMLDivElement>(null);
-  const dragging = useRef(false);
+  const verticalAreaRef = useRef<HTMLDivElement>(null);
 
   const byPlate = useMemo(() => new Map(vehicles.map((v) => [v.plate, v])), [vehicles]);
 
@@ -187,33 +192,41 @@ export default function VideoMonitorPage() {
 
   /* ---------------- draggable split ---------------- */
 
-  const startDrag = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    dragging.current = true;
-    const onMove = (ev: MouseEvent) => {
-      if (!dragging.current || !splitAreaRef.current) return;
-      const rect = splitAreaRef.current.getBoundingClientRect();
-      if (rect.width === 0) return;
-      const pct = ((ev.clientX - rect.left) / rect.width) * 100;
-      setSplitPct(Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, pct)));
-    };
-    const onUp = () => {
-      dragging.current = false;
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseup", onUp);
-    };
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
-  }, []);
+  /* ---------------- resizable splits ---------------- */
+
+  const dragCameraMap = useCallback(
+    (clientX: number) => {
+      const el = splitAreaRef.current;
+      if (el) layout.setSplitFromPointer(clientX, el.getBoundingClientRect());
+    },
+    [layout]
+  );
+
+  const nudgeCameraMap = useCallback(
+    (delta: number) => {
+      const el = splitAreaRef.current;
+      if (el) layout.nudgeSplit(delta, el.getBoundingClientRect().width);
+    },
+    [layout]
+  );
+
+  const dragWorkspaceInfo = useCallback(
+    (clientY: number) => {
+      const el = verticalAreaRef.current;
+      if (el) layout.setInfoFromPointer(clientY, el.getBoundingClientRect());
+    },
+    [layout]
+  );
+
+  const nudgeWorkspaceInfo = useCallback(
+    (delta: number) => {
+      const el = verticalAreaRef.current;
+      if (el) layout.nudgeInfo(delta, el.getBoundingClientRect().height);
+    },
+    [layout]
+  );
 
   /* ---------------- derived ---------------- */
-
-  const onlineVideoCapable = useMemo(() => {
-    return selected.reduce((n, plate) => {
-      const v = byPlate.get(plate);
-      return n + (v && isVideoCapable(v) ? 1 : 0);
-    }, 0);
-  }, [selected, byPlate]);
 
   const activeCamera = wall.panels[wall.activePanel];
   const fullscreen = wall.fullscreenPanel !== null ? wall.panels[wall.fullscreenPanel] : null;
@@ -266,6 +279,7 @@ export default function VideoMonitorPage() {
               setSelected([]);
               setPicked(null);
             }}
+            onResetLayout={layout.reset}
             onSettings={() => setSettingsOpen(true)}
             onFullscreen={() => {
               const first = wall.panels.find((p) => p.assignment);
@@ -295,101 +309,103 @@ export default function VideoMonitorPage() {
             </div>
           )}
 
-          {/* Monitoring area: video and/or map, with a draggable divider */}
-          <div ref={splitAreaRef} className="relative flex min-h-0 flex-1">
-            {showVideo && (
-              <div
-                className="flex min-w-0 flex-col"
-                style={showMap ? { width: `${splitPct}%`, flex: "0 0 auto" } : { flex: "1 1 0%" }}
-              >
-                <VideoGrid
-                  panels={wall.panels}
-                  layout={wall.layout}
-                  quality={wall.quality}
-                  vehiclesByPlate={byPlate}
-                  activePanel={wall.activePanel}
-                  onActivate={wall.setActivePanel}
-                  onClear={wall.clearPanel}
-                  onTogglePlay={wall.togglePlay}
-                  onToggleMute={wall.toggleMute}
-                  onSnapshot={wall.takeSnapshot}
-                  onFullscreen={wall.setFullscreenPanel}
+          {/* Monitoring area + information panel form one measured column so the
+              horizontal divider can translate pointer position into a share. */}
+          <div ref={verticalAreaRef} className="flex min-h-0 flex-1 flex-col">
+            {/* Workspace: video and/or map, with a draggable vertical divider */}
+            <div
+              ref={splitAreaRef}
+              className="relative flex min-h-0 min-w-0 flex-1"
+            >
+              {showVideo && (
+                <div
+                  className="flex min-w-0 flex-col"
+                  style={showMap ? { width: `${layout.splitPct}%`, flex: "0 0 auto" } : { flex: "1 1 0%" }}
+                >
+                  <VideoGrid
+                    panels={wall.panels}
+                    layout={wall.layout}
+                    quality={wall.quality}
+                    vehiclesByPlate={byPlate}
+                    activePanel={wall.activePanel}
+                    onActivate={wall.setActivePanel}
+                    onClear={wall.clearPanel}
+                    onTogglePlay={wall.togglePlay}
+                    onToggleMute={wall.toggleMute}
+                    onSnapshot={wall.takeSnapshot}
+                    onFullscreen={wall.setFullscreenPanel}
+                  />
+                </div>
+              )}
+
+              {showVideo && showMap && (
+                <SplitHandle
+                  orientation="vertical"
+                  label="Resize camera and map areas"
+                  onDrag={dragCameraMap}
+                  onNudge={nudgeCameraMap}
+                  valueNow={Math.round(layout.splitPct)}
+                  valueMin={42}
+                  valueMax={86}
                 />
-              </div>
-            )}
+              )}
 
-            {/* Drag handle between video and map */}
-            {showVideo && showMap && (
-              <div
-                onMouseDown={startDrag}
-                role="separator"
-                aria-label="Resize camera and map areas"
-                aria-orientation="vertical"
-                title="Drag to resize"
-                className="group relative w-1 shrink-0 cursor-col-resize bg-navy-200 transition-colors hover:bg-electric-400"
-              >
-                <span className="absolute inset-y-0 -left-1 -right-1" />
-                <span className="pointer-events-none absolute left-1/2 top-1/2 h-6 w-px -translate-x-1/2 -translate-y-1/2 bg-navy-400 group-hover:bg-white" />
-              </div>
-            )}
-
-            {showMap && (
-              <div className="flex min-w-0 flex-1">
-                <VideoMap
-                  vehicles={vehicles}
-                  selectedPlate={focusedPlate}
-                  onSelect={handleMapSelect}
-                  fill
-                />
-              </div>
-            )}
-          </div>
-
-          {/* Playback transport (video modes only) */}
-          {showVideo && (
-            <div style={{ height: PLAYBACK_H }} className="shrink-0">
-              <PlaybackControls
-                plate={activeCamera?.assignment?.plate ?? null}
-                channel={(activeCamera?.assignment?.channel as CameraId) ?? null}
-                canFullscreen={wall.activeCount > 0}
-                onFullscreen={() => {
-                  const first = wall.panels.find((p) => p.assignment);
-                  if (first) wall.setFullscreenPanel(first.index);
-                }}
-              />
+              {showMap && (
+                <div className="flex min-w-0 flex-1">
+                  <VideoMap vehicles={vehicles} selectedPlate={focusedPlate} onSelect={handleMapSelect} fill />
+                </div>
+              )}
             </div>
-          )}
 
-          {/* Bottom information panel */}
-          <VideoInfoPanel
-            vehicles={scopedVehicles}
-            scope={scope}
-            commands={commandLog}
-            onCommands={setCommandLog}
-            tab={infoTab}
-            onTab={setInfoTab}
-            collapsed={infoCollapsed}
-            onToggleCollapsed={() => setInfoCollapsed((c) => !c)}
-            onExport={handleExport}
-            height={INFO_H}
-          />
+            {/* Playback transport (video modes only) */}
+            {showVideo && (
+              <div style={{ height: PLAYBACK_H }} className="shrink-0">
+                <PlaybackControls
+                  plate={activeCamera?.assignment?.plate ?? null}
+                  channel={(activeCamera?.assignment?.channel as CameraId) ?? null}
+                  canFullscreen={wall.activeCount > 0}
+                  onFullscreen={() => {
+                    const first = wall.panels.find((p) => p.assignment);
+                    if (first) wall.setFullscreenPanel(first.index);
+                  }}
+                />
+              </div>
+            )}
+
+            {/* Horizontal divider: workspace height vs information panel height */}
+            {!infoExpanded && (
+              <SplitHandle
+                orientation="horizontal"
+                label="Resize camera workspace and information panel"
+                onDrag={dragWorkspaceInfo}
+                onNudge={nudgeWorkspaceInfo}
+                valueNow={Math.round(layout.infoPct)}
+                valueMin={12}
+                valueMax={Math.round(layout.infoMaxPct)}
+              />
+            )}
+
+            {/* Bottom information panel */}
+            <VideoInfoPanel
+              vehicles={scopedVehicles}
+              scope={scope}
+              commands={commandLog}
+              onCommands={setCommandLog}
+              tab={infoTab}
+              onTab={setInfoTab}
+              collapsed={infoCollapsed}
+              onToggleCollapsed={() => {
+                setInfoCollapsed((c) => !c);
+                setInfoExpanded(false);
+              }}
+              expanded={infoExpanded}
+              onToggleExpanded={() => setInfoExpanded((e) => !e)}
+              onExport={handleExport}
+              heightPct={layout.infoPct}
+            />
+          </div>
         </section>
       </div>
-
-      {/* ---------------- Fixed status bar ---------------- */}
-      <VideoStatusBar
-        selectedVehicles={selected.length}
-        onlineVideoCapable={onlineVideoCapable}
-        activePanels={wall.activeCount}
-        totalSlots={wall.layout}
-        quality={wall.quality}
-        playingPanels={wall.playingCount}
-        assignedPanels={wall.activeCount}
-        gatewayConnected={!DEMO_MODE}
-        vehicles={vehicles}
-        mode={wall.viewMode}
-        lastUpdated={lastUpdated}
-      />
 
       {/* ---------------- Expanded player ---------------- */}
       {fullscreen && fullscreen.assignment && fullscreenVehicle && (

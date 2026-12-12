@@ -58,7 +58,7 @@ function Logo() {
       </svg>
       <div className="leading-none">
         <div className="text-[15px] font-bold tracking-[0.12em] text-white">ROADLENZ</div>
-        <div className="mt-0.5 text-[9px] font-semibold tracking-[0.22em] text-navy-300">SMART VEHICLE INTELLIGENCE</div>
+        <div className="mt-0.5 hidden text-[9px] font-semibold tracking-[0.22em] text-navy-300 2xl:block">SMART VEHICLE INTELLIGENCE</div>
       </div>
     </div>
   );
@@ -81,7 +81,7 @@ function VehicleSearch() {
 
   return (
     <div className="relative">
-      <div className="flex h-8 w-56 items-center gap-2 rounded-md border border-white/15 bg-white/5 px-2.5 transition-colors focus-within:border-electric-400 focus-within:bg-white/10">
+      <div className="flex h-8 w-44 items-center gap-2 rounded-md border border-white/15 bg-white/5 px-2.5 transition-colors focus-within:border-electric-400 focus-within:bg-white/10 2xl:w-56">
         <Search className="size-3.5 shrink-0 text-navy-300" />
         <input
           value={query}
@@ -214,24 +214,26 @@ function ProfileMenu() {
 
 export function TopNav() {
   return (
-    <header className="flex h-[50px] shrink-0 items-center gap-4 bg-navy-900 px-4 text-white">
+    <header className="flex h-[52px] shrink-0 items-center gap-3 overflow-hidden bg-navy-900 px-3 text-white 2xl:gap-5 2xl:px-4">
       <NavLink to="/dashboard" className="shrink-0" aria-label="ROADLENZ home">
         <Logo />
       </NavLink>
 
-      <nav className="flex h-full min-w-0 items-center gap-0.5 overflow-x-auto scroll-thin" aria-label="Primary">
+      <nav className="flex h-full min-w-0 items-center gap-0.5" aria-label="Primary">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           return (
             <NavLink
               key={item.to}
               to={item.to}
+              title={item.label}
+              aria-label={item.label}
               className={({ isActive }) =>
                 cn(
-                  "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md text-[13px] transition-colors [&_svg]:size-4",
+                  "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1.5 text-[12.5px] transition-colors [&_svg]:size-[17px]",
                   isActive
-                    ? "bg-electric-500 px-3 py-1.5 font-semibold text-white shadow-sm"
-                    : "px-2.5 py-1.5 text-navy-200 hover:text-white"
+                    ? "bg-electric-500 font-semibold text-white shadow-sm"
+                    : "text-navy-200 hover:text-white"
                 )
               }
             >
@@ -244,7 +246,7 @@ export function TopNav() {
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] text-navy-200 hover:text-white [&_svg]:size-4"
+              className="flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-[12.5px] text-navy-200 hover:text-white [&_svg]:size-[17px]"
             >
               <MoreHorizontal />
               More
