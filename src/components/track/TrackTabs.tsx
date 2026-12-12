@@ -36,7 +36,7 @@ function Cell({ icon: Icon, label, value }: { icon: typeof MapPin; label: string
 function Table({ head, rows, empty }: { head: string[]; rows: ReactNode[][]; empty: string }) {
   if (rows.length === 0) return <p className="py-8 text-center text-xs text-navy-500">{empty}</p>;
   return (
-    <div className="h-full max-h-full overflow-auto scroll-thin">
+    <div className="h-full max-h-full overflow-y-auto scroll-thin">
       <table className="w-full text-xs">
         <thead className="sticky top-0 bg-white">
           <tr className="border-b border-navy-200 text-left text-[10px] font-semibold uppercase tracking-wide text-navy-500">
@@ -84,7 +84,7 @@ export function TrackTabs({ history }: { history: TrackHistory }) {
 
       <TabsContent
         value="summary"
-        className="min-h-0 flex-1 overflow-y-auto scroll-thin px-3 py-2 focus-visible:outline-none"
+        className="min-h-0 flex-1 overflow-hidden px-3 py-2 focus-visible:outline-none"
       >
         <div className="grid grid-cols-3 gap-x-2 divide-x divide-navy-100">
           <div className="space-y-0">
