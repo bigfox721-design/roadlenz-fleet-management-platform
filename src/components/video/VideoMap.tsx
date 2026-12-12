@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useState } from "react";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
-import { Crosshair, Maximize2, Minimize2, Minus, Plus } from "lucide-react";
+import { Crosshair, Layers, Maximize2, Minimize2, Minus, Plus } from "lucide-react";
 import { CHENNAI_CENTER, CHENNAI_ZOOM } from "@/data/vehicles";
 import { STATUS_META } from "@/lib/status";
 import { CAPABILITY_META, videoProfile } from "@/data/videoCameras";
@@ -21,7 +21,27 @@ interface Props {
   vehicles: Vehicle[];
   selectedPlate: string | null;
   onSelect: (plate: string) => void;
+  /** Fill the parent box instead of claiming its own 35% width. */
+  fill?: boolean;
 }
+
+/** Basemap choices offered by the layers control. */
+const BASEMAPS = {
+  street: {
+    label: "Street",
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 19,
+  },
+  satellite: {
+    label: "Satellite",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    attribution: "Imagery &copy; Esri",
+    maxZoom: 18,
+  },
+} as const;
+
+type BasemapKey = keyof typeof BASEMAPS;
 
 /** Grid cell size in degrees at a given zoom. Smaller cells as you zoom in. */
 function cellSize(zoom: number): number {
@@ -152,9 +172,11 @@ const VehicleMarkers = memo(function VehicleMarkers({
   );
 });
 
-export function VideoMap({ vehicles, selectedPlate, onSelect }: Props) {
+export function VideoMap({ vehicles, selectedPlate, onSelect, fill }: Props) {
   const [zoom, setZoom] = useState(CHENNAI_ZOOM);
   const [maximised, setMaximised] = useState(false);
+  const [basemap, setBasemap] = useState<BasemapKey>("street");
+  const [layersOpen, setLayersOpen] = useState(false);
   const [followToken, setFollowToken] = useState(0);
   const mapRef = { current: null as L.Map | null };
 
@@ -169,7 +191,11 @@ export function VideoMap({ vehicles, selectedPlate, onSelect }: Props) {
     <div
       className={cn(
         "flex flex-col border-navy-200 bg-white",
-        maximised ? "absolute inset-0 z-[900] border-l" : "h-full w-[35%] min-w-[260px] shrink-0 border-l"
+        maximised
+          ? "absolute inset-0 z-[900] border-l"
+          : fill
+            ? "h-full w-full border-l"
+            : "h-full w-[35%] min-w-[260px] shrink-0 border-l"
       )}
     >
       <div className="flex h-7 shrink-0 items-center gap-1.5 border-b border-navy-200 px-2">
@@ -178,6 +204,7 @@ export function VideoMap({ vehicles, selectedPlate, onSelect }: Props) {
         <span className="rounded-sm bg-navy-100 px-1.5 text-[10px] font-semibold tabular-nums text-navy-600">
           {vehicles.length}
         </span>
+        <span className="ml-1 text-[9.5px] tabular-nums text-navy-400">z{zoom}</span>
         <button
           type="button"
           onClick={() => setMaximised((m) => !m)}
@@ -200,9 +227,10 @@ export function VideoMap({ vehicles, selectedPlate, onSelect }: Props) {
           }}
         >
           <TileLayer
-            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-            maxZoom={19}
+            key={basemap}
+            url={BASEMAPS[basemap].url}
+            attribution={BASEMAPS[basemap].attribution}
+            maxZoom={BASEMAPS[basemap].maxZoom}
           />
           <ResizeKeeper />
           <SelectionFollower target={selected} token={followToken} />
@@ -236,6 +264,43 @@ export function VideoMap({ vehicles, selectedPlate, onSelect }: Props) {
           </button>
         </div>
 
+        {/* Layers / basemap control */}
+        <div className="absolute right-2 top-[58px] z-[500]">
+          <button
+            type="button"
+            onClick={() => setLayersOpen((o) => !o)}
+            aria-label="Map layers"
+            aria-expanded={layersOpen}
+            title="Map layers"
+            className="flex size-6 items-center justify-center rounded-md border border-navy-200 bg-white text-navy-700 shadow-sm hover:bg-navy-50 [&_svg]:size-3.5"
+          >
+            <Layers />
+          </button>
+          {layersOpen && (
+            <div className="mt-1 w-[104px] overflow-hidden rounded-md border border-navy-200 bg-white py-0.5 shadow-sm">
+              <p className="px-1.5 pb-0.5 text-[8.5px] font-semibold uppercase tracking-wide text-navy-400">Basemap</p>
+              {(Object.keys(BASEMAPS) as BasemapKey[]).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => {
+                    setBasemap(k);
+                    setLayersOpen(false);
+                  }}
+                  aria-pressed={basemap === k}
+                  className={cn(
+                    "flex w-full items-center gap-1 px-1.5 py-1 text-left text-[10px]",
+                    basemap === k ? "bg-electric-50 font-semibold text-electric-700" : "text-navy-700 hover:bg-navy-50"
+                  )}
+                >
+                  <span className={cn("size-2 rounded-full border", basemap === k ? "border-electric-500 bg-electric-500" : "border-navy-300")} />
+                  {BASEMAPS[k].label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
         {/* Selected vehicle card */}
         {selected && (
           <div className="absolute bottom-2 left-2 right-2 z-[500] rounded-md border border-navy-200 bg-white/95 px-2 py-1.5 shadow-sm">
@@ -252,6 +317,11 @@ export function VideoMap({ vehicles, selectedPlate, onSelect }: Props) {
             <div className="truncate text-[9.5px] text-navy-500">
               {selected.location} · {selected.type}
               {selected.speed > 0 && ` · ${Math.round(selected.speed)} km/h`}
+              {" · "}
+              {selected.lat.toFixed(5)}, {selected.lng.toFixed(5)}
+            </div>
+            <div className="truncate text-[9px] text-navy-400">
+              Last GPS {selected.gpsTime}
             </div>
           </div>
         )}

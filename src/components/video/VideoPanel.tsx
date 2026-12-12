@@ -1,19 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  Camera,
-  CameraOff,
-  Maximize2,
-  Minimize2,
-  Pause,
-  Play,
-  Signal,
-  Video,
-  Volume2,
-  VolumeX,
-  WifiOff,
-} from "lucide-react";
+import { Camera, CameraOff, Maximize2, Minimize2, Pause, Play, Signal, Video, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { QUALITY_META, type StreamQuality } from "@/data/videoStream";
+import { VideoPlayer } from "./VideoPlayer";
 import type { PanelState } from "@/hooks/useVideoWall";
 import type { CameraChannel } from "@/data/videoCameras";
 
@@ -48,60 +37,6 @@ interface Props {
   onFullscreen: () => void;
 }
 
-/** Placeholder "video" surface. Replaced by the real player once a URL exists. */
-function StreamSurface({ panel, dense }: { panel: PanelState; dense: boolean }) {
-  const session = panel.session;
-  const simulated = session?.simulated ?? true;
-
-  if (panel.status === "no-signal" || panel.status === "error") {
-    return (
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-navy-950 px-3 text-center">
-        <WifiOff className={cn("text-navy-500", dense ? "size-4" : "size-6")} />
-        {!dense && <span className="text-[10px] font-semibold tracking-[0.14em] text-navy-400">NO SIGNAL</span>}
-        {!dense && <p className="max-w-[220px] text-[9.5px] leading-3 text-navy-500">{panel.reason}</p>}
-      </div>
-    );
-  }
-
-  if (panel.status === "connecting" || panel.status === "buffering") {
-    return (
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-navy-950">
-        <span className={cn("animate-spin rounded-full border-2 border-navy-700 border-t-electric-400", dense ? "size-4" : "size-6")} />
-        {!dense && (
-          <span className="text-[10px] font-medium tracking-[0.12em] text-navy-400">
-            {panel.status === "connecting" ? "REQUESTING SESSION" : "BUFFERING"}
-          </span>
-        )}
-      </div>
-    );
-  }
-
-  /* playing / paused */
-  return (
-    <div className="absolute inset-0 bg-navy-950">
-      {/* Simulated raster: a subtle signal pattern, never fake footage. */}
-      <div className="absolute inset-0 opacity-[0.13] rl-video-raster" />
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-center">
-        {panel.status === "paused" ? (
-          <Pause className={cn("text-navy-400", dense ? "size-4" : "size-6")} />
-        ) : (
-          <Video className={cn("text-navy-500", dense ? "size-4" : "size-6")} />
-        )}
-        {!dense && (
-          <>
-            <span className="text-[10px] font-semibold tracking-[0.16em] text-navy-300">
-              {panel.status === "paused" ? "PAUSED" : simulated ? "SIMULATED STREAM" : "LIVE"}
-            </span>
-            <span className="text-[9px] text-navy-500">
-              {QUALITY_META[session?.quality ?? "sub"].resolution} · no media source connected
-            </span>
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
-
 export function VideoPanel({
   panel,
   slot,
@@ -125,7 +60,9 @@ export function VideoPanel({
       onFocus={onActivate}
       tabIndex={0}
       role="group"
-      aria-label={assigned ? `${assigned.plate} ${assigned.channel}` : `Panel ${slot} empty`}
+      data-panel-index={panel.index}
+      data-assigned={assigned ? `${assigned.plate}:${assigned.channel}` : ""}
+      aria-label={assigned ? `Panel ${slot}: ${assigned.plate} ${assigned.channel}` : `Panel ${slot} empty`}
       className={cn(
         "group relative flex min-h-0 flex-col overflow-hidden rounded-md border bg-navy-950",
         isActive ? "border-electric-500 ring-1 ring-electric-500/40" : "border-navy-800"
@@ -144,7 +81,7 @@ export function VideoPanel({
             )}
           </div>
         ) : (
-          <StreamSurface panel={panel} dense={dense} />
+          <VideoPlayer panel={panel} dense={dense} />
         )}
 
         {/* Channel + quality chips */}
@@ -336,7 +273,7 @@ export function VideoPlayerFullscreen({
       </div>
 
       <div className="relative min-h-0 flex-1">
-        <StreamSurface panel={panel} dense={false} />
+        <VideoPlayer panel={panel} dense={false} />
         <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-md border border-navy-700 bg-navy-900/90 px-1.5 py-1">
           <button
             type="button"

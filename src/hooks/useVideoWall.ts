@@ -17,6 +17,9 @@ import { requestStream, releaseStream, type StreamQuality, type StreamSession, t
  */
 
 export const LAYOUTS = [1, 4, 6, 9, 16] as const;
+
+/** The three monitoring modes required by the module. */
+export type ViewingMode = "camera" | "both" | "map";
 export type LayoutCount = (typeof LAYOUTS)[number];
 
 /** Grid geometry per layout (columns x rows). 6 panels render as 3 x 2. */
@@ -64,6 +67,12 @@ export function useVideoWall({ channelHealth }: UseVideoWallOptions) {
   /** Panel the operator last touched, used as the default assignment target. */
   const [activePanel, setActivePanel] = useState(0);
   const [fullscreenPanel, setFullscreenPanel] = useState<number | null>(null);
+  /**
+   * Set when shrinking the grid would discard occupied panels. The UI asks the
+   * operator to confirm before those assignments are lost.
+   */
+  const [pendingLayout, setPendingLayout] = useState<LayoutCount | null>(null);
+  const [viewMode, setViewMode] = useState<ViewingMode>("both");
 
   /* One abort controller per panel so a superseded request cannot land late. */
   const controllers = useRef<Map<number, AbortController>>(new Map());
@@ -158,7 +167,28 @@ export function useVideoWall({ channelHealth }: UseVideoWallOptions) {
     setFullscreenPanel(null);
   }, []);
 
-  const setLayout = useCallback(
+  /**
+   * Change the grid. If panels beyond the new size hold cameras, the change is
+   * held pending a confirmation instead of silently dropping the assignments.
+   */
+  const requestLayout = useCallback((next: LayoutCount) => {
+    if (next >= panelsRef.current.length) {
+      applyLayout(next);
+      return;
+    }
+    const occupiedLost = panelsRef.current.slice(next).some((p) => p.assignment);
+    if (occupiedLost) setPendingLayout(next);
+    else applyLayout(next);
+  }, []);
+
+  const confirmLayout = useCallback(() => {
+    if (pendingLayout !== null) applyLayout(pendingLayout);
+    setPendingLayout(null);
+  }, [pendingLayout]);
+
+  const cancelLayout = useCallback(() => setPendingLayout(null), []);
+
+  const applyLayout = useCallback(
     (next: LayoutCount) => {
       setLayoutState(next);
       setPanels((prev) => {
@@ -235,7 +265,12 @@ export function useVideoWall({ channelHealth }: UseVideoWallOptions) {
 
   return {
     layout,
-    setLayout,
+    setLayout: requestLayout,
+    pendingLayout,
+    confirmLayout,
+    cancelLayout,
+    viewMode,
+    setViewMode,
     quality,
     applyQuality,
     panels,
