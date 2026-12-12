@@ -4,13 +4,8 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import DashboardPage from "@/pages/DashboardPage";
 import LiveFleetPage from "@/pages/LiveFleetPage";
 import { TrackPage } from "@/pages/TrackPage";
-import {
-  OperationsPage,
-  PlaybackPage,
-  ReportsPage,
-  ServerPage,
-  VideoMonitorPage,
-} from "@/pages/PlaceholderPages";
+import VideoMonitorPage from "@/pages/VideoMonitorPage";
+import { OperationsPage, PlaybackPage, ReportsPage, ServerPage } from "@/pages/PlaceholderPages";
 
 /**
  * HashRouter keeps every route (/dashboard, /live-fleet, ...) working when the

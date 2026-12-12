@@ -167,6 +167,33 @@
   text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff;
 }
 
+/* ---------- Video Monitor: map clusters ---------- */
+.rl-vcluster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background: var(--c);
+  color: #fff;
+  font: 700 11px/1 var(--font-sans);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(11, 31, 58, 0.35), 0 2px 6px rgba(11, 31, 58, 0.3);
+  transform: translate(-1px, -1px);
+}
+
+.rl-vcluster.is-selected {
+  box-shadow: 0 0 0 4px rgba(31, 111, 235, 0.3), 0 0 0 1px #0b1f3a;
+}
+
+/* Simulated video surface: a faint signal raster, never footage. */
+.rl-video-raster {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(148, 185, 255, 0.5) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(148, 185, 255, 0.3) 0 1px, transparent 1px 4px);
+}
+
 /* ---------- Track module map markers ---------- */
 .rl-endpoint {
   display: flex;

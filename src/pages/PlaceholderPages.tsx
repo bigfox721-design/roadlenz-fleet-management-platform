@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Activity, Cpu, Database, Download, Film, MapPin, Monitor, PlayCircle, Radio, Server, SkipBack, SkipForward, Video, Wrench, Building2, Users, Route } from "lucide-react";
+import { Activity, Cpu, Database, Download, MapPin, Monitor, PlayCircle, Radio, Server, SkipBack, SkipForward, Video, Wrench, Building2, Users, Route } from "lucide-react";
 import { useFleet } from "@/context/FleetContext";
 import { GEOFENCES, COMPANIES } from "@/data/vehicles";
 import { ALARM_EVENTS, DATE_RANGE_OPTIONS, REPORTS } from "@/data/fleetData";
@@ -77,54 +77,6 @@ function SimpleTable({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   );
 }
 
-
-/* ---------- Video monitor ---------- */
-
-export function VideoMonitorPage() {
-  const { vehicles } = useFleet();
-  const feed = useMemo(() => vehicles.filter((v) => v.status === "online" || v.status === "driving").slice(0, 4), [vehicles]);
-  return (
-    <ModulePage
-      breadcrumb="Operations / Video Monitor"
-      title="Video Monitor"
-      subtitle="Multi-channel MDVR and dashcam wall for connected vehicles"
-      actions={
-        <>
-          <Select defaultValue="8" className="w-28" aria-label="Layout">
-            <option value="4">2 × 2 layout</option>
-            <option value="8">4 × 2 layout</option>
-          </Select>
-          <Button variant="outline">
-            <Film /> Event clips
-          </Button>
-        </>
-      }
-    >
-      <PreviewNotice>
-        Video channels are shown as placeholders. Live streams need an RL-MDVR or dashcam on the RoadLenz video gateway (RTSP / WebRTC). No real footage is displayed.
-      </PreviewNotice>
-      <div className="grid grid-cols-4 gap-3">
-        {feed.flatMap((v) =>
-          (["CH1", "CH2"] as const).map((ch) => (
-            <div key={`${v.plate}-${ch}`} className="flex flex-col gap-1">
-              <div className="relative aspect-video overflow-hidden rounded-md border border-navy-800 bg-navy-950">
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-navy-400">
-                  <Video className="size-6 opacity-50" />
-                  <span className="text-[10px] font-semibold tracking-[0.2em]">NO STREAM</span>
-                </div>
-                <span className="absolute left-2 top-2 rounded-sm bg-navy-900/85 px-1.5 py-0.5 text-[10px] font-semibold text-white">{ch}</span>
-              </div>
-              <div className="flex items-center justify-between text-[11px]">
-                <span className="font-semibold text-navy-900">{v.plate}</span>
-                <span className={cn("font-medium", STATUS_META[v.status].text)}>{STATUS_META[v.status].label}</span>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
-    </ModulePage>
-  );
-}
 
 /* ---------- Playback ---------- */
 
