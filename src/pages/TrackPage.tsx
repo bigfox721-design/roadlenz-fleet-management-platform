@@ -20,7 +20,6 @@ import {
   Map as MapIcon,
   Satellite,
   Grid3x3,
-  ArrowRight,
 } from "lucide-react";
 import type { Map as LeafletMap } from "leaflet";
 import { useFleet } from "@/context/FleetContext";
@@ -42,6 +41,7 @@ import { TrackSidebar } from "@/components/track/TrackSidebar";
 import { TrackRouteMap, type MapType, routeEndpoints } from "@/components/track/TrackRouteMap";
 import { PlaybackBar, type PlaybackSpeed } from "@/components/track/PlaybackBar";
 import { TrackTabs, fmtDuration } from "@/components/track/TrackTabs";
+import { TrackMapOverlay } from "@/components/track/TrackMapOverlay";
 
 /** Local midnight today, epoch ms. */
 const startOfToday = () => {
@@ -410,53 +410,15 @@ export function TrackPage() {
               onSelectStop={setSelectedStop}
             />
 
-            {/* Top-left: mode + legend */}
-            <div className="pointer-events-none absolute left-3 top-3 z-[500] space-y-1.5">
-              <div className="flex items-center gap-2 rounded-md border border-navy-200 bg-white/95 px-2.5 py-1.5 shadow-sm">
-                <span
-                  className={cn(
-                    "rounded-sm px-1 py-0.5 text-[9px] font-bold tracking-wider text-white",
-                    history.simulated ? "bg-electric-500" : "bg-st-online"
-                  )}
-                >
-                  {history.simulated ? "SIMULATED" : "LIVE"}
-                </span>
-                <span className="text-[11px] font-medium text-navy-800">
-                  {vehicle.plate} · {mode === "history" ? "History" : "Live"} · Chennai, Tamil Nadu
-                </span>
-              </div>
-              {/* The vehicle's own assigned corridor, so the operator can see that
-                  each vehicle runs a distinct origin -> destination. */}
-              <div className="rounded-md border border-navy-200 bg-white/95 px-2.5 py-1 text-[10px] leading-4 text-navy-700 shadow-sm">
-                <div className="flex items-center gap-1">
-                  <span className="size-1.5 shrink-0 rounded-full bg-st-online" />
-                  <span className="font-semibold text-navy-900">{history.route.from.name}</span>
-                  <ArrowRight className="size-3 text-navy-400" />
-                  <span className="size-1.5 shrink-0 rounded-full bg-st-alarm" />
-                  <span className="font-semibold text-navy-900">{history.route.to.name}</span>
-                </div>
-                {history.route.roads.length > 0 && (
-                  <div className="truncate text-[9.5px] text-navy-500" title={history.route.roads.join(" · ")}>
-                    via {history.route.roads.join(" · ")}
-                  </div>
-                )}
-              </div>
-              <div className="rounded-md border border-navy-200 bg-white/95 px-2.5 py-1.5 text-[10px] leading-4 text-navy-700 shadow-sm">
-                <div className="flex items-center gap-1.5">
-                  <span className="flex size-3.5 items-center justify-center rounded-full bg-st-online text-[8px] font-bold text-white">S</span> Start
-                  <span className="ml-1 flex size-3.5 items-center justify-center rounded-full bg-st-alarm text-[8px] font-bold text-white">E</span> End
-                  <span className="ml-1 size-2 rounded-full border border-white bg-electric-500 shadow-sm" /> Recorded point
-                </div>
-                <div className="mt-0.5 flex items-center gap-1.5">
-                  <span className="h-0.5 w-4 rounded bg-electric-500" /> Route
-                  {showGaps && (
-                    <>
-                      <span className="ml-1 flex size-3 items-center justify-center rounded-full bg-st-parked text-[8px] font-bold text-white">!</span> GPS gap
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
+            {/* Top-left: the fixed-size information overlay. One component for
+                every vehicle, so its dimensions never depend on content. */}
+            <TrackMapOverlay
+              history={history}
+              plate={vehicle.plate}
+              mode={mode}
+              showGaps={showGaps}
+              showStops={showStops}
+            />
 
             {/* Top-right: total distance + map controls */}
             <div className="absolute right-3 top-3 z-[500] flex flex-col items-end gap-1.5">
