@@ -5,7 +5,8 @@ import DashboardPage from "@/pages/DashboardPage";
 import LiveFleetPage from "@/pages/LiveFleetPage";
 import { TrackPage } from "@/pages/TrackPage";
 import VideoMonitorPage from "@/pages/VideoMonitorPage";
-import { OperationsPage, PlaybackPage, ReportsPage, ServerPage } from "@/pages/PlaceholderPages";
+import PlaybackPage from "@/pages/PlaybackPage";
+import { OperationsPage, ReportsPage, ServerPage } from "@/pages/PlaceholderPages";
 
 /**
  * HashRouter keeps every route (/dashboard, /live-fleet, ...) working when the

@@ -1,17 +1,16 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Activity, Cpu, Database, Download, MapPin, Monitor, PlayCircle, Radio, Server, SkipBack, SkipForward, Video, Wrench, Building2, Users, Route } from "lucide-react";
+import { Activity, Cpu, Database, Download, MapPin, Monitor, Radio, Server, Video, Wrench, Building2, Users, Route } from "lucide-react";
 import { useFleet } from "@/context/FleetContext";
 import { GEOFENCES, COMPANIES } from "@/data/vehicles";
 import { ALARM_EVENTS, DATE_RANGE_OPTIONS, REPORTS } from "@/data/fleetData";
 import { overviewFacts, tripRows } from "@/data/vehicleDetails";
 import { hashString, mulberry32 } from "@/data/vehicles";
 import { PageHeader } from "@/components/common/PageHeader";
-import { PriorityBadge } from "@/components/common/StatusBadge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/input";
-import { fmtDec, fmtInt, fmtDateTime, fmtHm } from "@/lib/format";
+import { Select } from "@/components/ui/input";
+import { fmtDec, fmtInt, fmtDateTime } from "@/lib/format";
 import { STATUS_META } from "@/lib/status";
 import type { CompanyName, ReportId, Vehicle } from "@/types/fleet";
 import { cn } from "@/utils/cn";
@@ -77,99 +76,6 @@ function SimpleTable({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   );
 }
 
-
-/* ---------- Playback ---------- */
-
-export function PlaybackPage() {
-  const { vehicles, selectedPlate } = useFleet();
-  const [params, setParams] = useSearchParams();
-  const plate = params.get("plate") ?? selectedPlate;
-  const vehicle = vehicles.find((v) => v.plate === plate) ?? vehicles[0];
-  const trips = tripRows(vehicle);
-
-  return (
-    <ModulePage
-      breadcrumb="Operations / Playback"
-      title="Playback"
-      subtitle="Recorded video and telemetry replay synchronised by time"
-      actions={
-        <Select value={vehicle.plate} onChange={(e) => setParams({ plate: e.target.value })} aria-label="Vehicle" className="w-52">
-          {vehicles.map((v) => (
-            <option key={v.plate} value={v.plate}>
-              {v.plate} · {v.company}
-            </option>
-          ))}
-        </Select>
-      }
-    >
-      <PreviewNotice>
-        Replay uses the device recording index on the SD card (CH1 / CH2). The index service is not connected in this preview.
-      </PreviewNotice>
-
-      <Card>
-        <CardContent className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1">
-            <Button variant="outline" size="icon" disabled title="Connect recording index to enable">
-              <SkipBack />
-            </Button>
-            <Button size="icon" disabled title="Connect recording index to enable">
-              <PlayCircle />
-            </Button>
-            <Button variant="outline" size="icon" disabled title="Connect recording index to enable">
-              <SkipForward />
-            </Button>
-          </div>
-          <Select defaultValue="1" className="w-20" aria-label="Playback speed">
-            <option value="1">1×</option>
-            <option value="2">2×</option>
-            <option value="4">4×</option>
-          </Select>
-          <Input type="date" defaultValue="2026-11-23" className="w-40" aria-label="Playback date" />
-          <div className="ml-auto flex items-center gap-2 text-[11px] text-navy-500">
-            <Monitor className="size-3.5" /> {vehicle.plate} · Ch CH1 | CH2
-          </div>
-        </CardContent>
-        <div className="border-t border-navy-100 px-3 pb-3 pt-2">
-          <div className="relative h-7 rounded bg-navy-50">
-            {Array.from({ length: 25 }, (_, h) => (
-              <div key={h} className="absolute top-0 h-full border-l border-navy-200" style={{ left: `${(h / 24) * 100}%` }}>
-                {h % 3 === 0 && <span className="absolute left-1 top-7 text-[10px] tabular-nums text-navy-500">{String(h % 24).padStart(2, "0")}:00</span>}
-              </div>
-            ))}
-            <div className="absolute inset-y-1 left-0 right-0 flex items-center justify-center text-[10px] font-medium text-navy-400">Timeline index not loaded</div>
-          </div>
-          <div className="h-5" />
-        </div>
-      </Card>
-
-      <div className="grid grid-cols-12 gap-3">
-        <Card className="col-span-7">
-          <CardHeader>
-            <CardTitle>Trips · {vehicle.plate}</CardTitle>
-            <span className="text-[11px] text-navy-500">{trips.length} trips today</span>
-          </CardHeader>
-          {trips.length === 0 ? (
-            <EmptyState icon={Activity} title="No trips for this vehicle" text="The device is offline or has not reported movement today." />
-          ) : (
-            <SimpleTable
-              head={["Trip", "Start", "End", "Route", "Distance", "Duration"]}
-              rows={trips.map((t) => [t.id, t.start, t.end, `${t.from} → ${t.to}`, `${t.distanceKm} km`, t.duration])}
-            />
-          )}
-        </Card>
-        <Card className="col-span-5">
-          <CardHeader>
-            <CardTitle>Event Markers</CardTitle>
-          </CardHeader>
-          <SimpleTable
-            head={["Time", "Event", "Priority"]}
-            rows={ALARM_EVENTS.filter((a) => a.plate === vehicle.plate).map((a) => [fmtHm(a.time), a.type, <PriorityBadge key="p" priority={a.priority} />])}
-          />
-        </Card>
-      </div>
-    </ModulePage>
-  );
-}
 
 /* ---------- Operations ---------- */
 
