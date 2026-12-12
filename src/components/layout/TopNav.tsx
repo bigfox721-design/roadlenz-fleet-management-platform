@@ -195,7 +195,7 @@ function ProfileMenu() {
 
 export function TopNav() {
   return (
-    <header className="flex h-[52px] shrink-0 items-center gap-5 bg-navy-900 px-4 text-white">
+    <header className="flex h-[50px] shrink-0 items-center gap-5 bg-navy-900 px-4 text-white">
       <NavLink to="/dashboard" className="shrink-0" aria-label="ROADLENZ home">
         <Logo />
       </NavLink>

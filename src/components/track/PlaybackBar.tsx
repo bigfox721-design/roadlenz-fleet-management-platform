@@ -35,7 +35,7 @@ export function PlaybackBar({ history, index, playing, speed, onTogglePlay, onSt
 
   return (
     <div className="shrink-0 border-t border-navy-200 bg-white">
-      <div className="flex items-center gap-3 px-3 py-2">
+      <div className="flex items-center gap-2 px-2 py-0.5">
         <div className="flex items-center gap-1">
           <Button
             variant={playing ? "secondary" : "default"}

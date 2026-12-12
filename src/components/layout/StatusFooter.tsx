@@ -24,7 +24,7 @@ export function StatusFooter() {
   return (
     /* Fixed height, never shrinks, never wraps: the status bar is always fully
        visible regardless of viewport height or how many counters are shown. */
-    <footer className="flex h-8 min-h-8 shrink-0 items-center gap-3 border-t border-navy-200 bg-white px-3 text-[11px] text-navy-600">
+    <footer className="flex h-7 min-h-7 shrink-0 items-center gap-3 border-t border-navy-200 bg-white px-3 text-[11px] text-navy-600">
       <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto whitespace-nowrap scroll-thin">
         {items.map((item, i) => (
           <div key={item.label} className="flex shrink-0 items-center">

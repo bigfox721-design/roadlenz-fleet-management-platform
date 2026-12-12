@@ -65,13 +65,13 @@ function MetricCard({
   label: string;
 }) {
   return (
-    <div className="flex items-center gap-2.5 rounded-md border border-navy-200 bg-white px-3 py-2">
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-electric-50 text-electric-600">
-        <Icon className="size-3.5" />
+    <div className="flex items-center gap-2 rounded-md border border-navy-200 bg-white px-2.5 py-1">
+      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-electric-50 text-electric-600">
+        <Icon className="size-3" />
       </span>
       <div className="min-w-0">
-        <div className="truncate text-[15px] font-semibold leading-5 tabular-nums text-navy-900">{value}</div>
-        <div className="truncate text-[10px] text-navy-500">{label}</div>
+        <div className="truncate text-[14px] font-semibold leading-4 tabular-nums text-navy-900">{value}</div>
+        <div className="truncate text-[9.5px] leading-3 text-navy-500">{label}</div>
       </div>
     </div>
   );
@@ -99,6 +99,18 @@ export function TrackPage() {
   const [showGaps, setShowGaps] = useState(true);
   const [showArrows, setShowArrows] = useState(true);
   const [selectedStop, setSelectedStop] = useState<number | null>(null);
+
+  /* On short screens tighten gutters first, so the map keeps its height. */
+  const [compact, setCompact] = useState(
+    () => typeof window !== "undefined" && window.innerHeight <= 700
+  );
+  useEffect(() => {
+    const onResize = () => setCompact(window.innerHeight <= 700);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+
 
   /* The range the operator is composing in the toolbar (not yet applied). */
   const now = Date.now();
@@ -310,9 +322,9 @@ export function TrackPage() {
         onToggleCollapsed={() => setSidebarCollapsed((c) => !c)}
       />
 
-      <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-hidden bg-page p-2">
+      <section className={cn("flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-page", compact ? "gap-1 p-1" : "gap-1.5 p-1.5")}>
         {/* Tracking toolbar */}
-        <div className="flex shrink-0 flex-wrap items-center gap-2 rounded-md border border-navy-200 bg-white px-2 py-1.5">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 rounded-md border border-navy-200 bg-white px-2 py-1">
           <div className="flex rounded-md border border-navy-200 p-0.5">
             {(["history", "live"] as const).map((m) => (
               <button
@@ -586,11 +598,11 @@ export function TrackPage() {
          * the Trip Summary rows at 1366x768.
          * Anything taller than the panel scrolls inside its own tab only.
          */}
-        <div className="flex h-[clamp(180px,36vh,240px)] shrink-0 flex-col overflow-hidden rounded-md border border-navy-200 bg-white">
+        <div className="flex h-[clamp(118px,16vh,150px)] shrink-0 flex-col overflow-hidden rounded-md border border-navy-200 bg-white">
           <TrackTabs history={history} />
         </div>
 
-        <p className="hidden shrink-0 pb-1 text-[10px] leading-4 text-navy-400 lg:block">
+        <p className="shrink-0 pb-0 text-[10px] leading-3 text-navy-400">
           Route records are generated locally for demonstration ({history.records.length} fixes, Koyambedu → Vandalur Zoo, {history.distanceKm} km) because no
           historical GPS store is connected. Start and end markers are taken from the first and last records chronologically. Connect{" "}
           <code className="font-mono">GET /api/v1/vehicles/{"{plate}"}/track</code> to show real history.
