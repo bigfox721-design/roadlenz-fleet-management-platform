@@ -316,7 +316,7 @@ export function TrackRouteMap({
         <Marker position={[start.lat, start.lng]} icon={iconS} zIndexOffset={900} keyboard>
           <Tooltip direction="top" offset={[0, -16]} permanent className="rl-trk-label">
             <span className="rl-trk-label-title">Start</span>
-            <span className="rl-trk-label-sub">Koyambedu</span>
+            <span className="rl-trk-label-sub">{history.route.from.name}</span>
           </Tooltip>
         </Marker>
       )}
@@ -324,7 +324,7 @@ export function TrackRouteMap({
         <Marker position={[end.lat, end.lng]} icon={iconE} zIndexOffset={900} keyboard>
           <Tooltip direction="top" offset={[0, -16]} permanent className="rl-trk-label">
             <span className="rl-trk-label-title">End</span>
-            <span className="rl-trk-label-sub">Vandalur Zoo</span>
+            <span className="rl-trk-label-sub">{history.route.to.name}</span>
           </Tooltip>
         </Marker>
       )}

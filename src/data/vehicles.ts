@@ -1,4 +1,5 @@
 import type { CompanyName, GsmSignal, Vehicle, VehicleStatus } from "@/types/fleet";
+import { assignFleetRoutes, simPosition } from "./routeAssignment";
 
 /*
  * SIMULATED GPS DATA
@@ -49,25 +50,9 @@ export const GEOFENCES: Geofence[] = [
   { id: "gf-annanagar", name: "Anna Nagar Yard", lat: 13.085, lng: 80.2101, radiusM: 800 },
 ];
 
-/** Small deterministic PRNG so the generated fleet is identical on every load. */
-export function mulberry32(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-export function hashString(input: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < input.length; i++) {
-    h ^= input.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
+/* Re-exported from the shared simulation module so there is one PRNG. */
+export { mulberry32, hashString };
+import { hashString, mulberry32 } from "./sim";
 
 interface CompanyPlan {
   company: CompanyName;
@@ -77,7 +62,7 @@ interface CompanyPlan {
   offline: number;
 }
 
-/** Company-wise status plan (totals: 32 / 28 / 36 / 20 / 10 = 126 vehicles). */
+/** Company-wise status plan (126 vehicles in total; status totals emerge from it). */
 const COMPANY_PLAN: CompanyPlan[] = [
   { company: "PRM", online: 14, driving: 1, parked: 5, offline: 12 },
   { company: "PRM Travels", online: 12, driving: 1, parked: 4, offline: 11 },
@@ -198,6 +183,11 @@ function buildVehicles(): Vehicle[] {
     const ageMs = isOffline ? (3 + rand() * 70) * 3_600_000 : rand() * 90_000;
     const gpsIso = new Date(SIM_NOW_MS - ageMs).toISOString();
 
+    /* Position is derived from the vehicle's assigned corridor and snapped onto
+       the road network, so the fleet is spread across Chennai, not clustered on
+       a handful of localities. */
+    const pos = special ? null : simPosition(plate, Math.round(rand() * 359));
+
     const base: Vehicle = {
       plate,
       deviceNo: `BLR24${String(Math.floor(rand() * 1_000_000)).padStart(6, "0")}`,
@@ -205,11 +195,11 @@ function buildVehicles(): Vehicle[] {
       type: pick(VEHICLE_TYPES),
       driver: pick(DRIVERS),
       status: slot.status,
-      lat: loc.lat + (rand() - 0.5) * 0.05,
-      lng: loc.lng + (rand() - 0.5) * 0.05,
-      location: loc.name,
+      lat: pos ? pos.lat : loc.lat + (rand() - 0.5) * 0.05,
+      lng: pos ? pos.lng : loc.lng + (rand() - 0.5) * 0.05,
+      location: pos ? pos.location : loc.name,
       speed: isMoving ? 25 + Math.round(rand() * 45) : 0,
-      heading: Math.round(rand() * 359),
+      heading: pos ? pos.heading : Math.round(rand() * 359),
       ignition: slot.status === "driving" || slot.status === "online",
       satellites: isOffline ? 0 : 7 + Math.round(rand() * 10),
       gsm: isOffline ? "None" : pick<GsmSignal>(["Strong", "Good", "Good", "Weak"]),
@@ -235,3 +225,7 @@ function buildVehicles(): Vehicle[] {
 
 /** The shared fleet dataset used by every page. */
 export const INITIAL_VEHICLES: Vehicle[] = buildVehicles();
+
+/* Lay out one unique route row per vehicle before anything reads a position or a
+   history, so no two vehicles can ever be handed the same corridor. */
+assignFleetRoutes(INITIAL_VEHICLES.map((v) => v.plate));

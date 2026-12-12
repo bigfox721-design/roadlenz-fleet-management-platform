@@ -11,7 +11,8 @@ import {
 } from "lucide-react";
 import type { Map as LeafletMap } from "leaflet";
 import { useFleet } from "@/context/FleetContext";
-import { CHENNAI_CENTER, CHENNAI_ZOOM, GEOFENCES, LOCALITIES } from "@/data/vehicles";
+import { CHENNAI_CENTER, CHENNAI_ZOOM, GEOFENCES } from "@/data/vehicles";
+import { PLACES } from "@/data/roadNetwork";
 import { trailPoints } from "@/data/vehicleDetails";
 import { fmtInt } from "@/lib/format";
 import { STATUS_META, STATUS_ORDER } from "@/lib/status";
@@ -84,7 +85,9 @@ function ZoomTracker({ onZoom }: { onZoom: (z: number) => void }) {
 const localityIcon = (name: string) =>
   L.divIcon({ className: "rl-icon", iconSize: [0, 0], iconAnchor: [0, 0], html: `<div class="rl-locality">${name}</div>` });
 
-const LOCALITY_ICONS = LOCALITIES.map((l) => ({ ...l, icon: localityIcon(l.name) }));
+/* Every place in the road network can host a vehicle, so label them all —
+   otherwise most markers would sit on an unlabelled piece of map. */
+const LOCALITY_ICONS = PLACES.map((l) => ({ name: l.name, lat: l.lat, lng: l.lng, icon: localityIcon(l.name) }));
 
 interface VehicleMarkerProps {
   vehicle: Vehicle;

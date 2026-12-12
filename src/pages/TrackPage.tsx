@@ -20,6 +20,7 @@ import {
   Map as MapIcon,
   Satellite,
   Grid3x3,
+  ArrowRight,
 } from "lucide-react";
 import type { Map as LeafletMap } from "leaflet";
 import { useFleet } from "@/context/FleetContext";
@@ -424,6 +425,22 @@ export function TrackPage() {
                   {vehicle.plate} · {mode === "history" ? "History" : "Live"} · Chennai, Tamil Nadu
                 </span>
               </div>
+              {/* The vehicle's own assigned corridor, so the operator can see that
+                  each vehicle runs a distinct origin -> destination. */}
+              <div className="rounded-md border border-navy-200 bg-white/95 px-2.5 py-1 text-[10px] leading-4 text-navy-700 shadow-sm">
+                <div className="flex items-center gap-1">
+                  <span className="size-1.5 shrink-0 rounded-full bg-st-online" />
+                  <span className="font-semibold text-navy-900">{history.route.from.name}</span>
+                  <ArrowRight className="size-3 text-navy-400" />
+                  <span className="size-1.5 shrink-0 rounded-full bg-st-alarm" />
+                  <span className="font-semibold text-navy-900">{history.route.to.name}</span>
+                </div>
+                {history.route.roads.length > 0 && (
+                  <div className="truncate text-[9.5px] text-navy-500" title={history.route.roads.join(" · ")}>
+                    via {history.route.roads.join(" · ")}
+                  </div>
+                )}
+              </div>
               <div className="rounded-md border border-navy-200 bg-white/95 px-2.5 py-1.5 text-[10px] leading-4 text-navy-700 shadow-sm">
                 <div className="flex items-center gap-1.5">
                   <span className="flex size-3.5 items-center justify-center rounded-full bg-st-online text-[8px] font-bold text-white">S</span> Start
@@ -603,7 +620,7 @@ export function TrackPage() {
         </div>
 
         <p className="shrink-0 pb-0 text-[10px] leading-3 text-navy-400">
-          Route records are generated locally for demonstration ({history.records.length} fixes, Koyambedu → Vandalur Zoo, {history.distanceKm} km) because no
+          Route records are generated locally for demonstration ({history.records.length} fixes, {history.route.from.name} → {history.route.to.name}, {history.distanceKm} km) because no
           historical GPS store is connected. Start and end markers are taken from the first and last records chronologically. Connect{" "}
           <code className="font-mono">GET /api/v1/vehicles/{"{plate}"}/track</code> to show real history.
         </p>
