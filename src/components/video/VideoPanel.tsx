@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, CameraOff, Maximize2, Minimize2, Pause, Play, Signal, Video, Volume2, VolumeX } from "lucide-react";
+import { Camera, CameraOff, Maximize2, Minimize2, Pause, Play, Video, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { QUALITY_META, type StreamQuality } from "@/data/videoStream";
 import { VideoPlayer } from "./VideoPlayer";
@@ -64,13 +64,85 @@ export function VideoPanel({
       data-assigned={assigned ? `${assigned.plate}:${assigned.channel}` : ""}
       aria-label={assigned ? `Panel ${slot}: ${assigned.plate} ${assigned.channel}` : `Panel ${slot} empty`}
       className={cn(
-        "group relative flex min-h-0 flex-col overflow-hidden rounded-md border bg-navy-950",
-        isActive ? "border-electric-500 ring-1 ring-electric-500/40" : "border-navy-800"
+        "group relative flex min-h-0 flex-col overflow-hidden rounded-md border bg-[#0b1a2e]",
+        isActive ? "border-electric-400 ring-1 ring-electric-400/50" : "border-[#2a4a72]"
       )}
     >
+      {/* ---------- Header bar: plate · channel · state · fullscreen ---------- */}
+      <div
+        className={cn(
+          "flex shrink-0 items-center gap-1.5 border-b border-white/10 bg-[#122744] px-2",
+          dense ? "h-[17px]" : "h-[24px]"
+        )}
+      >
+        {assigned ? (
+          <>
+            <span className={cn("truncate font-semibold text-white", dense ? "text-[8.5px]" : "text-[11px]")}>
+              {assigned.plate}
+            </span>
+            {!dense && <span className="text-[10px] text-navy-300">•</span>}
+            <span className={cn("truncate", dense ? "text-[8.5px] text-navy-300" : "text-[11px] text-navy-200")}>
+              {assigned.channel}
+              {!dense && channel ? ` – ${channel.label}` : ""}
+            </span>
+            <span
+              className={cn(
+                "ml-auto flex shrink-0 items-center gap-1 text-[9.5px] font-medium",
+                panel.status === "playing"
+                  ? "text-green-400"
+                  : panel.status === "paused"
+                    ? "text-navy-300"
+                    : panel.status === "connecting" || panel.status === "buffering"
+                      ? "text-navy-300"
+                      : "text-orange-400"
+              )}
+              title={panel.status === "no-signal" ? panel.reason ?? "No signal" : panel.status}
+            >
+              <span
+                className={cn(
+                  "size-1.5 rounded-full",
+                  panel.status === "playing"
+                    ? "bg-green-400"
+                    : panel.status === "paused"
+                      ? "bg-navy-400"
+                      : panel.status === "connecting" || panel.status === "buffering"
+                        ? "bg-navy-400"
+                        : "bg-orange-400"
+                )}
+              />
+              {panel.status === "playing"
+                ? "Live"
+                : panel.status === "paused"
+                  ? "Paused"
+                  : panel.status === "connecting" || panel.status === "buffering"
+                    ? "Connecting..."
+                    : panel.status === "no-signal"
+                      ? "Offline"
+                      : "Waiting"}
+            </span>
+            <button
+              type="button"
+              aria-label={`Open ${assigned.plate} ${assigned.channel} fullscreen`}
+              title="Fullscreen"
+              onClick={(e) => {
+                e.stopPropagation();
+                onFullscreen();
+              }}
+              className="flex size-4 shrink-0 items-center justify-center text-navy-300 hover:text-white [&_svg]:size-3"
+            >
+              <Maximize2 />
+            </button>
+          </>
+        ) : (
+          <span className={cn("truncate text-navy-400", dense ? "text-[8.5px]" : "text-[10.5px]")}>
+            Panel {slot} · empty
+          </span>
+        )}
+      </div>
+
+      {/* ---------- Video surface ---------- */}
       <div className="relative min-h-0 flex-1">
         {!assigned ? (
-          /* ---------- Empty state ---------- */
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-center">
             <Camera className={cn("text-navy-600", dense ? "size-4" : "size-7")} />
             {!dense && (
@@ -84,22 +156,17 @@ export function VideoPanel({
           <VideoPlayer panel={panel} dense={dense} />
         )}
 
-        {/* Channel + quality chips */}
-        {assigned && (
-          <div className="absolute left-1.5 top-1.5 flex items-center gap-1">
-            <span className="rounded-sm bg-navy-900/85 px-1.5 py-px text-[9px] font-bold text-white">{assigned.channel}</span>
-            {!dense && (
-              <span className="rounded-sm bg-navy-900/70 px-1 py-px text-[8px] font-semibold tracking-wide text-navy-200">
-                {QUALITY_META[panel.session?.quality ?? quality].short}
-              </span>
-            )}
-          </div>
+        {/* FHD chip, bottom-left, exactly as in the reference */}
+        {assigned && hasSignal && !dense && (
+          <span className="absolute bottom-1.5 left-1.5 rounded-sm bg-black/55 px-1.5 py-[1px] text-[9px] font-bold tracking-wide text-white">
+            {QUALITY_META[panel.session?.quality ?? quality].short === "SUB" ? "SD" : "FHD"}
+          </span>
         )}
 
-        {/* Simulated marker */}
-        {assigned && hasSignal && (
-          <span className="absolute right-1.5 top-1.5 rounded-sm border border-orange-400/40 bg-navy-900/80 px-1 py-px text-[8px] font-bold tracking-wide text-orange-300">
-            SIM
+        {/* Audio indicator shown on the panel like the reference */}
+        {assigned && !panel.muted && !dense && (
+          <span className="absolute bottom-1.5 right-1.5 flex size-5 items-center justify-center rounded-full bg-black/55 text-white">
+            <Volume2 className="size-3" />
           </span>
         )}
 
@@ -112,7 +179,7 @@ export function VideoPanel({
 
         {/* Per-panel controls, shown on hover/focus */}
         {assigned && (
-          <div className="absolute bottom-1 right-1 flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+          <div className="absolute right-1 top-1 flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
             <PanelBtn label={panel.status === "playing" ? "Pause" : "Play"} onClick={onTogglePlay}>
               {panel.status === "playing" ? <Pause /> : <Play />}
             </PanelBtn>
@@ -122,44 +189,10 @@ export function VideoPanel({
             <PanelBtn label="Snapshot" onClick={onSnapshot}>
               <Camera />
             </PanelBtn>
-            <PanelBtn label="Fullscreen" onClick={onFullscreen}>
-              <Maximize2 />
-            </PanelBtn>
             <PanelBtn label="Remove from panel" onClick={onClear} danger>
               <CameraOff />
             </PanelBtn>
           </div>
-        )}
-      </div>
-
-      {/* ---------- Panel caption ---------- */}
-      <div
-        className={cn(
-          "flex shrink-0 items-center gap-1 border-t border-navy-800 bg-navy-900 px-1.5",
-          dense ? "h-[15px]" : "h-[19px]"
-        )}
-      >
-        {assigned ? (
-          <>
-            <span className={cn("truncate font-semibold tracking-wide text-white", dense ? "text-[8.5px]" : "text-[10px]")}>
-              {assigned.plate}
-            </span>
-            {!dense && <span className="truncate text-[9px] text-navy-400">{channel?.label ?? assigned.channel}</span>}
-            <span
-              className={cn(
-                "ml-auto flex shrink-0 items-center gap-0.5 text-[8.5px] font-medium",
-                panel.status === "playing" ? "text-green-400" : panel.status === "paused" ? "text-navy-300" : "text-orange-400"
-              )}
-              title={panel.status}
-            >
-              <Signal className="size-2.5" />
-              {panel.status === "playing" ? "LIVE" : panel.status === "paused" ? "PAUSED" : panel.status === "no-signal" ? "NO SIG" : "WAIT"}
-            </span>
-          </>
-        ) : (
-          <span className={cn("truncate text-navy-500", dense ? "text-[8.5px]" : "text-[9.5px]")}>
-            Panel {slot} · empty
-          </span>
         )}
       </div>
     </div>

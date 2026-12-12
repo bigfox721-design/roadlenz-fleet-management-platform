@@ -12,6 +12,7 @@ import { PlaybackControls } from "@/components/video/PlaybackControls";
 import { VideoInfoPanel, type InfoTab } from "@/components/video/VideoInfoPanel";
 import { DEMO_MODE } from "@/data/videoStream";
 import { primaryPlate, scopeVehicles, type VehicleScope } from "@/data/videoSelection";
+import { clearActivePanels, publishActivePanels } from "@/lib/panelActivity";
 import type { CommandRecord } from "@/data/videoDemo";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -29,8 +30,8 @@ import { Button } from "@/components/ui/button";
  */
 
 /** Fixed heights for the bottom regions, so the grid gets everything left over. */
-const PLAYBACK_H = 28;
-const INFO_H = 150;
+const PLAYBACK_H = 42;
+const INFO_H = 186;
 
 /** Minimum / maximum for the draggable camera-vs-map split, in percent. */
 const SPLIT_MIN = 40;
@@ -56,7 +57,7 @@ export default function VideoMonitorPage() {
   const [exportNotice, setExportNotice] = useState<string | null>(null);
 
   /** Camera : map split of the remaining width, draggable in Camera + Map mode. */
-  const [splitPct, setSplitPct] = useState(67);
+  const [splitPct, setSplitPct] = useState(70);
   const splitAreaRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
 
@@ -218,6 +219,12 @@ export default function VideoMonitorPage() {
   const fullscreen = wall.fullscreenPanel !== null ? wall.panels[wall.fullscreenPanel] : null;
   const fullscreenVehicle = fullscreen?.assignment ? byPlate.get(fullscreen.assignment.plate) ?? null : null;
 
+  /* Keep the global footer's "Active Panels" figure truthful. */
+  useEffect(() => {
+    publishActivePanels(wall.activeCount);
+  }, [wall.activeCount]);
+  useEffect(() => () => clearActivePanels(), []);
+
   const showVideo = mode !== "map";
   const showMap = mode !== "camera";
 
@@ -253,7 +260,12 @@ export default function VideoMonitorPage() {
             audioOn={audioOn}
             onAudio={handleAudio}
             onSnapshotAll={handleSnapshotAll}
-            onClearAll={wall.clearAll}
+            onClearPanels={wall.clearAll}
+            onClearAll={() => {
+              wall.clearAll();
+              setSelected([]);
+              setPicked(null);
+            }}
             onSettings={() => setSettingsOpen(true)}
             onFullscreen={() => {
               const first = wall.panels.find((p) => p.assignment);
@@ -339,6 +351,11 @@ export default function VideoMonitorPage() {
               <PlaybackControls
                 plate={activeCamera?.assignment?.plate ?? null}
                 channel={(activeCamera?.assignment?.channel as CameraId) ?? null}
+                canFullscreen={wall.activeCount > 0}
+                onFullscreen={() => {
+                  const first = wall.panels.find((p) => p.assignment);
+                  if (first) wall.setFullscreenPanel(first.index);
+                }}
               />
             </div>
           )}

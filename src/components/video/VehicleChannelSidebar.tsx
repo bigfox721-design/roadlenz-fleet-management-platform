@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Building2, ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { Building2, ChevronDown, ChevronRight, Search } from "lucide-react";
 import type { CompanyName, StatusFilter, Vehicle } from "@/types/fleet";
 import { COMPANIES } from "@/data/vehicles";
 import { videoProfile, type CameraId } from "@/data/videoCameras";
@@ -90,6 +90,17 @@ export function VehicleChannelSidebar({
       .sort((a, b) => a.plate.localeCompare(b.plate));
   }, [vehicles, query, filter]);
 
+  /** Chip counts, using the same predicate as the filter itself. */
+  const countFor = (key: VideoFilter) =>
+    vehicles.filter((v) => {
+      if (key === "all") return true;
+      if (key === "noVideo") {
+        const prof = videoProfile(v);
+        return prof.capability === "offline" || prof.capability === "no-video";
+      }
+      return v.status === key;
+    }).length;
+
   const narrowing = query.trim() !== "" || filter !== "all";
 
   const groups = COMPANIES.map((company) => {
@@ -121,7 +132,7 @@ export function VehicleChannelSidebar({
     <aside
       className={cn(
         "flex h-full shrink-0 flex-col border-r border-navy-200 bg-white transition-[width] duration-200",
-        isCollapsed ? "w-[34px]" : "w-[280px]"
+        isCollapsed ? "w-[34px]" : "w-[270px]"
       )}
     >
       {isCollapsed ? (
@@ -144,10 +155,12 @@ export function VehicleChannelSidebar({
       <>
       {/* Heading + search */}
       <div className="shrink-0 border-b border-navy-100 px-3 pb-2 pt-2.5">
-        <div className="mb-1.5 flex items-center gap-1.5">
-          <Building2 className="size-3.5 text-navy-500" />
-          <h2 className="text-[11px] font-semibold uppercase tracking-wide text-navy-700">All Companies</h2>
-          <span className="rounded-sm bg-navy-100 px-1.5 text-[10px] font-semibold tabular-nums text-navy-600">
+        <div className="mb-2 flex items-center gap-2">
+          <span className="flex size-6 items-center justify-center rounded-sm border border-navy-200 bg-navy-50 text-navy-600">
+            <Building2 className="size-3.5" />
+          </span>
+          <h2 className="text-[13px] font-semibold text-navy-900">All Companies</h2>
+          <span className="rounded-sm bg-navy-100 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-navy-600">
             {filtered.length}
           </span>
           <button
@@ -155,9 +168,9 @@ export function VehicleChannelSidebar({
             onClick={onToggleCollapsed}
             aria-label="Collapse vehicle navigator"
             title="Collapse navigator"
-            className="ml-auto flex size-5 items-center justify-center rounded-sm border border-navy-200 text-navy-600 hover:bg-navy-50 [&_svg]:size-3"
+            className="ml-auto flex size-5 items-center justify-center rounded-sm text-navy-500 hover:bg-navy-50 [&_svg]:size-4"
           >
-            <ChevronLeft />
+            <ChevronDown />
           </button>
         </div>
         <div className="relative">
@@ -165,38 +178,61 @@ export function VehicleChannelSidebar({
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search company or vehicle…"
+            placeholder="Search company or vehicle..."
             aria-label="Search company or vehicle registration"
-            className="h-7 pl-7 text-[11px]"
+            className="h-8 pl-7 text-[11.5px]"
           />
         </div>
       </div>
 
-      {/* Status filters */}
-      <div className="shrink-0 border-b border-navy-100 px-2 py-1.5">
-        <div className="flex flex-wrap gap-1">
-          {FILTERS.map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              onClick={() => setFilter(f.key)}
-              aria-pressed={filter === f.key}
-              data-filter={f.key}
-              className={cn(
-                "rounded-sm border px-1.5 py-[2px] text-[10px] font-medium transition-colors",
-                filter === f.key
-                  ? "border-electric-500 bg-electric-50 text-electric-700"
-                  : "border-navy-200 text-navy-600 hover:bg-navy-50"
-              )}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+      {/* Status filters — two rows of chips with live counts, as in the reference */}
+      <div className="shrink-0 space-y-1.5 border-b border-navy-100 px-3 py-2">
+        {[
+          ["all", "online", "driving"],
+          ["parked", "noVideo", "alarm", "offline"],
+        ].map((row, rowIndex) => (
+          <div key={rowIndex} className="flex flex-wrap items-center gap-1.5">
+            {row.map((key) => {
+              const f = FILTERS.find((x) => x.key === key)!;
+              const count = countFor(key as VideoFilter);
+              const dot =
+                key === "all"
+                  ? "bg-electric-500"
+                  : key === "online"
+                    ? "bg-st-online"
+                    : key === "driving"
+                      ? "bg-st-driving"
+                      : key === "parked"
+                        ? "bg-st-parked"
+                        : key === "alarm"
+                          ? "bg-st-alarm"
+                          : "bg-st-offline";
+              return (
+                <button
+                  key={f.key}
+                  type="button"
+                  onClick={() => setFilter(f.key)}
+                  aria-pressed={filter === f.key}
+                  data-filter={f.key}
+                  title={`Show ${f.label.toLowerCase()} vehicles (${count})`}
+                  className={cn(
+                    "flex items-center gap-1 rounded-md border px-1.5 py-[3px] text-[10.5px] font-medium transition-colors",
+                    filter === f.key
+                      ? "border-electric-400 bg-electric-50 text-electric-700"
+                      : "border-navy-200 bg-white text-navy-700 hover:bg-navy-50"
+                  )}
+                >
+                  <span className={cn("size-1.5 shrink-0 rounded-full", dot)} />
+                  {f.label} ({count})
+                </button>
+              );
+            })}
+          </div>
+        ))}
       </div>
 
       {/* Select all */}
-      <label className="flex shrink-0 cursor-pointer items-center gap-1.5 border-b border-navy-100 px-3 py-1.5 text-[10px] font-medium text-navy-700 hover:bg-navy-50">
+      <label className="flex shrink-0 cursor-pointer items-center gap-2 border-b border-navy-200 bg-white px-3 py-2 text-[11px] font-medium text-navy-700 hover:bg-navy-50">
         <input
           type="checkbox"
           checked={allChecked}
@@ -204,10 +240,12 @@ export function VehicleChannelSidebar({
             if (el) el.indeterminate = !allChecked && someChecked;
           }}
           onChange={() => onSetChecked(visiblePlates, !allChecked)}
-          className="size-3 accent-electric-500"
+          className="size-3.5 accent-electric-500"
         />
         Select all filtered
-        {checked.size > 0 && <span className="ml-auto tabular-nums text-electric-600">{checked.size} selected</span>}
+        <span className="ml-auto rounded-sm bg-navy-100 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-navy-600" title="Selected / filtered vehicles">
+          {checked.size}/{visiblePlates.length}
+        </span>
       </label>
 
       {/* Tree */}

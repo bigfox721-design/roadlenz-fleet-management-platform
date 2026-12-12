@@ -24,7 +24,7 @@ export function VideoPlayer({ panel, dense }: { panel: PanelState; dense: boolea
     return (
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-navy-950 px-3 text-center">
         <WifiOff className={cn("text-navy-500", dense ? "size-4" : "size-6")} />
-        {!dense && <span className="text-[10px] font-semibold tracking-[0.14em] text-navy-400">NO SIGNAL</span>}
+        {!dense && <span className="text-[12px] font-medium text-navy-200">Camera offline</span>}
         {!dense && <p className="max-w-[220px] text-[9.5px] leading-3 text-navy-500">{panel.reason}</p>}
       </div>
     );
@@ -32,11 +32,12 @@ export function VideoPlayer({ panel, dense }: { panel: PanelState; dense: boolea
 
   if (panel.status === "connecting" || panel.status === "buffering") {
     return (
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-navy-950">
-        <span className={cn("animate-spin rounded-full border-2 border-navy-700 border-t-electric-400", dense ? "size-4" : "size-6")} />
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-[#0b1a2e]">
+        {!dense && <Video className="size-7 text-navy-500" />}
+        <span className="animate-spin rounded-full border-[3px] border-white/15 border-t-electric-400 " style={{ width: dense ? 16 : 32, height: dense ? 16 : 32 }} />
         {!dense && (
-          <span className="text-[10px] font-medium tracking-[0.12em] text-navy-400">
-            {panel.status === "connecting" ? "REQUESTING SESSION" : "BUFFERING"}
+          <span className="text-[12px] font-medium text-navy-200">
+            {panel.status === "connecting" ? "Connecting to stream..." : "Buffering..."}
           </span>
         )}
       </div>
@@ -45,7 +46,7 @@ export function VideoPlayer({ panel, dense }: { panel: PanelState; dense: boolea
 
   /* playing / paused */
   return (
-    <div className="absolute inset-0 bg-navy-950">
+    <div className="absolute inset-0 bg-[#0b1a2e]">
       {/* Simulated raster: a subtle signal pattern, never fake footage. */}
       <div className="absolute inset-0 opacity-[0.13] rl-video-raster" />
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-center">
@@ -57,10 +58,10 @@ export function VideoPlayer({ panel, dense }: { panel: PanelState; dense: boolea
         {!dense && (
           <>
             <span className="text-[10px] font-semibold tracking-[0.16em] text-navy-300">
-              {panel.status === "paused" ? "PAUSED" : simulated ? "SIMULATED STREAM" : "LIVE"}
+              {panel.status === "paused" ? "PAUSED" : simulated ? "DEMO STREAM" : "LIVE"}
             </span>
             <span className="text-[9px] text-navy-500">
-              {QUALITY_META[session?.quality ?? "sub"].resolution} · no media source connected
+              {QUALITY_META[session?.quality ?? "sub"].resolution} · no stream source connected
             </span>
           </>
         )}

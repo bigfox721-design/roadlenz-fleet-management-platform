@@ -1,8 +1,9 @@
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { CalendarClock, ChevronDown, ChevronUp, MapPin, Terminal, ListChecks } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { GPSMonitor } from "./GPSMonitor";
 import { MediaFiles } from "./MediaFiles";
 import { CommandTracking } from "./CommandTracking";
+import { EventLogs } from "./EventLogs";
 import type { Vehicle } from "@/types/fleet";
 import type { VehicleScope } from "@/data/videoSelection";
 import type { CommandRecord } from "@/data/videoDemo";
@@ -17,9 +18,10 @@ import type { CommandRecord } from "@/data/videoDemo";
  */
 
 export const INFO_TABS = [
-  { key: "gps", label: "GPS Monitor" },
-  { key: "media", label: "Media Files" },
-  { key: "commands", label: "Command Tracking" },
+  { key: "gps", label: "GPS Monitor", icon: MapPin },
+  { key: "media", label: "Media Files", icon: CalendarClock },
+  { key: "commands", label: "Command Tracking", icon: Terminal },
+  { key: "events", label: "Event Logs", icon: ListChecks },
 ] as const;
 
 export type InfoTab = (typeof INFO_TABS)[number]["key"];
@@ -55,34 +57,41 @@ export function VideoInfoPanel({
   return (
     <div
       className="flex shrink-0 flex-col border-t border-navy-200 bg-white"
-      style={{ height: collapsed ? 26 : height }}
+      style={{ height: collapsed ? 32 : height }}
     >
       {/* Tab strip */}
-      <div className="flex h-[26px] shrink-0 items-center gap-0.5 border-b border-navy-100 px-1.5">
-        {INFO_TABS.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            onClick={() => {
-              onTab(t.key);
-              if (collapsed) onToggleCollapsed();
-            }}
-            aria-selected={tab === t.key}
-            role="tab"
-            className={cn(
-              "h-[20px] rounded-sm px-2 text-[10.5px] font-medium transition-colors",
-              tab === t.key ? "bg-navy-900 text-white" : "text-navy-600 hover:bg-navy-50"
-            )}
-          >
-            {t.label}
-          </button>
-        ))}
+      <div className="flex shrink-0 items-center gap-1 border-b border-navy-200 bg-white px-2 pt-1">
+        {INFO_TABS.map((t) => {
+          const Icon = t.icon;
+          return (
+            <button
+              key={t.key}
+              type="button"
+              onClick={() => {
+                onTab(t.key);
+                if (collapsed) onToggleCollapsed();
+              }}
+              aria-selected={tab === t.key}
+              role="tab"
+              title={`${t.label} for the selected vehicle`}
+              className={cn(
+                "flex items-center gap-1.5 rounded-t-md border-b-2 px-3 pb-1.5 pt-1 text-[12px] font-semibold transition-colors [&_svg]:size-4",
+                tab === t.key
+                  ? "border-electric-500 text-electric-600"
+                  : "border-transparent text-navy-600 hover:text-navy-900"
+              )}
+            >
+              <Icon />
+              {t.label}
+            </button>
+          );
+        })}
         <button
           type="button"
           onClick={onToggleCollapsed}
           aria-label={collapsed ? "Expand information panel" : "Collapse information panel"}
-          title={collapsed ? "Expand" : "Collapse"}
-          className="ml-auto flex size-5 items-center justify-center rounded-sm border border-navy-200 text-navy-600 hover:bg-navy-50 [&_svg]:size-3"
+          title={collapsed ? "Expand information panel" : "Collapse information panel"}
+          className="ml-auto flex size-6 items-center justify-center rounded-sm text-navy-600 hover:bg-navy-50 [&_svg]:size-4"
         >
           {collapsed ? <ChevronUp /> : <ChevronDown />}
         </button>
@@ -96,6 +105,7 @@ export function VideoInfoPanel({
           {tab === "commands" && (
             <CommandTracking vehicles={vehicles} scope={scope} log={commands} onLog={onCommands} />
           )}
+          {tab === "events" && <EventLogs vehicles={vehicles} scope={scope} />}
         </div>
       )}
     </div>

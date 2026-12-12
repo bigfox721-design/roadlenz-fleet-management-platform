@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useState } from "react";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
-import { Crosshair, Layers, Maximize2, Minimize2, Minus, Plus } from "lucide-react";
+import { ChevronDown, Layers, Locate, Minus, Plus } from "lucide-react";
 import { CHENNAI_CENTER, CHENNAI_ZOOM } from "@/data/vehicles";
 import { STATUS_META } from "@/lib/status";
 import { CAPABILITY_META, videoProfile } from "@/data/videoCameras";
@@ -42,6 +42,19 @@ const BASEMAPS = {
 } as const;
 
 type BasemapKey = keyof typeof BASEMAPS;
+
+/**
+ * Tile providers. Only ones that work from the browser without an API key are
+ * enabled; the others are listed so the operator can see what the platform
+ * supports once keys are configured, and are visibly disabled.
+ */
+const PROVIDERS = {
+  openstreetmap: { label: "OpenStreetMap", note: "Free tiles · active", enabled: true },
+  google: { label: "Google Maps", note: "Needs API key", enabled: false },
+  mapbox: { label: "Mapbox", note: "Needs access token", enabled: false },
+} as const;
+
+type ProviderKey = keyof typeof PROVIDERS;
 
 /** Grid cell size in degrees at a given zoom. Smaller cells as you zoom in. */
 function cellSize(zoom: number): number {
@@ -174,9 +187,11 @@ const VehicleMarkers = memo(function VehicleMarkers({
 
 export function VideoMap({ vehicles, selectedPlate, onSelect, fill }: Props) {
   const [zoom, setZoom] = useState(CHENNAI_ZOOM);
-  const [maximised, setMaximised] = useState(false);
+  const [maximised] = useState(false);
   const [basemap, setBasemap] = useState<BasemapKey>("street");
   const [layersOpen, setLayersOpen] = useState(false);
+  const [provider, setProvider] = useState<ProviderKey>("openstreetmap");
+  const [providerOpen, setProviderOpen] = useState(false);
   const [followToken, setFollowToken] = useState(0);
   const mapRef = { current: null as L.Map | null };
 
@@ -198,24 +213,6 @@ export function VideoMap({ vehicles, selectedPlate, onSelect, fill }: Props) {
             : "h-full w-[35%] min-w-[260px] shrink-0 border-l"
       )}
     >
-      <div className="flex h-7 shrink-0 items-center gap-1.5 border-b border-navy-200 px-2">
-        <Crosshair className="size-3.5 text-electric-500" />
-        <h2 className="text-[11px] font-semibold text-navy-800">Live Fleet Location</h2>
-        <span className="rounded-sm bg-navy-100 px-1.5 text-[10px] font-semibold tabular-nums text-navy-600">
-          {vehicles.length}
-        </span>
-        <span className="ml-1 text-[9.5px] tabular-nums text-navy-400">z{zoom}</span>
-        <button
-          type="button"
-          onClick={() => setMaximised((m) => !m)}
-          aria-label={maximised ? "Restore map" : "Fullscreen map"}
-          title={maximised ? "Restore map" : "Fullscreen map"}
-          className="ml-auto flex size-5 items-center justify-center rounded-sm border border-navy-200 text-navy-600 hover:bg-navy-50 [&_svg]:size-3"
-        >
-          {maximised ? <Minimize2 /> : <Maximize2 />}
-        </button>
-      </div>
-
       <div className="relative min-h-0 flex-1">
         <MapContainer
           center={CHENNAI_CENTER}
@@ -243,12 +240,78 @@ export function VideoMap({ vehicles, selectedPlate, onSelect, fill }: Props) {
           />
         </MapContainer>
 
+        {/* Map / Satellite switch, top-left, as in the reference */}
+        <div className="absolute left-2 top-2 z-[500] overflow-hidden rounded-md border border-navy-200 bg-white shadow-sm">
+          <div className="flex">
+            {(Object.keys(BASEMAPS) as BasemapKey[]).map((k) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => setBasemap(k)}
+                aria-pressed={basemap === k}
+                title={`Show the ${BASEMAPS[k].label.toLowerCase()} basemap`}
+                className={cn(
+                  "h-8 px-3 text-[12px] font-semibold transition-colors",
+                  basemap === k ? "bg-electric-500 text-white" : "bg-white text-navy-700 hover:bg-navy-50"
+                )}
+              >
+                {BASEMAPS[k].label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Provider selector, top-right, mirroring the reference's "Google Maps" chip */}
+        <div className="absolute right-2 top-2 z-[500]">
+          <button
+            type="button"
+            onClick={() => setProviderOpen((o) => !o)}
+            aria-label="Map provider"
+            aria-expanded={providerOpen}
+            title="Choose the map provider"
+            className="flex h-8 items-center gap-1.5 rounded-md border border-navy-200 bg-white px-2.5 text-[12px] font-medium text-navy-800 shadow-sm hover:bg-navy-50"
+          >
+            {PROVIDERS[provider].label}
+            <ChevronDown className="size-3.5 text-navy-500" />
+          </button>
+          {providerOpen && (
+            <div className="mt-1 w-[152px] overflow-hidden rounded-md border border-navy-200 bg-white py-0.5 shadow-md">
+              {(Object.keys(PROVIDERS) as ProviderKey[]).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => {
+                    setProvider(k);
+                    setProviderOpen(false);
+                  }}
+                  aria-pressed={provider === k}
+                  className={cn(
+                    "flex w-full items-start gap-1.5 px-2 py-1.5 text-left",
+                    provider === k ? "bg-electric-50" : "hover:bg-navy-50"
+                  )}
+                >
+                  <span className="mt-0.5 flex size-3 items-center justify-center">
+                    {provider === k && <span className="size-1.5 rounded-full bg-electric-500" />}
+                  </span>
+                  <span className="min-w-0">
+                    <span className={cn("block text-[11px] font-medium", provider === k ? "text-electric-700" : "text-navy-800")}>
+                      {PROVIDERS[k].label}
+                    </span>
+                    <span className="block text-[9px] leading-3 text-navy-500">{PROVIDERS[k].note}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
         {/* Zoom controls */}
-        <div className="absolute right-2 top-2 z-[500] flex flex-col overflow-hidden rounded-md border border-navy-200 bg-white shadow-sm">
+        <div className="absolute right-2 top-12 z-[500] flex flex-col overflow-hidden rounded-md border border-navy-200 bg-white shadow-sm">
           <button
             type="button"
             aria-label="Zoom in"
-            className="flex size-6 items-center justify-center text-navy-700 hover:bg-navy-50 [&_svg]:size-3.5"
+            title="Zoom in"
+            className="flex size-7 items-center justify-center text-navy-700 hover:bg-navy-50 [&_svg]:size-4"
             onClick={() => mapRef.current?.zoomIn()}
           >
             <Plus />
@@ -257,7 +320,8 @@ export function VideoMap({ vehicles, selectedPlate, onSelect, fill }: Props) {
           <button
             type="button"
             aria-label="Zoom out"
-            className="flex size-6 items-center justify-center text-navy-700 hover:bg-navy-50 [&_svg]:size-3.5"
+            title="Zoom out"
+            className="flex size-7 items-center justify-center text-navy-700 hover:bg-navy-50 [&_svg]:size-4"
             onClick={() => mapRef.current?.zoomOut()}
           >
             <Minus />
@@ -265,7 +329,7 @@ export function VideoMap({ vehicles, selectedPlate, onSelect, fill }: Props) {
         </div>
 
         {/* Layers / basemap control */}
-        <div className="absolute right-2 top-[58px] z-[500]">
+        <div className="absolute right-2 top-[112px] z-[500]">
           <button
             type="button"
             onClick={() => setLayersOpen((o) => !o)}
@@ -301,30 +365,67 @@ export function VideoMap({ vehicles, selectedPlate, onSelect, fill }: Props) {
           )}
         </div>
 
-        {/* Selected vehicle card */}
+        {/* Locate / centre control */}
+        <div className="absolute right-2 top-[146px] z-[500]">
+          <button
+            type="button"
+            onClick={() => {
+              if (selected) mapRef.current?.flyTo([selected.lat, selected.lng], Math.max(mapRef.current.getZoom(), 14));
+              else mapRef.current?.setView(CHENNAI_CENTER, CHENNAI_ZOOM);
+            }}
+            aria-label="Centre map on the selected vehicle"
+            title={selected ? "Centre on the selected vehicle" : "Centre on the fleet operating area"}
+            className="flex size-7 items-center justify-center rounded-md border border-navy-200 bg-white text-navy-700 shadow-sm hover:bg-navy-50 [&_svg]:size-4"
+          >
+            <Locate />
+          </button>
+        </div>
+
+        {/* Vehicle popup card — plate, status, type, location, speed */}
         {selected && (
-          <div className="absolute bottom-2 left-2 right-2 z-[500] rounded-md border border-navy-200 bg-white/95 px-2 py-1.5 shadow-sm">
-            <div className="flex items-center gap-1.5">
-              <span className={cn("size-2 rounded-full", STATUS_META[selected.status].dot)} />
-              <span className="text-[11px] font-semibold text-navy-900">{selected.plate}</span>
-              <span className={cn("text-[10px] font-medium", STATUS_META[selected.status].text)}>
+          <div className="absolute left-3 top-14 z-[600] w-[206px] overflow-hidden rounded-lg border border-navy-200 bg-white shadow-lg">
+            <div className="flex items-center gap-1.5 px-2.5 pt-2">
+              <span className="text-[13px] font-bold text-navy-900">{selected.plate}</span>
+              <button
+                type="button"
+                onClick={() => onSelect("")}
+                aria-label="Close vehicle popup"
+                title="Close popup"
+                className="ml-auto flex size-4 items-center justify-center rounded-sm text-navy-400 hover:bg-navy-100 hover:text-navy-700"
+              >
+                <span className="text-[13px] leading-none">×</span>
+              </button>
+            </div>
+            <div className="flex items-center gap-1 px-2.5">
+              <span className={cn("size-1.5 rounded-full", STATUS_META[selected.status].dot)} />
+              <span className={cn("text-[11px] font-medium", STATUS_META[selected.status].text)}>
                 {STATUS_META[selected.status].label}
               </span>
-              <span className={cn("ml-auto text-[9.5px] font-medium", CAPABILITY_META[videoProfile(selected).capability].text)}>
+            </div>
+            <div className="px-2.5 pb-1 pt-1.5">
+              <p className="truncate text-[10.5px] text-navy-600">
+                {selected.location} · {selected.type}
+              </p>
+              <p className="text-[10.5px] text-navy-600">Speed: {Math.round(selected.speed)} km/h</p>
+            </div>
+            <div className="flex items-center justify-between border-t border-navy-100 bg-navy-50 px-2.5 py-1">
+              <span className="text-[9px] text-navy-500">{selected.gpsTime.slice(11, 16)} GPS</span>
+              <span className={cn("text-[9px] font-semibold", CAPABILITY_META[videoProfile(selected).capability].text)}>
                 {CAPABILITY_META[videoProfile(selected).capability].label}
               </span>
             </div>
-            <div className="truncate text-[9.5px] text-navy-500">
-              {selected.location} · {selected.type}
-              {selected.speed > 0 && ` · ${Math.round(selected.speed)} km/h`}
-              {" · "}
-              {selected.lat.toFixed(5)}, {selected.lng.toFixed(5)}
-            </div>
-            <div className="truncate text-[9px] text-navy-400">
-              Last GPS {selected.gpsTime}
-            </div>
           </div>
         )}
+
+        {/* Status legend, bottom-right, as in the reference */}
+        <div className="absolute bottom-2 right-2 z-[500] flex items-center gap-2.5 rounded-md border border-navy-200 bg-white/95 px-2 py-1 shadow-sm">
+          {(["online", "driving", "parked", "offline"] as const).map((k) => (
+            <span key={k} className="flex items-center gap-1 text-[10px] text-navy-700">
+              <span className={cn("size-1.5 rounded-full", STATUS_META[k].dot)} />
+              {STATUS_META[k].label}
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );

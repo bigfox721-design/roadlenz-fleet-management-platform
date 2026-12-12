@@ -8,19 +8,14 @@ import { ViewingModeSelector } from "./ViewingModeSelector";
 /*
  * VIDEO TOOLBAR
  *
- * Audited down to controls that actually do something. Every button below has a
- * purpose, a tooltip, a click handler and a disabled state that explains itself.
+ * Laid out like the reference console: display-mode buttons, then the grid
+ * dropdown, then the SUB/MAIN stream pill, then a right-aligned utility cluster
+ * (refresh · audio · snapshot · clear panels · settings · fullscreen) followed by
+ * the destructive Clear All in red.
  *
- * Retained: viewing mode, grid layout, Sub/Main stream, active panel count,
- * refresh, audio, snapshot, clear all, settings, fullscreen.
- *
- * Removed on purpose:
- *   • Microphone — no capture path exists, so a mic button could only lie.
- *   • Recording — no storage/recording service, so no REC control is shown.
- *   • Real-time / status indicator buttons — they toggled local booleans that
- *     changed nothing observable.
- *   • The duplicate "active panels" icon on the right edge — the count badge
- *     already covers it.
+ * Every control has a tooltip, a handler and an honest disabled state. Nothing
+ * decorative: microphone, recording and the old status toggles are gone because
+ * no capture/storage service exists to back them.
  */
 
 interface Props {
@@ -36,6 +31,9 @@ interface Props {
   audioOn: boolean;
   onAudio: () => void;
   onSnapshotAll: () => void;
+  /** Bin icon — empties the video wall only. */
+  onClearPanels: () => void;
+  /** Red button — empties the wall AND clears the vehicle selection. */
   onClearAll: () => void;
   onSettings: () => void;
   onFullscreen: () => void;
@@ -54,31 +52,26 @@ export function VideoToolbar({
   audioOn,
   onAudio,
   onSnapshotAll,
+  onClearPanels,
   onClearAll,
   onSettings,
   onFullscreen,
 }: Props) {
   const videoVisible = mode !== "map";
-  /* Nothing is assigned ⇒ refresh/snapshot/audio/clear have nothing to act on. */
   const hasPanels = activeCount > 0;
 
   return (
-    <div className="flex h-9 shrink-0 items-center gap-1 border-b border-navy-200 bg-white px-2">
-      {/* ---- Viewing mode ---- */}
-      <span className="mr-0.5 hidden text-[10px] font-semibold uppercase tracking-wide text-navy-500 xl:inline">View</span>
+    <div className="flex h-[46px] shrink-0 items-center gap-3 border-b border-navy-200 bg-white px-3">
+      {/* ---- Display mode ---- */}
       <ViewingModeSelector mode={mode} onMode={onMode} />
 
-      <Divider />
-
+      {/* ---- Grid layout ---- */}
       {videoVisible && (
         <>
-          {/* ---- Grid layout dropdown ---- */}
           <GridLayoutDropdown layout={layout} onChange={onLayout} />
 
-          <Divider />
-
-          {/* ---- Stream quality ---- */}
-          <div className="flex rounded-md border border-navy-200 p-0.5" role="group" aria-label="Stream quality">
+          {/* ---- Stream selector ---- */}
+          <div className="flex overflow-hidden rounded-md border border-navy-200" role="group" aria-label="Stream quality">
             {(["sub", "main"] as StreamQuality[]).map((q) => (
               <button
                 key={q}
@@ -87,68 +80,61 @@ export function VideoToolbar({
                 aria-pressed={quality === q}
                 title={`${QUALITY_META[q].label} — ${QUALITY_META[q].purpose} (${QUALITY_META[q].resolution}, ${QUALITY_META[q].bitrate})`}
                 className={cn(
-                  "h-6 rounded-sm px-2 text-[10px] font-medium transition-colors",
-                  quality === q ? "bg-electric-500 text-white" : "text-navy-600 hover:bg-navy-50"
+                  "h-8 px-4 text-[12px] font-bold tracking-wide transition-colors",
+                  quality === q
+                    ? "bg-electric-500 text-white"
+                    : "bg-white text-navy-700 hover:bg-navy-50"
                 )}
               >
                 {QUALITY_META[q].short}
               </button>
             ))}
           </div>
-          <span className="hidden text-[9.5px] text-navy-400 2xl:inline">
-            {QUALITY_META[quality].resolution} · {QUALITY_META[quality].bitrate}
-          </span>
 
-          <Divider />
-
-          {/* ---- Active panel count (a readout, not a button) ---- */}
+          {/* Panel count sits between the stream pill and the utilities, as a readout. */}
           <span
             title={`${activeCount} of ${layout} panels have a camera assigned`}
-            className="rounded-sm bg-navy-100 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-navy-700"
+            className="rounded-sm bg-navy-100 px-2 py-1 text-[10.5px] font-semibold tabular-nums text-navy-700"
           >
             {activeCount}/{layout} active
           </span>
-
-          <Divider />
-
-          {/* ---- Actions ---- */}
-          <ToolButton
-            label="Refresh the streams on assigned panels"
-            onClick={onRefresh}
-            disabled={!hasPanels || refreshing}
-          >
-            <RefreshCw className={cn(refreshing && "animate-spin")} />
-          </ToolButton>
-          <ToolButton
-            label={audioOn ? "Mute audio on all panels" : "Unmute audio on all panels"}
-            onClick={onAudio}
-            active={audioOn}
-            disabled={!hasPanels}
-          >
-            {audioOn ? <Volume2 /> : <VolumeX />}
-          </ToolButton>
-          <ToolButton
-            label="Take a snapshot of every assigned panel"
-            onClick={onSnapshotAll}
-            disabled={!hasPanels}
-          >
-            <Camera />
-          </ToolButton>
-          <ToolButton label="Remove every camera from the wall" onClick={onClearAll} disabled={!hasPanels}>
-            <Eraser />
-          </ToolButton>
         </>
       )}
 
-      <div className="ml-auto flex items-center gap-1">
+      {/* ---- Utility cluster ---- */}
+      <div className="ml-auto flex items-center gap-1.5">
         {DEMO_MODE && (
           <span
             title="No video gateway is connected — panels show simulated placeholders"
-            className="hidden rounded-sm border border-orange-300 bg-orange-50 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-orange-700 lg:inline"
+            className="mr-1 hidden rounded-sm border border-orange-300 bg-orange-50 px-2 py-1 text-[9px] font-bold tracking-wide text-orange-700 xl:inline"
           >
             DEMO · NO STREAM SOURCE
           </span>
         )}
+
+        {videoVisible && (
+          <>
+            <ToolButton label="Refresh the streams on assigned panels" onClick={onRefresh} disabled={!hasPanels || refreshing}>
+              <RefreshCw className={cn(refreshing && "animate-spin")} />
+            </ToolButton>
+            <ToolButton
+              label={audioOn ? "Mute audio on all panels" : "Unmute audio on all panels"}
+              onClick={onAudio}
+              active={!audioOn}
+              disabled={!hasPanels}
+            >
+              {audioOn ? <Volume2 /> : <VolumeX />}
+            </ToolButton>
+            <ToolButton label="Take a snapshot of every assigned panel" onClick={onSnapshotAll} disabled={!hasPanels}>
+              <Camera />
+            </ToolButton>
+            <ToolButton label="Clear panels — remove every camera from the wall" onClick={onClearPanels} disabled={!hasPanels}>
+              {/* Trash-style clear, matching the reference's bin icon */}
+              <TrashIcon />
+            </ToolButton>
+          </>
+        )}
+
         <ToolButton label="Video settings" onClick={onSettings}>
           <Settings />
         </ToolButton>
@@ -159,13 +145,32 @@ export function VideoToolbar({
         >
           <Maximize2 />
         </ToolButton>
+
+        {videoVisible && (
+          <button
+            type="button"
+            onClick={onClearAll}
+            disabled={!hasPanels}
+            title="Clear everything — remove every camera and clear the vehicle selection"
+            className="ml-1 flex h-8 items-center gap-1.5 rounded-md border border-red-200 bg-red-50 px-2.5 text-[12px] font-semibold text-red-600 transition-colors hover:border-red-300 hover:bg-red-100 disabled:cursor-not-allowed disabled:border-navy-200 disabled:bg-white disabled:text-navy-300 [&_svg]:size-4"
+          >
+            <Eraser />
+            Clear All
+          </button>
+        )}
       </div>
     </div>
   );
 }
 
-function Divider() {
-  return <span className="mx-0.5 h-4 w-px shrink-0 bg-navy-200" />;
+/** Bin glyph used by the reference for "clear panels". */
+function TrashIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-4">
+      <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
+      <path d="M10 11v5M14 11v5" />
+    </svg>
+  );
 }
 
 function ToolButton({
@@ -190,11 +195,11 @@ function ToolButton({
       aria-pressed={active}
       title={label}
       className={cn(
-        "flex size-6 shrink-0 items-center justify-center rounded-sm border transition-colors [&_svg]:size-3.5",
+        "flex size-8 shrink-0 items-center justify-center rounded-md border transition-colors [&_svg]:size-4",
         "disabled:cursor-not-allowed disabled:border-navy-100 disabled:text-navy-300 disabled:hover:bg-transparent",
         active
-          ? "border-electric-300 bg-electric-50 text-electric-700"
-          : "border-navy-200 text-navy-600 hover:border-navy-300 hover:bg-navy-50"
+          ? "border-red-200 bg-red-50 text-red-600"
+          : "border-navy-200 bg-white text-navy-600 hover:border-navy-300 hover:bg-navy-50"
       )}
     >
       {children}

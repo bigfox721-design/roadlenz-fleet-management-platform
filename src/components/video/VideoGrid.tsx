@@ -44,9 +44,9 @@ export function VideoGrid({
   const dense = layout >= 9;
 
   return (
-    <div className="min-h-0 flex-1 overflow-hidden p-1.5">
+    <div className="min-h-0 flex-1 overflow-hidden bg-page p-1.5">
       <div
-        className="grid h-full w-full gap-1.5"
+        className="grid h-full w-full gap-2"
         style={{
           gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,

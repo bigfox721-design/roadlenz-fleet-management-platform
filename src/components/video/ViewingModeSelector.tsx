@@ -24,7 +24,7 @@ export function ViewingModeSelector({
   onMode: (m: ViewingMode) => void;
 }) {
   return (
-    <div className="flex rounded-md border border-navy-200 p-0.5" role="group" aria-label="Viewing mode">
+    <div className="flex items-center gap-1" role="group" aria-label="Viewing mode">
       {VIEWING_MODES.map((m) => {
         const Icon = m.icon;
         return (
@@ -36,8 +36,10 @@ export function ViewingModeSelector({
             aria-label={`${m.label} mode`}
             title={m.label}
             className={cn(
-              "flex h-6 items-center gap-1 rounded-sm px-1.5 text-[10px] font-medium transition-colors [&_svg]:size-3",
-              mode === m.key ? "bg-navy-900 text-white" : "text-navy-600 hover:bg-navy-50"
+              "flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-[11.5px] font-medium transition-colors [&_svg]:size-4",
+              mode === m.key
+                ? "border-electric-500 bg-electric-500 text-white shadow-sm"
+                : "border-navy-200 bg-white text-navy-700 hover:border-navy-300 hover:bg-navy-50"
             )}
           >
             <Icon />

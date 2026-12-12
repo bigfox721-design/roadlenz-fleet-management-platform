@@ -1,6 +1,22 @@
 import { useMemo, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { Bell, ChevronDown, LogOut, Search, Settings, User, Radio } from "lucide-react";
+import {
+  Bell,
+  ChevronDown,
+  ClipboardList,
+  LayoutDashboard,
+  LogOut,
+  MoreHorizontal,
+  PlayCircle,
+  Radio,
+  Search,
+  Settings,
+  Truck,
+  User,
+  Video,
+  Waypoints,
+  Settings2,
+} from "lucide-react";
 import { useFleet } from "@/context/FleetContext";
 import { ALARM_EVENTS } from "@/data/fleetData";
 import { filterVehicles } from "@/lib/fleet";
@@ -17,16 +33,19 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+/** Primary navigation, each with the icon shown in the reference design. */
 export const NAV_ITEMS = [
-  { to: "/dashboard", label: "Overview" },
-  { to: "/live-fleet", label: "Live Fleet" },
-  { to: "/track", label: "Track" },
-  { to: "/video-monitor", label: "Video Monitor" },
-  { to: "/playback", label: "Playback" },
-  { to: "/reports", label: "Reports" },
-  { to: "/operations", label: "Operations" },
-  { to: "/server", label: "Server" },
+  { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
+  { to: "/live-fleet", label: "Live Fleet", icon: Truck },
+  { to: "/track", label: "Track", icon: Waypoints },
+  { to: "/video-monitor", label: "Video Monitor", icon: Video },
+  { to: "/playback", label: "Playback", icon: PlayCircle },
+  { to: "/reports", label: "Reports", icon: ClipboardList },
+  { to: "/operations", label: "Operations", icon: Settings2 },
 ];
+
+/** Secondary links folded into the "More" menu, as in the reference. */
+const MORE_ITEMS = [{ to: "/server", label: "Server" }];
 
 function Logo() {
   return (
@@ -39,7 +58,7 @@ function Logo() {
       </svg>
       <div className="leading-none">
         <div className="text-[15px] font-bold tracking-[0.12em] text-white">ROADLENZ</div>
-        <div className="mt-0.5 text-[9px] font-semibold tracking-[0.22em] text-navy-300">UNIFIED PRO</div>
+        <div className="mt-0.5 text-[9px] font-semibold tracking-[0.22em] text-navy-300">SMART VEHICLE INTELLIGENCE</div>
       </div>
     </div>
   );
@@ -195,28 +214,53 @@ function ProfileMenu() {
 
 export function TopNav() {
   return (
-    <header className="flex h-[50px] shrink-0 items-center gap-5 bg-navy-900 px-4 text-white">
+    <header className="flex h-[50px] shrink-0 items-center gap-4 bg-navy-900 px-4 text-white">
       <NavLink to="/dashboard" className="shrink-0" aria-label="ROADLENZ home">
         <Logo />
       </NavLink>
 
-      <nav className="flex h-full min-w-0 items-stretch gap-0.5 overflow-x-auto scroll-thin" aria-label="Primary">
-        {NAV_ITEMS.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            className={({ isActive }) =>
-              cn(
-                "relative flex shrink-0 items-center px-2.5 text-[13px] whitespace-nowrap transition-colors",
-                isActive
-                  ? "font-semibold text-white after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:rounded-full after:bg-electric-400"
-                  : "text-navy-300 hover:text-white"
-              )
-            }
-          >
-            {item.label}
-          </NavLink>
-        ))}
+      <nav className="flex h-full min-w-0 items-center gap-0.5 overflow-x-auto scroll-thin" aria-label="Primary">
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) =>
+                cn(
+                  "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md text-[13px] transition-colors [&_svg]:size-4",
+                  isActive
+                    ? "bg-electric-500 px-3 py-1.5 font-semibold text-white shadow-sm"
+                    : "px-2.5 py-1.5 text-navy-200 hover:text-white"
+                )
+              }
+            >
+              <Icon />
+              {item.label}
+            </NavLink>
+          );
+        })}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              className="flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] text-navy-200 hover:text-white [&_svg]:size-4"
+            >
+              <MoreHorizontal />
+              More
+              <ChevronDown className="!size-3.5" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-[10rem]">
+            {MORE_ITEMS.map((m) => (
+              <DropdownMenuItem key={m.to} asChild>
+                <NavLink to={m.to} className="cursor-pointer rounded-sm px-2 py-1.5 text-[12px]">
+                  {m.label}
+                </NavLink>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </nav>
 
       <div className="ml-auto flex shrink-0 items-center gap-1.5">

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, Crosshair, Download, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Crosshair, Download, Search, Truck } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { STATUS_META } from "@/lib/status";
 import { fmtDateTime } from "@/lib/format";
@@ -105,140 +105,165 @@ export function GPSMonitor({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {/* ---- Selected vehicle heading + record count ---- */}
-      <div className="flex h-6 shrink-0 items-center gap-1.5 border-b border-navy-100 bg-navy-50/60 px-2">
+      {/* ---- Selected vehicle heading ---- */}
+      <div
+        data-gps-scope={scope.multi ? scope.plates.join(",") : vehicles[0]?.plate ?? ""}
+        className="flex h-8 shrink-0 items-center gap-2 border-b border-navy-200 bg-white px-3"
+      >
         {scope.multi ? (
-          <span className="text-[10.5px] font-semibold text-navy-800">{scope.plates.length} vehicles selected</span>
+          <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-navy-900">
+            <Truck className="size-4 text-navy-500" />
+            {scope.plates.length} vehicles selected
+          </span>
         ) : (
-          <SelectionHeading vehicle={vehicles[0]} />
+          <>
+            <Truck className={cn("size-4 shrink-0", STATUS_META[vehicles[0]?.status ?? "offline"].text)} />
+            <SelectionHeading vehicle={vehicles[0]} />
+          </>
         )}
-        <span className="rounded-sm border border-navy-200 bg-white px-1.5 text-[9.5px] font-semibold tabular-nums text-navy-700">
-          {scoped.length} GPS record{scoped.length === 1 ? "" : "s"}
-        </span>
-        <span className="hidden text-[9.5px] text-navy-500 sm:inline">
-          max {summary.maxSpeed} km/h · avg {summary.avgSpeed} km/h · {summary.stops} stop{summary.stops === 1 ? "" : "s"}
-        </span>
-        <span
-          title="History rows are synthesised locally; the newest row per vehicle is the live feed fix"
-          className={cn(
-            "ml-auto shrink-0 rounded-sm border px-1.5 text-[9px] font-bold tracking-wide",
-            summary.simulatedCount > 0
-              ? "border-orange-300 bg-orange-50 text-orange-700"
-              : "border-green-200 bg-green-50 text-green-700"
+        <span className="ml-auto flex shrink-0 items-center gap-1.5">
+          {!scope.multi && vehicles[0] && (
+            <span className={cn("flex items-center gap-1 text-[11px] font-medium", STATUS_META[vehicles[0].status].text)}>
+              <span className={cn("size-1.5 rounded-full", STATUS_META[vehicles[0].status].dot)} />
+              {STATUS_META[vehicles[0].status].label}
+            </span>
           )}
-        >
-          {summary.simulatedCount > 0 ? `SIMULATED HISTORY · ${summary.simulatedCount}` : "LIVE FEED"}
+          <span className="text-[11.5px] font-semibold tabular-nums text-navy-800">
+            {scoped.length} GPS Record{scoped.length === 1 ? "" : "s"}
+          </span>
+          <span className="text-navy-400">·</span>
+          <span
+            title="History rows are synthesised locally; the newest row per vehicle is the live feed fix"
+            className={cn(
+              "rounded-sm border px-1.5 py-[1px] text-[9px] font-bold tracking-wide",
+              summary.simulatedCount > 0
+                ? "border-orange-300 bg-orange-50 text-orange-700"
+                : "border-green-200 bg-green-50 text-green-700"
+            )}
+          >
+            {summary.simulatedCount > 0 ? `SIMULATED HISTORY · ${summary.simulatedCount}` : "LIVE FEED"}
+          </span>
         </span>
       </div>
 
       {/* ---- Toolbar ---- */}
-      <div className="flex h-7 shrink-0 items-center gap-1.5 border-b border-navy-100 px-2">
+      <div className="flex h-8 shrink-0 items-center gap-2 border-b border-navy-100 px-3">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-2 top-1/2 size-3 -translate-y-1/2 text-navy-400" />
+          <Search className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-navy-400" />
           <Input
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
               setPage(0);
             }}
-            placeholder="Search these records…"
+            placeholder="Search this vehicle's records..."
             aria-label="Search GPS records"
-            className="h-6 w-48 pl-6 text-[10.5px]"
+            className="h-6 w-56 pl-7 text-[11px]"
           />
         </div>
-        <span className="text-[10px] tabular-nums text-navy-500">
-          {filtered.length} shown
+        <span className="text-[10.5px] tabular-nums text-navy-500">{filtered.length} shown</span>
+        <span className="hidden text-[10px] tabular-nums text-navy-400 md:inline">
+          max {summary.maxSpeed} km/h · avg {summary.avgSpeed} km/h · {summary.stops} stop{summary.stops === 1 ? "" : "s"}
         </span>
-        <button
-          type="button"
-          onClick={() => onExport(gpsHistoryToCsv(filtered), filtered.length, scope.multi ? null : vehicles[0]?.plate ?? null)}
-          aria-label="Export GPS table to CSV"
-          title={`Download these ${filtered.length} filtered rows as CSV`}
-          className="ml-auto flex h-6 items-center gap-1 rounded-sm border border-navy-200 px-1.5 text-[10px] font-medium text-navy-700 hover:bg-navy-50"
-        >
-          <Download className="size-3" />
-          Export Excel
-        </button>
-        <div className="flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => onExport(gpsHistoryToCsv(filtered), filtered.length, scope.multi ? null : vehicles[0]?.plate ?? null)}
+            aria-label="Export GPS table to CSV"
+            title={`Download these ${filtered.length} filtered rows as CSV`}
+            className="flex h-6 items-center gap-1 rounded-sm border border-navy-200 px-2 text-[10.5px] font-medium text-navy-700 hover:bg-navy-50"
+          >
+            <Download className="size-3" />
+            Export Excel
+          </button>
           <button
             type="button"
             disabled={safePage === 0}
             onClick={() => setPage((p) => Math.max(0, p - 1))}
-            className="h-6 rounded-sm border border-navy-200 px-1.5 text-[10px] font-medium text-navy-700 hover:bg-navy-50 disabled:opacity-40"
+            aria-label="Previous GPS page"
+            title="Previous page"
+            className="flex size-6 items-center justify-center rounded-sm border border-navy-200 text-navy-700 hover:bg-navy-50 disabled:opacity-40 [&_svg]:size-3.5"
           >
-            Prev
+            <ChevronLeft />
           </button>
-          <span className="text-[10px] tabular-nums text-navy-500">
+          <span className="text-[10.5px] tabular-nums text-navy-500">
             {safePage + 1}/{pages}
           </span>
           <button
             type="button"
             disabled={safePage >= pages - 1}
             onClick={() => setPage((p) => Math.min(pages - 1, p + 1))}
-            className="h-6 rounded-sm border border-navy-200 px-1.5 text-[10px] font-medium text-navy-700 hover:bg-navy-50 disabled:opacity-40"
+            aria-label="Next GPS page"
+            title="Next page"
+            className="flex size-6 items-center justify-center rounded-sm border border-navy-200 text-navy-700 hover:bg-navy-50 disabled:opacity-40 [&_svg]:size-3.5"
           >
-            Next
+            <ChevronRight />
           </button>
         </div>
       </div>
 
       {/* ---- Table ---- */}
       <div className="scroll-thin min-h-0 flex-1 overflow-auto">
-        <table className="w-full border-collapse text-[10.5px]">
-          <thead className="sticky top-0 z-10 bg-navy-50">
-            <tr className="border-b border-navy-200 text-left text-[9.5px] font-semibold uppercase tracking-wide text-navy-500">
+        <table className="w-full border-collapse text-[11px]">
+          <thead className="sticky top-0 z-10 bg-white">
+            <tr className="border-b border-navy-200 text-left text-[10.5px] font-semibold text-navy-600">
               <Th label="GPS Time" onClick={() => toggleSort("gpsMs")} sort={sort} sortKey="gpsMs" />
-              <Th label="Vehicle Number" onClick={() => toggleSort("plate")} sort={sort} sortKey="plate" />
-              <Th label="Speed" onClick={() => toggleSort("speed")} sort={sort} sortKey="speed" className="text-right" />
+              <Th label="Speed" onClick={() => toggleSort("speed")} sort={sort} sortKey="speed" />
               <Th label="Location" onClick={() => toggleSort("location")} sort={sort} sortKey="location" />
-              <Th label="Longitude" className="text-right" />
-              <Th label="Latitude" className="text-right" />
+              <Th label="Longitude" />
+              <Th label="Latitude" />
               <Th label="Direction" />
               <Th label="Status" onClick={() => toggleSort("status")} sort={sort} sortKey="status" />
-              <Th label="" />
+              <Th label="" className="w-8" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-navy-100">
+          <tbody>
             {visible.map((r: GpsHistoryRow, i) => {
               const meta = STATUS_META[r.status];
+              /* "Moving" reads better than the raw "Driving" in a speed table. */
+              const label = r.status === "driving" ? "Moving" : meta.label;
               return (
-                <tr key={`${r.plate}-${r.gpsMs}-${i}`} className="hover:bg-electric-50/40">
-                  <td className="whitespace-nowrap px-2 py-[3px] tabular-nums text-navy-600">
+                <tr
+                  key={`${r.plate}-${r.gpsMs}-${i}`}
+                  className="border-b border-navy-100 odd:bg-white even:bg-navy-50/50 hover:bg-electric-50/40"
+                >
+                  <td className="whitespace-nowrap px-3 py-[5px] tabular-nums text-navy-700">
                     {fmtDateTime(new Date(r.gpsMs).toISOString())}
                   </td>
-                  <td className="whitespace-nowrap px-2 py-[3px] font-semibold text-navy-900">{r.plate}</td>
-                  <td className="whitespace-nowrap px-2 py-[3px] text-right tabular-nums text-navy-700">{r.speed}</td>
-                  <td className="max-w-[150px] truncate px-2 py-[3px] text-navy-700" title={r.location}>
+                  <td className="whitespace-nowrap px-3 py-[5px] tabular-nums text-navy-700">{r.speed} km/h</td>
+                  <td className="max-w-[180px] truncate px-3 py-[5px] text-navy-800" title={r.location}>
                     {r.location}
                   </td>
-                  <td className="whitespace-nowrap px-2 py-[3px] text-right tabular-nums text-navy-600">{r.lng.toFixed(5)}</td>
-                  <td className="whitespace-nowrap px-2 py-[3px] text-right tabular-nums text-navy-600">{r.lat.toFixed(5)}</td>
-                  <td className="whitespace-nowrap px-2 py-[3px] text-navy-600">
-                    {compassPoint(r.heading)} <span className="tabular-nums text-navy-400">{r.heading}°</span>
+                  <td className="whitespace-nowrap px-3 py-[5px] tabular-nums text-navy-700">{r.lng.toFixed(5)}</td>
+                  <td className="whitespace-nowrap px-3 py-[5px] tabular-nums text-navy-700">{r.lat.toFixed(5)}</td>
+                  <td className="whitespace-nowrap px-3 py-[5px] text-navy-700">
+                    {compassPoint(r.heading)} <span className="tabular-nums">{r.heading}°</span>
                   </td>
-                  <td className="whitespace-nowrap px-2 py-[3px]">
-                    <span className={cn("inline-flex items-center gap-1 text-[10px] font-medium", meta.text)}>
+                  <td className="whitespace-nowrap px-3 py-[5px]">
+                    <span className={cn("inline-flex items-center gap-1.5 text-[11px] font-medium", meta.text)}>
                       <span className={cn("size-1.5 rounded-full", meta.dot)} />
-                      {meta.label}
+                      {label}
                     </span>
                   </td>
-                  <td className="whitespace-nowrap px-2 py-[3px]">
-                    {r.kind === "current" ? (
-                      <span className="rounded-sm border border-green-200 bg-green-50 px-1 text-[8.5px] font-bold text-green-700" title="Live feed fix">
-                        LIVE
-                      </span>
-                    ) : (
-                      <span className="rounded-sm border border-orange-200 bg-orange-50 px-1 text-[8.5px] font-bold text-orange-700" title="Synthesised history row">
-                        SIM
-                      </span>
-                    )}
+                  <td className="px-1 py-[5px]">
+                    <span
+                      title={r.kind === "current" ? "Live feed fix" : "Synthesised history row"}
+                      className={cn(
+                        "block rounded-sm border px-1 text-center text-[8px] font-bold",
+                        r.kind === "current"
+                          ? "border-green-200 bg-green-50 text-green-700"
+                          : "border-orange-200 bg-orange-50 text-orange-700"
+                      )}
+                    >
+                      {r.kind === "current" ? "LIVE" : "SIM"}
+                    </span>
                   </td>
                 </tr>
               );
             })}
             {visible.length === 0 && (
               <tr>
-                <td colSpan={9} className="px-3 py-6 text-center text-[11px] text-navy-500">
+                <td colSpan={8} className="px-3 py-6 text-center text-[11px] text-navy-500">
                   No records match “{query}”.
                 </td>
               </tr>
