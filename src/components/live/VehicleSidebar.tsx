@@ -75,7 +75,7 @@ export function VehicleSidebar() {
   const toggleGroup = (company: CompanyName) => setCollapsed((c) => ({ ...c, [company]: !c[company] }));
 
   return (
-    <aside className="flex h-full w-[250px] shrink-0 flex-col border-r border-navy-200 bg-white">
+    <aside className="flex h-full w-[210px] shrink-0 flex-col border-r border-navy-200 bg-white sm:w-[250px]">
       {/* Heading */}
       <div className="border-b border-navy-100 px-3 pb-2.5 pt-3">
         <div className="flex items-center justify-between">

@@ -1,18 +1,12 @@
-import { useMemo, useState, type ReactNode } from "react";
-import { useSearchParams } from "react-router-dom";
-import { Activity, Cpu, Database, Download, MapPin, Monitor, Radio, Server, Video, Wrench, Building2, Users, Route } from "lucide-react";
+import type { ReactNode } from "react";
+import { Activity, Cpu, Database, MapPin, Radio, Server, Video, Wrench, Building2, Users } from "lucide-react";
 import { useFleet } from "@/context/FleetContext";
 import { GEOFENCES, COMPANIES } from "@/data/vehicles";
-import { ALARM_EVENTS, DATE_RANGE_OPTIONS, REPORTS } from "@/data/fleetData";
-import { overviewFacts, tripRows } from "@/data/vehicleDetails";
-import { hashString, mulberry32 } from "@/data/vehicles";
 import { PageHeader } from "@/components/common/PageHeader";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/input";
-import { fmtDec, fmtInt, fmtDateTime } from "@/lib/format";
-import { STATUS_META } from "@/lib/status";
-import type { CompanyName, ReportId, Vehicle } from "@/types/fleet";
+import { fmtInt } from "@/lib/format";
+import type { CompanyName } from "@/types/fleet";
 import { cn } from "@/utils/cn";
 
 /* ---------- Shared placeholder shell ---------- */
@@ -90,7 +84,7 @@ export function OperationsPage() {
   ];
   return (
     <ModulePage breadcrumb="Administration / Operations" title="Operations" subtitle="Geofences, companies, drivers and maintenance">
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {tiles.map((t) => (
           <Card key={t.label} className="flex items-center gap-3 px-3 py-2.5">
             <span className="flex size-8 items-center justify-center rounded bg-electric-50 text-electric-600">
@@ -105,10 +99,10 @@ export function OperationsPage() {
       </div>
 
       <div className="grid grid-cols-12 gap-3">
-        <Card className="col-span-8">
+        <Card className="col-span-12 xl:col-span-8">
           <CardHeader>
             <CardTitle>Geofences</CardTitle>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" disabled title="Geofence changes are not persisted in this demo">
               Add geofence
             </Button>
           </CardHeader>
@@ -123,7 +117,7 @@ export function OperationsPage() {
             ])}
           />
         </Card>
-        <Card className="col-span-4">
+        <Card className="col-span-12 xl:col-span-4">
           <CardHeader>
             <CardTitle>Company Accounts</CardTitle>
           </CardHeader>
@@ -159,17 +153,17 @@ export function OperationsPage() {
 export function ServerPage() {
   const { counts } = useFleet();
   const services = [
-    { name: "REST API gateway", endpoint: "/api/v1", status: "Operational", latency: "142 ms", uptime: "99.98%" },
-    { name: "Live telemetry WebSocket", endpoint: "wss://…/ws/fleet", status: "Operational", latency: "38 ms", uptime: "99.95%" },
-    { name: "GPS ingestion (TCP)", endpoint: ":7001 · JT/T 808", status: "Operational", latency: "—", uptime: "99.97%" },
-    { name: "MDVR video gateway", endpoint: ":8554 · RTSP", status: "Standby", latency: "—", uptime: "—" },
-    { name: "Time-series database", endpoint: "telemetry_db", status: "Healthy", latency: "11 ms", uptime: "100%" },
-    { name: "Report generator", endpoint: "/api/v1/reports", status: "Operational", latency: "260 ms", uptime: "99.90%" },
+    { name: "Frontend demo data adapter", endpoint: "local · simulated", status: "Demo", latency: "—", uptime: "—" },
+    { name: "Telemetry animation", endpoint: "browser timer", status: "Demo", latency: "—", uptime: "—" },
+    { name: "GPS ingestion", endpoint: "not configured", status: "Not connected", latency: "—", uptime: "—" },
+    { name: "MDVR video gateway", endpoint: "not configured", status: "Not connected", latency: "—", uptime: "—" },
+    { name: "Time-series database", endpoint: "not configured", status: "Not connected", latency: "—", uptime: "—" },
+    { name: "Report generator", endpoint: "local CSV export", status: "Demo", latency: "—", uptime: "—" },
   ];
   return (
     <ModulePage breadcrumb="Administration / Server" title="Server" subtitle="Service health, device connectivity and ingestion status">
       <PreviewNotice>Health figures are simulated for this preview. Connect the monitoring endpoint to show live metrics.</PreviewNotice>
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {[
           { label: "Devices online", value: `${counts.online + counts.driving + counts.parked}`, sub: `of ${counts.total} registered`, icon: Cpu },
           { label: "Telemetry rate", value: "1,284", sub: "messages / min (sim)", icon: Activity },
@@ -198,175 +192,12 @@ export function ServerPage() {
           rows={services.map((s) => [
             <span key="n" className="font-semibold text-navy-900">{s.name}</span>,
             <span key="e" className="font-mono text-[11px] text-navy-600">{s.endpoint}</span>,
-            <span key="s" className={cn("font-medium", s.status === "Standby" ? "text-orange-600" : "text-green-700")}>● {s.status}</span>,
+            <span key="s" className={cn("font-medium", s.status === "Standby" ? "text-orange-600" : s.status === "Not connected" ? "text-navy-500" : "text-green-700")}>● {s.status}</span>,
             s.latency,
             s.uptime,
           ])}
         />
       </Card>
-    </ModulePage>
-  );
-}
-
-/* ---------- Reports ---------- */
-
-type ReportTable = { headers: string[]; rows: string[][] };
-
-function fact(v: Vehicle, label: string): string {
-  return overviewFacts(v).find((f) => f.label === label)?.value ?? "—";
-}
-
-function buildReport(id: ReportId, vehicles: Vehicle[]): ReportTable {
-  switch (id) {
-    case "mileage":
-      return {
-        headers: ["Vehicle No.", "Company", "Status", "Odometer (km)", "Distance Today", "Last GPS Time"],
-        rows: vehicles.map((v) => [v.plate, v.company, STATUS_META[v.status].label, fmtDec(v.odometer), fact(v, "Distance Today"), fmtDateTime(v.gpsTime)]),
-      };
-    case "trip":
-      return {
-        headers: ["Trip ID", "Vehicle No.", "Company", "Start", "End", "From", "To", "Distance", "Duration"],
-        rows: vehicles
-          .flatMap((v) => tripRows(v).map((t) => [t.id, v.plate, v.company, t.start, t.end, t.from, t.to, `${t.distanceKm} km`, t.duration]))
-          .slice(0, 300),
-      };
-    case "alarm":
-      return {
-        headers: ["Alarm ID", "Vehicle No.", "Company", "Alarm Type", "Timestamp", "Location", "Priority", "Acknowledgement"],
-        rows: ALARM_EVENTS.map((a) => {
-          const company = vehicles.find((v) => v.plate === a.plate)?.company ?? "Unassigned";
-          return [a.id, a.plate, company, a.type, fmtDateTime(a.time), a.location, a.priority, a.priority === "High" ? "Open" : "Acknowledged"];
-        }),
-      };
-    case "utilisation":
-      return {
-        headers: ["Vehicle No.", "Company", "Driving %", "Parked %", "Offline %", "Utilisation %"],
-        rows: vehicles.map((v) => {
-          const rand = mulberry32(hashString(`${v.plate}-util`));
-          const offline = v.status === "offline" ? 70 + Math.round(rand() * 20) : Math.round(rand() * 6);
-          const driving = v.status === "driving" ? 45 + Math.round(rand() * 20) : v.status === "offline" ? 0 : 8 + Math.round(rand() * 22);
-          const parked = v.status === "offline" ? 100 - offline : Math.max(0, 100 - offline - driving);
-          return [v.plate, v.company, `${driving}%`, `${parked}%`, `${offline}%`, `${driving}%`];
-        }),
-      };
-  }
-}
-
-function downloadCsv(filename: string, table: ReportTable) {
-  const esc = (s: string) => `"${s.replace(/"/g, '""')}"`;
-  const csv = [table.headers, ...table.rows].map((r) => r.map(esc).join(",")).join("\n");
-  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-export function ReportsPage() {
-  const { vehicles } = useFleet();
-  const [params, setParams] = useSearchParams();
-  const reportId = (REPORTS.find((r) => r.id === params.get("report"))?.id ?? "mileage") as ReportId;
-  const report = REPORTS.find((r) => r.id === reportId) ?? REPORTS[0];
-  const [company, setCompany] = useState<"all" | CompanyName>("all");
-  const [period, setPeriod] = useState<string>("Today");
-
-  const scoped = useMemo(() => vehicles.filter((v) => company === "all" || v.company === company), [vehicles, company]);
-  const table = useMemo(() => buildReport(report.id, scoped), [report.id, scoped]);
-
-  return (
-    <ModulePage breadcrumb="Analytics / Reports" title="Reports" subtitle="Scheduled and on-demand fleet reports">
-      <div className="grid grid-cols-12 gap-3">
-        <Card className="col-span-3 self-start">
-          <CardHeader>
-            <CardTitle>Report Library</CardTitle>
-          </CardHeader>
-          <div className="p-1.5">
-            {REPORTS.map((r) => {
-              const Icon = r.id === "trip" ? MapPin : r.id === "alarm" ? Activity : r.id === "utilisation" ? Monitor : Route;
-              const active = r.id === report.id;
-              return (
-                <button
-                  key={r.id}
-                  type="button"
-                  onClick={() => setParams({ report: r.id })}
-                  className={cn("flex w-full items-start gap-2.5 rounded px-2.5 py-2 text-left transition-colors", active ? "bg-electric-50" : "hover:bg-navy-50")}
-                >
-                  <Icon className={cn("mt-0.5 size-4 shrink-0", active ? "text-electric-600" : "text-navy-400")} />
-                  <span className="min-w-0">
-                    <span className={cn("block text-xs font-semibold", active ? "text-electric-700" : "text-navy-900")}>{r.title}</span>
-                    <span className="block text-[11px] leading-snug text-navy-500">{r.description}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </Card>
-
-        <Card className="col-span-9 flex min-w-0 flex-col">
-          <CardHeader>
-            <div>
-              <CardTitle>{report.title}</CardTitle>
-              <CardDescription>
-                {table.rows.length} rows · {company === "all" ? "All companies" : company} · {period}
-              </CardDescription>
-            </div>
-            <Button variant="default" size="sm" onClick={() => downloadCsv(`${report.id}-report.csv`, table)} disabled={table.rows.length === 0}>
-              <Download /> Export CSV
-            </Button>
-          </CardHeader>
-          <div className="flex flex-wrap items-end gap-3 border-b border-navy-100 px-3 py-2.5">
-            <label className="space-y-1">
-              <span className="block text-[10px] font-semibold uppercase tracking-wide text-navy-500">Period</span>
-              <Select value={period} onChange={(e) => setPeriod(e.target.value)} className="w-40" aria-label="Report period">
-                {DATE_RANGE_OPTIONS.map((o) => (
-                  <option key={o}>{o}</option>
-                ))}
-              </Select>
-            </label>
-            <label className="space-y-1">
-              <span className="block text-[10px] font-semibold uppercase tracking-wide text-navy-500">Company</span>
-              <Select value={company} onChange={(e) => setCompany(e.target.value as "all" | CompanyName)} className="w-44" aria-label="Company">
-                <option value="all">All companies</option>
-                {COMPANIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </Select>
-            </label>
-            <p className="ml-auto max-w-xs text-[11px] text-navy-500">Figures are generated from the simulated fleet dataset.</p>
-          </div>
-          <div className="max-h-[560px] overflow-auto scroll-thin">
-            {table.rows.length === 0 ? (
-              <EmptyState icon={Activity} title="No records for this filter" text="Choose a different company or period." />
-            ) : (
-              <table className="w-full text-xs">
-                <thead className="sticky top-0 bg-white">
-                  <tr className="border-b border-navy-200 text-left text-[10px] font-semibold uppercase tracking-wide text-navy-500">
-                    {table.headers.map((h) => (
-                      <th key={h} className="whitespace-nowrap px-3 py-1.5 font-semibold">
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-navy-100">
-                  {table.rows.map((row, i) => (
-                    <tr key={i} className="hover:bg-navy-50">
-                      {row.map((cell, j) => (
-                        <td key={j} className="whitespace-nowrap px-3 py-1.5 tabular-nums text-navy-800">
-                          {cell}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
-        </Card>
-      </div>
     </ModulePage>
   );
 }

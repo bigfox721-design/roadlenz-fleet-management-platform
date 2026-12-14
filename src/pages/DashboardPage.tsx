@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CalendarDays } from "lucide-react";
 import { useFleet } from "@/context/FleetContext";
-import { DATE_RANGE_OPTIONS, buildConnectivityTrend } from "@/data/fleetData";
+import { ALARM_EVENTS, DATE_RANGE_OPTIONS, buildConnectivityTrend } from "@/data/fleetData";
 import { companySummary, filterVehicles } from "@/lib/fleet";
 import { fmtClock, fmtPct } from "@/lib/format";
 import type { CompanyName, StatusFilter, TrendRange, VehicleStatus } from "@/types/fleet";
@@ -24,7 +24,7 @@ import {
 import { STATUS_META } from "@/lib/status";
 
 export default function DashboardPage() {
-  const { vehicles, counts, selectedPlate, selectVehicle, lastUpdated, setStatusFilter, setCompanyFilter } = useFleet();
+  const { vehicles, counts, selectedPlate, selectVehicle, lastUpdated, setStatusFilter, setCompanyFilter, openAlarmCount, acknowledgedAlertIds } = useFleet();
   const navigate = useNavigate();
 
   const [range, setRange] = useState<string>("Today");
@@ -37,8 +37,8 @@ export default function DashboardPage() {
   );
   const companyRows = useMemo(() => companySummary(vehicles), [vehicles]);
   const filteredRecords = useMemo(
-    () => (kpiFilter ? filterVehicles(vehicles, { status: kpiFilter }) : []),
-    [vehicles, kpiFilter]
+    () => kpiFilter ? kpiFilter === "alarm" ? vehicles.filter(v=>ALARM_EVENTS.some(event=>event.plate===v.plate&&!acknowledgedAlertIds.includes(event.id))) : filterVehicles(vehicles, { status: kpiFilter }) : [],
+    [vehicles, kpiFilter, acknowledgedAlertIds]
   );
 
   const pct = (n: number) => fmtPct(n, counts.total);
@@ -49,7 +49,7 @@ export default function DashboardPage() {
     { key: "driving", label: "Driving", value: counts.driving, sub: pct(counts.driving) + " of fleet", icon: KPI_ICONS.driving, accent: STATUS_META.driving.hex },
     { key: "parked", label: "Parked", value: counts.parked, sub: pct(counts.parked) + " of fleet", icon: KPI_ICONS.parked, accent: STATUS_META.parked.hex },
     { key: "offline", label: "Offline", value: counts.offline, sub: pct(counts.offline) + " of fleet", icon: KPI_ICONS.offline, accent: STATUS_META.offline.hex },
-    { key: "alarm", label: "Active Alarms", value: counts.alarm, sub: counts.alarm === 0 ? "No active alarms" : "Requires action", icon: KPI_ICONS.alarm, accent: STATUS_META.alarm.hex },
+    { key: "alarm", label: "Open Demo Alerts", value: openAlarmCount, sub: openAlarmCount === 0 ? "No open alerts" : "Acknowledgement required", icon: KPI_ICONS.alarm, accent: STATUS_META.alarm.hex },
   ];
 
   const toggleKpi = (key: StatusFilter) => setKpiFilter((cur) => (cur === key ? null : key));
@@ -92,7 +92,7 @@ export default function DashboardPage() {
         />
 
         {/* A. KPI cards */}
-        <div className="grid grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6 xl:gap-3">
           {kpis.map((k) => (
             <KpiCard
               key={k.key}
@@ -114,7 +114,7 @@ export default function DashboardPage() {
             vehicles={filteredRecords}
             selectedPlate={selectedPlate}
             onSelect={(plate) => selectVehicle(plate, { fly: true })}
-            onOpenLive={() => openLiveFleet(kpiFilter)}
+            onOpenLive={() => kpiFilter === "alarm" ? navigate("/alerts") : openLiveFleet(kpiFilter)}
             onClear={() => setKpiFilter(null)}
           />
         )}

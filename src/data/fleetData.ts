@@ -4,11 +4,12 @@ import { SIM_NOW_MS, hashString, mulberry32 } from "./vehicles";
 
 /* Overview & notification feeds (simulated). Swap for alarm API / WebSocket events later. */
 
+const demoEventTime = (minutesAgo: number) => new Date(SIM_NOW_MS - minutesAgo * 60_000).toISOString();
 export const ALARM_EVENTS: AlarmEvent[] = [
-  { id: "AL-2611-0901", plate: "TN07MN5678", type: "Harsh Braking", time: "2026-11-23T11:08:00+05:30", location: "Tambaram", priority: "High" },
-  { id: "AL-2611-0899", plate: "TN04GH3456", type: "Geofence Exit", time: "2026-11-23T10:46:00+05:30", location: "Velachery", priority: "Medium" },
-  { id: "AL-2611-0895", plate: "TN10AB1234", type: "Overspeed", time: "2026-11-23T10:21:00+05:30", location: "OMR", priority: "Medium" },
-  { id: "AL-2611-0890", plate: "TN09DC4016", type: "Ignition ON", time: "2026-11-23T09:58:00+05:30", location: "Perungalathur", priority: "Info" },
+  { id: "AL-DEMO-0901", plate: "TN07MN5678", type: "Harsh Braking", time: demoEventTime(16), location: "Tambaram", priority: "High" },
+  { id: "AL-DEMO-0899", plate: "TN04GH3456", type: "Geofence Exit", time: demoEventTime(38), location: "Velachery", priority: "Medium" },
+  { id: "AL-DEMO-0895", plate: "TN10AB1234", type: "Overspeed", time: demoEventTime(63), location: "OMR", priority: "Medium" },
+  { id: "AL-DEMO-0890", plate: "TN09DC4016", type: "Ignition ON", time: demoEventTime(86), location: "Perungalathur", priority: "Info" },
 ];
 
 export const TREND_RANGES: TrendRange[] = ["1H", "6H", "12H", "24H"];

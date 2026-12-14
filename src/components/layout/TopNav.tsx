@@ -45,7 +45,7 @@ export const NAV_ITEMS = [
 ];
 
 /** Secondary links folded into the "More" menu, as in the reference. */
-const MORE_ITEMS = [{ to: "/server", label: "Server" }];
+const MORE_ITEMS = [{ to: "/alerts", label: "Alerts & Events" }, { to: "/vehicles", label: "Vehicle Management" }, { to: "/server", label: "Server" }];
 
 function Logo() {
   return (
@@ -80,7 +80,7 @@ function VehicleSearch() {
   };
 
   return (
-    <div className="relative">
+    <div className="relative hidden md:block">
       <div className="flex h-8 w-44 items-center gap-2 rounded-md border border-white/15 bg-white/5 px-2.5 transition-colors focus-within:border-electric-400 focus-within:bg-white/10 2xl:w-56">
         <Search className="size-3.5 shrink-0 text-navy-300" />
         <input
@@ -167,8 +167,8 @@ function NotificationsMenu() {
         ))}
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <NavLink to="/reports?report=alarm" className="justify-center font-medium text-electric-600">
-            View all alarms
+          <NavLink to="/alerts" className="justify-center font-medium text-electric-600">
+            View all alerts
           </NavLink>
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -219,7 +219,7 @@ export function TopNav() {
         <Logo />
       </NavLink>
 
-      <nav className="flex h-full min-w-0 items-center gap-0.5" aria-label="Primary">
+      <nav className="hidden h-full min-w-0 items-center gap-0.5 xl:flex" aria-label="Primary">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           return (
@@ -264,6 +264,21 @@ export function TopNav() {
           </DropdownMenuContent>
         </DropdownMenu>
       </nav>
+
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button type="button" className="flex size-8 shrink-0 items-center justify-center rounded-md text-navy-200 hover:bg-white/10 hover:text-white xl:hidden" aria-label="Open navigation menu">
+            <MoreHorizontal className="size-5" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="min-w-52">
+          <DropdownMenuLabel>ROADLENZ modules</DropdownMenuLabel>
+          {[...NAV_ITEMS, ...MORE_ITEMS].map((item) => {
+            const Icon = ("icon" in item ? item.icon : Settings2) as typeof Settings2;
+            return <DropdownMenuItem key={item.to} asChild><NavLink to={item.to} className="flex cursor-pointer items-center gap-2"><Icon className="size-4" />{item.label}</NavLink></DropdownMenuItem>;
+          })}
+        </DropdownMenuContent>
+      </DropdownMenu>
 
       <div className="ml-auto flex shrink-0 items-center gap-1.5">
         <VehicleSearch />

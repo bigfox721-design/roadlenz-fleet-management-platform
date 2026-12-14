@@ -7,9 +7,9 @@ import { assignFleetRoutes, simPosition } from "./routeAssignment";
  * with a fetch from the telemetry API (or a WebSocket feed) without touching the UI.
  */
 
-/** Reference time for the demo dataset (Asia/Kolkata). */
-export const SIM_NOW_ISO = "2026-11-23T11:24:00+05:30";
-export const SIM_NOW_MS = Date.parse(SIM_NOW_ISO);
+/** Reference time for the demo dataset, refreshed at startup and encoded in UTC. */
+export const SIM_NOW_MS = Date.now();
+export const SIM_NOW_ISO = new Date(SIM_NOW_MS).toISOString();
 
 export const CHENNAI_CENTER: [number, number] = [13.0827, 80.2707];
 export const CHENNAI_ZOOM = 12;

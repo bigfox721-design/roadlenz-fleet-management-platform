@@ -134,7 +134,7 @@ export default function PlaybackPage() {
   const [layout, setLayout] = useState<LayoutCount>(4);
   const [splitPct, setSplitPct] = useState(DEFAULT_SPLIT);
   const [infoPct, setInfoPct] = useState(DEFAULT_INFO);
-  const [sidebarWidth, setSidebarWidth] = useState(280);
+  const [sidebarWidth, setSidebarWidth] = useState(() => typeof window !== "undefined" && window.innerWidth < 768 ? 220 : 280);
   const [tab, setTab] = useState<InfoTabKey>("time");
   const [resetPanelKey, setResetPanelKey] = useState(0);
   const [mutedAll, setMutedAll] = useState(true);

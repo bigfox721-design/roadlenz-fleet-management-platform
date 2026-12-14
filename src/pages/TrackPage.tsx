@@ -92,7 +92,7 @@ export function TrackPage() {
 
   const [plate, setPlate] = useState(selectedPlate);
   const [mode, setMode] = useState<"history" | "live">("history");
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => typeof window !== "undefined" && window.innerWidth < 768);
   const [mapType, setMapType] = useState<MapType>("map");
   const [follow, setFollow] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -106,7 +106,7 @@ export function TrackPage() {
     () => typeof window !== "undefined" && window.innerHeight <= 700
   );
   useEffect(() => {
-    const onResize = () => setCompact(window.innerHeight <= 700);
+    const onResize = () => { setCompact(window.innerHeight <= 700); if (window.innerWidth < 768) setSidebarCollapsed(true); };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);

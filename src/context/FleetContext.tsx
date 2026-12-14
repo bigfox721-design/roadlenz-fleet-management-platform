@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { INITIAL_VEHICLES, SIM_NOW_MS } from "@/data/vehicles";
+import { SIM_NOW_MS } from "@/data/vehicles";
+import { ALARM_EVENTS } from "@/data/fleetData";
+import { demoFleetDataSource } from "@/services/fleetDataService";
 import { countStatuses } from "@/lib/fleet";
 import type { CompanyName, StatusCounts, StatusFilter, Vehicle } from "@/types/fleet";
 
@@ -21,6 +23,9 @@ interface FleetContextValue {
   setCompanyFilter: (company: CompanyName | null) => void;
   /** Timestamp of the most recent feed update. */
   lastUpdated: Date;
+  acknowledgedAlertIds: string[];
+  openAlarmCount: number;
+  setAlertAcknowledged: (id: string, acknowledged: boolean) => void;
 }
 
 const FleetContext = createContext<FleetContextValue | null>(null);
@@ -28,6 +33,8 @@ const FleetContext = createContext<FleetContextValue | null>(null);
 /** Telemetry feed interval. A WebSocket adapter would replace this timer. */
 const FEED_INTERVAL_MS = 4000;
 const DEFAULT_SELECTED = "TN09DC4016";
+const ACK_KEY = "roadlenz-demo-resolved-alerts";
+function readAcknowledgedAlerts(): string[] { try { const value=JSON.parse(localStorage.getItem(ACK_KEY)??"[]");return Array.isArray(value)?value.filter((id):id is string=>typeof id==="string"):[]; } catch { return []; } }
 
 /** Advances one simulated telemetry tick. Only driving vehicles move. */
 function stepVehicle(v: Vehicle, dtSec: number, nowIso: string): Vehicle {
@@ -61,12 +68,18 @@ function stepVehicle(v: Vehicle, dtSec: number, nowIso: string): Vehicle {
 }
 
 export function FleetProvider({ children }: { children: ReactNode }) {
-  const [vehicles, setVehicles] = useState<Vehicle[]>(INITIAL_VEHICLES);
+  const [vehicles, setVehicles] = useState<Vehicle[]>(() => demoFleetDataSource.loadInitialVehicles());
   const [selectedPlate, setSelectedPlate] = useState<string>(DEFAULT_SELECTED);
   const [flyRequest, setFlyRequest] = useState<FlyRequest | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [companyFilter, setCompanyFilter] = useState<CompanyName | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date>(() => new Date());
+  const [acknowledgedAlertIds,setAcknowledgedAlertIds]=useState<string[]>(readAcknowledgedAlerts);
+  const openAlarmCount=ALARM_EVENTS.filter(event=>!acknowledgedAlertIds.includes(event.id)).length;
+  const setAlertAcknowledged=useCallback((id:string,acknowledged:boolean)=>setAcknowledgedAlertIds(prev=>{
+    const next=acknowledged?[...new Set([...prev,id])]:prev.filter(existing=>existing!==id);
+    localStorage.setItem(ACK_KEY,JSON.stringify(next));return next;
+  }),[]);
   const loadedAt = useRef<number>(Date.now());
 
   useEffect(() => {
@@ -102,8 +115,11 @@ export function FleetProvider({ children }: { children: ReactNode }) {
       companyFilter,
       setCompanyFilter,
       lastUpdated,
+      acknowledgedAlertIds,
+      openAlarmCount,
+      setAlertAcknowledged,
     }),
-    [vehicles, counts, selectedPlate, selectedVehicle, selectVehicle, flyRequest, statusFilter, companyFilter, lastUpdated]
+    [vehicles, counts, selectedPlate, selectedVehicle, selectVehicle, flyRequest, statusFilter, companyFilter, lastUpdated, acknowledgedAlertIds, openAlarmCount, setAlertAcknowledged]
   );
 
   return <FleetContext.Provider value={value}>{children}</FleetContext.Provider>;

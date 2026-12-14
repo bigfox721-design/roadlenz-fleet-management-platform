@@ -6,7 +6,9 @@ import LiveFleetPage from "@/pages/LiveFleetPage";
 import { TrackPage } from "@/pages/TrackPage";
 import VideoMonitorPage from "@/pages/VideoMonitorPage";
 import PlaybackPage from "@/pages/PlaybackPage";
-import { OperationsPage, ReportsPage, ServerPage } from "@/pages/PlaceholderPages";
+import { OperationsPage, ServerPage } from "@/pages/PlaceholderPages";
+import ReportsAnalyticsPage from "@/pages/ReportsAnalyticsPage";
+import { AlertsPage, VehicleManagementPage } from "@/pages/DemoModulePages";
 
 /**
  * HashRouter keeps every route (/dashboard, /live-fleet, ...) working when the
@@ -24,7 +26,9 @@ export default function App() {
             <Route path="/track" element={<TrackPage />} />
             <Route path="/video-monitor" element={<VideoMonitorPage />} />
             <Route path="/playback" element={<PlaybackPage />} />
-            <Route path="/reports" element={<ReportsPage />} />
+            <Route path="/reports" element={<ReportsAnalyticsPage />} />
+            <Route path="/alerts" element={<AlertsPage />} />
+            <Route path="/vehicles" element={<VehicleManagementPage />} />
             <Route path="/operations" element={<OperationsPage />} />
             <Route path="/server" element={<ServerPage />} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />

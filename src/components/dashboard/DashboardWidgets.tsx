@@ -275,7 +275,7 @@ export function RecentAlarms({ onRowClick }: { onRowClick: (plate: string) => vo
       </div>
       <div className="flex items-center justify-between border-t border-navy-100 pt-2">
         <span className="text-[11px] text-navy-500">Last 24 hours · {ALARM_EVENTS.length} events</span>
-        <Button variant="link" size="xs" onClick={() => navigate("/reports?report=alarm")} className="font-semibold">
+        <Button variant="link" size="xs" onClick={() => navigate("/alerts")} className="font-semibold">
           View All <ChevronRight />
         </Button>
       </div>
