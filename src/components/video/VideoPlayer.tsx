@@ -24,8 +24,8 @@ export function VideoPlayer({ panel, dense }: { panel: PanelState; dense: boolea
     return (
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-navy-950 px-3 text-center">
         <WifiOff className={cn("text-navy-500", dense ? "size-4" : "size-6")} />
-        {!dense && <span className="text-[12px] font-medium text-navy-200">Camera offline</span>}
-        {!dense && <p className="max-w-[220px] text-[9.5px] leading-3 text-navy-500">{panel.reason}</p>}
+        {!dense && <span className="text-xs font-medium text-navy-200">Camera offline</span>}
+        {!dense && <p className="max-w-[220px] text-xs leading-4 text-navy-500">{panel.reason}</p>}
       </div>
     );
   }
@@ -36,7 +36,7 @@ export function VideoPlayer({ panel, dense }: { panel: PanelState; dense: boolea
         {!dense && <Video className="size-7 text-navy-500" />}
         <span className="animate-spin rounded-full border-[3px] border-white/15 border-t-electric-400 " style={{ width: dense ? 16 : 32, height: dense ? 16 : 32 }} />
         {!dense && (
-          <span className="text-[12px] font-medium text-navy-200">
+          <span className="text-xs font-medium text-navy-200">
             {panel.status === "connecting" ? "Connecting to stream..." : "Buffering..."}
           </span>
         )}
@@ -57,10 +57,10 @@ export function VideoPlayer({ panel, dense }: { panel: PanelState; dense: boolea
         )}
         {!dense && (
           <>
-            <span className="text-[10px] font-semibold tracking-[0.16em] text-navy-300">
+            <span className="text-xs font-semibold tracking-[0.16em] text-navy-300">
               {panel.status === "paused" ? "PAUSED" : simulated ? "DEMO STREAM" : "LIVE"}
             </span>
-            <span className="text-[9px] text-navy-500">
+            <span className="text-xs text-navy-500">
               {QUALITY_META[session?.quality ?? "sub"].resolution} · no stream source connected
             </span>
           </>

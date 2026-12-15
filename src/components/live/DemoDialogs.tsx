@@ -16,13 +16,13 @@ function VideoTile({ channel, mode, vehicle, clip }: { channel: "CH1" | "CH2"; m
     <div className="relative aspect-video overflow-hidden rounded-md border border-navy-800 bg-navy-950">
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-navy-400">
         <Video className="size-7 opacity-50" />
-        <span className="text-[11px] font-semibold tracking-[0.2em]">NO STREAM · SIMULATED</span>
-        <span className="text-[10px] text-navy-500">Connect RL-MDVR {channel} to enable {mode === "live" ? "live video" : "playback"}</span>
+        <span className="text-xs font-semibold tracking-[0.2em]">NO STREAM · SIMULATED</span>
+        <span className="text-xs text-navy-500">Connect RL-MDVR {channel} to enable {mode === "live" ? "live video" : "playback"}</span>
       </div>
-      <div className="absolute left-2 top-2 rounded-sm bg-navy-900/85 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-white">
+      <div className="absolute left-2 top-2 rounded-sm bg-navy-900/85 px-1.5 py-0.5 text-xs font-semibold tracking-wide text-white">
         {channel} · {mode === "live" ? "LIVE" : "PLAYBACK"}
       </div>
-      <div className="absolute bottom-2 left-2 right-2 flex justify-between text-[10px] tabular-nums text-navy-300">
+      <div className="absolute bottom-2 left-2 right-2 flex justify-between text-xs tabular-nums text-navy-300">
         <span>{vehicle.plate}</span>
         <span>{mode === "playback" && clip ? clip : fmtDateTime(vehicle.gpsTime)}</span>
       </div>
@@ -66,13 +66,13 @@ export function LiveVideoDialog({
                   key={c}
                   type="button"
                   onClick={() => setChannel(c)}
-                  className={cn("h-6 rounded-sm px-2.5 text-[11px] font-medium", channel === c ? "bg-navy-900 text-white" : "text-navy-600 hover:bg-navy-50")}
+                  className={cn("h-6 rounded-sm px-2.5 text-xs font-medium", channel === c ? "bg-navy-900 text-white" : "text-navy-600 hover:bg-navy-50")}
                 >
                   {c === "ALL" ? "Split view" : c}
                 </button>
               ))}
             </div>
-            <span className="text-[11px] text-navy-500">{mode === "live" ? "Source: simulated RL-MDVR gateway" : `Clip: ${clip ?? "—"}`}</span>
+            <span className="text-xs text-navy-500">{mode === "live" ? "Source: simulated RL-MDVR gateway" : `Clip: ${clip ?? "—"}`}</span>
           </div>
 
           <div className={cn("grid gap-2", channels.length === 2 ? "grid-cols-2" : "grid-cols-1")}>
@@ -81,7 +81,7 @@ export function LiveVideoDialog({
             ))}
           </div>
 
-          <p className="flex gap-2 rounded border border-orange-200 bg-orange-50 px-2.5 py-2 text-[11px] leading-snug text-orange-800">
+          <p className="flex gap-2 rounded border border-orange-200 bg-orange-50 px-2.5 py-2 text-xs leading-snug text-orange-800">
             <TriangleAlert className="mt-px size-3.5 shrink-0" />
             Real-time video needs an RL-MDVR or dashcam connected to the RoadLenz video gateway (RTSP / WebRTC). Until that hardware is linked, this view cannot show real footage.
           </p>
@@ -142,7 +142,7 @@ export function SendCommandDialog({ open, onOpenChange, vehicle }: { open: boole
 
         <div className="space-y-3 p-4">
           <label className="block space-y-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-navy-500">Command</span>
+            <span className="text-xs font-semibold uppercase tracking-wide text-navy-500">Command</span>
             <Select value={commandId} onChange={(e) => setCommandId(e.target.value)} disabled={stage !== -1} className="w-full">
               {COMMANDS.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -153,7 +153,7 @@ export function SendCommandDialog({ open, onOpenChange, vehicle }: { open: boole
           </label>
 
           {command.destructive && (
-            <label className="flex items-start gap-2 rounded border border-red-200 bg-red-50 px-2.5 py-2 text-[11px] text-red-800">
+            <label className="flex items-start gap-2 rounded border border-red-200 bg-red-50 px-2.5 py-2 text-xs text-red-800">
               <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} disabled={stage !== -1} className="mt-0.5" />
               I understand this permanently erases recordings on {vehicle.plate}.
             </label>
@@ -181,7 +181,7 @@ export function SendCommandDialog({ open, onOpenChange, vehicle }: { open: boole
           )}
 
           {finished && (
-            <p className="rounded border border-orange-200 bg-orange-50 px-2.5 py-2 text-[11px] leading-snug text-orange-800">
+            <p className="rounded border border-orange-200 bg-orange-50 px-2.5 py-2 text-xs leading-snug text-orange-800">
               Demo only: “{command.label}” was not transmitted to {vehicle.plate}. Live dispatch requires the device gateway to be connected.
             </p>
           )}

@@ -86,7 +86,7 @@ export function VideoToolbar({
                 aria-pressed={quality === q}
                 title={`${QUALITY_META[q].label} — ${QUALITY_META[q].purpose} (${QUALITY_META[q].resolution}, ${QUALITY_META[q].bitrate})`}
                 className={cn(
-                  "h-7 px-3 text-[11px] font-semibold tracking-wide transition-colors",
+                  "h-7 px-3 text-xs font-semibold tracking-wide transition-colors",
                   quality === q ? "bg-electric-500 text-white" : "bg-white text-navy-700 hover:bg-navy-50"
                 )}
               >
@@ -97,7 +97,7 @@ export function VideoToolbar({
 
           <span
             title={`${activeCount} of ${layout} panels have a camera assigned`}
-            className="ml-1 hidden shrink-0 rounded-sm bg-navy-100 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-navy-700 sm:inline"
+            className="ml-1 hidden shrink-0 rounded-sm bg-navy-100 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-navy-700 sm:inline"
           >
             {activeCount}/{layout}
           </span>
@@ -109,7 +109,7 @@ export function VideoToolbar({
         {DEMO_MODE && (
           <span
             title="No video gateway is connected — panels show simulated placeholders"
-            className="mr-1 hidden rounded-sm border border-orange-300 bg-orange-50 px-1.5 py-0.5 text-[8.5px] font-bold tracking-wide text-orange-700 2xl:inline"
+            className="mr-1 hidden rounded-sm border border-orange-300 bg-orange-50 px-1.5 py-0.5 text-xs font-bold tracking-wide text-orange-700 2xl:inline"
           >
             DEMO · NO STREAM SOURCE
           </span>
@@ -156,7 +156,7 @@ export function VideoToolbar({
             onClick={onClearAll}
             disabled={!hasPanels}
             title="Clear All — remove every camera and clear the vehicle selection"
-            className="ml-1 flex h-7 items-center gap-1.5 rounded-md border border-red-200 bg-red-50 px-2 text-[11.5px] font-semibold text-red-600 transition-colors hover:border-red-300 hover:bg-red-100 disabled:cursor-not-allowed disabled:border-navy-200 disabled:bg-white disabled:text-navy-300 [&_svg]:size-3.5"
+            className="ml-1 flex h-7 items-center gap-1.5 rounded-md border border-red-200 bg-red-50 px-2 text-xs font-semibold text-red-600 transition-colors hover:border-red-300 hover:bg-red-100 disabled:cursor-not-allowed disabled:border-navy-200 disabled:bg-white disabled:text-navy-300 [&_svg]:size-3.5"
           >
             <Eraser />
             <span className="hidden lg:inline">Clear All</span>
@@ -244,7 +244,7 @@ function OverflowMenu({
                 setOpen(false);
               }}
               className={cn(
-                "block w-full px-2.5 py-1.5 text-left text-[11.5px] disabled:cursor-not-allowed disabled:text-navy-300",
+                "block w-full px-2.5 py-1.5 text-left text-xs disabled:cursor-not-allowed disabled:text-navy-300",
                 it.danger ? "text-red-600 hover:bg-red-50" : "text-navy-700 hover:bg-navy-50"
               )}
             >

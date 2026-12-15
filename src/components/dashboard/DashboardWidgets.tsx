@@ -51,14 +51,14 @@ export function KpiCard({ label, value, sub, icon: Icon, accent, active, onClick
       style={{ borderTop: `2px solid ${accent}` }}
     >
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-semibold uppercase tracking-wide text-navy-500">{label}</span>
+        <span className="text-xs font-semibold uppercase tracking-wide text-navy-500">{label}</span>
         <span className="flex size-6 items-center justify-center rounded" style={{ backgroundColor: `${accent}1A`, color: accent }}>
           <Icon className="size-3.5" />
         </span>
       </div>
       <div className="flex items-end justify-between gap-2">
         <span className="text-2xl font-semibold leading-none tabular-nums text-navy-900">{fmtInt(value)}</span>
-        <span className="truncate text-[11px] text-navy-500">{sub}</span>
+        <span className="truncate text-xs text-navy-500">{sub}</span>
       </div>
     </button>
   );
@@ -131,14 +131,14 @@ export function StatusDoughnut({
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           {hovered ? (
             <>
-              <span className="text-[11px] font-medium uppercase tracking-wide text-navy-500">{hovered.name}</span>
+              <span className="text-xs font-medium uppercase tracking-wide text-navy-500">{hovered.name}</span>
               <span className="text-xl font-semibold tabular-nums text-navy-900">{hovered.value}</span>
-              <span className="text-[11px] text-navy-500">{fmtPct(hovered.value, counts.total)}</span>
+              <span className="text-xs text-navy-500">{fmtPct(hovered.value, counts.total)}</span>
             </>
           ) : (
             <>
-              <span className="text-[22px] font-semibold leading-6 tabular-nums text-navy-900">{counts.total}</span>
-              <span className="text-[11px] text-navy-500">Total Vehicles</span>
+              <span className="text-2xl font-semibold leading-6 tabular-nums text-navy-900">{counts.total}</span>
+              <span className="text-xs text-navy-500">Total Vehicles</span>
             </>
           )}
         </div>
@@ -193,7 +193,7 @@ export function ConnectivityChart({
   return (
     <div className="flex h-full flex-col">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-3 text-[11px]">
+        <div className="flex items-center gap-3 text-xs">
           <button type="button" onClick={() => toggle("online")} className={cn("flex items-center gap-1.5", hidden.online && "opacity-40")}>
             <span className="h-0.5 w-4 rounded bg-st-online" />
             <span className="text-navy-700">Online</span>
@@ -212,7 +212,7 @@ export function ConnectivityChart({
               type="button"
               onClick={() => onRangeChange(r)}
               className={cn(
-                "h-6 rounded-sm px-2 text-[11px] font-medium",
+                "h-6 rounded-sm px-2 text-xs font-medium",
                 range === r ? "bg-navy-900 text-white" : "text-navy-600 hover:bg-navy-50"
               )}
             >
@@ -248,9 +248,9 @@ export function RecentAlarms({ onRowClick }: { onRowClick: (plate: string) => vo
   return (
     <div className="flex h-full flex-col">
       <div className="min-h-0 flex-1 overflow-auto scroll-thin">
-        <table className="w-full text-xs">
+        <table className="w-full text-sm">
           <thead>
-            <tr className="sticky top-0 bg-white text-left text-[11px] font-semibold text-navy-500">
+            <tr className="sticky top-0 bg-white text-left text-xs font-semibold text-navy-500">
               <th className="px-2 py-1.5 font-semibold">Vehicle No.</th>
               <th className="px-2 py-1.5 font-semibold">Alarm Type</th>
               <th className="px-2 py-1.5 font-semibold">Timestamp</th>
@@ -274,7 +274,7 @@ export function RecentAlarms({ onRowClick }: { onRowClick: (plate: string) => vo
         </table>
       </div>
       <div className="flex items-center justify-between border-t border-navy-100 pt-2">
-        <span className="text-[11px] text-navy-500">Last 24 hours · {ALARM_EVENTS.length} events</span>
+        <span className="text-xs text-navy-500">Last 24 hours · {ALARM_EVENTS.length} events</span>
         <Button variant="link" size="xs" onClick={() => navigate("/alerts")} className="font-semibold">
           View All <ChevronRight />
         </Button>
@@ -304,12 +304,12 @@ export function MovementAnalytics() {
       {MOVEMENT_METRICS.map((m: MovementMetric) => (
         <div key={m.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
           <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-navy-500">{m.label}</div>
+            <div className="text-xs font-semibold uppercase tracking-wide text-navy-500">{m.label}</div>
             <div className="mt-0.5 flex items-baseline gap-1.5">
               <span className="text-xl font-semibold tabular-nums text-navy-900">{fmtInt(m.value)}</span>
               <span className="text-xs text-navy-500">{m.unit}</span>
             </div>
-            <div className="mt-0.5 flex items-center gap-1.5 text-[11px]">
+            <div className="mt-0.5 flex items-center gap-1.5 text-xs">
               <span className="inline-flex items-center gap-0.5 rounded-sm bg-green-50 px-1 font-semibold text-green-700">
                 <TrendingUp className="size-3" />+{fmtDec(m.change)}%
               </span>
@@ -344,9 +344,9 @@ export function CompanySummaryTable({ rows, onCompanyClick }: { rows: CompanySum
     { key: "offline", label: "Offline", color: STATUS_META.offline.text },
   ];
   return (
-    <table className="w-full text-xs">
+    <table className="w-full text-sm">
       <thead>
-        <tr className="border-b border-navy-200 text-left text-[11px] font-semibold uppercase tracking-wide text-navy-500">
+        <tr className="border-b border-navy-200 text-left text-xs font-semibold uppercase tracking-wide text-navy-500">
           <th className="px-2 py-1.5">Company</th>
           {cols.map((c) => (
             <th key={c.key} className="px-2 py-1.5 text-right">
@@ -414,7 +414,7 @@ export function QuickReportCards() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-xs font-semibold text-navy-900">{r.title}</span>
-              <span className="block truncate text-[11px] text-navy-500">{r.description}</span>
+              <span className="block truncate text-xs text-navy-500">{r.description}</span>
             </span>
             <ChevronRight className="size-4 shrink-0 text-navy-300 group-hover:text-electric-500" />
           </button>
@@ -447,7 +447,7 @@ export function FilteredRecordsPanel({
         <div className="flex items-center gap-2">
           <Activity className="size-3.5 text-electric-600" />
           <CardTitle>Vehicle Records · {title}</CardTitle>
-          <span className="rounded-sm bg-navy-100 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-navy-700">{vehicles.length}</span>
+          <span className="rounded-sm bg-navy-100 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-navy-700">{vehicles.length}</span>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={onOpenLive} disabled={vehicles.length === 0}>
@@ -462,9 +462,9 @@ export function FilteredRecordsPanel({
         <CardContent className="py-4 text-center text-xs text-navy-500">No vehicles are currently in this state.</CardContent>
       ) : (
         <div className="max-h-52 overflow-auto scroll-thin">
-          <table className="w-full text-xs">
+          <table className="w-full text-sm">
             <thead className="sticky top-0 bg-white">
-              <tr className="border-b border-navy-100 text-left text-[11px] font-semibold uppercase tracking-wide text-navy-500">
+              <tr className="border-b border-navy-100 text-left text-xs font-semibold uppercase tracking-wide text-navy-500">
                 <th className="px-3 py-1.5">Vehicle No.</th>
                 <th className="px-3 py-1.5">Company</th>
                 <th className="px-3 py-1.5">Status</th>

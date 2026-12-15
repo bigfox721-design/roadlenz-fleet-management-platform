@@ -289,7 +289,7 @@ export default function VideoMonitorPage() {
 
           {/* Picked-camera hint */}
           {showVideo && picked && (
-            <div className="flex h-6 shrink-0 items-center gap-1.5 border-b border-electric-100 bg-electric-50 px-2 text-[10px] text-electric-800">
+            <div className="flex h-6 shrink-0 items-center gap-1.5 border-b border-electric-100 bg-electric-50 px-2 text-xs text-electric-800">
               <span className="font-semibold">Picked:</span>
               <span className="rounded-sm bg-white px-1 font-semibold tabular-nums">{picked.plate}</span>
               <span className="rounded-sm bg-white px-1 font-semibold">{picked.channel}</span>
@@ -429,8 +429,8 @@ export default function VideoMonitorPage() {
               Panels beyond {wall.pendingLayout} hold camera assignments.
             </DialogDescription>
           </DialogHeader>
-          <div className="px-4 py-3 text-[11px] leading-4 text-navy-700">
-            <p className="rounded-md border border-orange-200 bg-orange-50 px-2 py-1.5 text-[10.5px] text-orange-800">
+          <div className="px-4 py-3 text-xs leading-4 text-navy-700">
+            <p className="rounded-md border border-orange-200 bg-orange-50 px-2 py-1.5 text-xs text-orange-800">
               Switching to {wall.pendingLayout} panels will remove the camera{" "}
               {(() => {
                 const lost = wall.panels
@@ -488,7 +488,7 @@ export default function VideoMonitorPage() {
             <Row label="Selected vehicle">
               <span className="font-semibold">{scope.plates.length === 0 ? "None" : scope.multi ? `${scope.plates.length} vehicles` : focusedPlate}</span>
             </Row>
-            <p className="rounded-md border border-navy-200 bg-navy-50 px-2 py-1.5 text-[10.5px] leading-4 text-navy-600">
+            <p className="rounded-md border border-navy-200 bg-navy-50 px-2 py-1.5 text-xs leading-4 text-navy-600">
               No MDVR gateway is connected, so panels show simulated placeholders rather than footage. Stream URLs are
               issued per session by the backend once RTSP/HLS/WebRTC publishing is configured.
             </p>
@@ -514,7 +514,7 @@ export default function VideoMonitorPage() {
         <div
           role="status"
           data-export-notice
-          className="pointer-events-none absolute bottom-8 right-3 z-[1000] rounded-md border border-green-200 bg-green-50 px-2.5 py-1.5 text-[10.5px] font-medium text-green-800 shadow-sm"
+          className="pointer-events-none absolute bottom-8 right-3 z-[1000] rounded-md border border-green-200 bg-green-50 px-2.5 py-1.5 text-xs font-medium text-green-800 shadow-sm"
         >
           {exportNotice}
         </div>

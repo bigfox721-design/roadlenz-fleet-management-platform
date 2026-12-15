@@ -404,7 +404,7 @@ export default function PlaybackPage() {
                     onClick={() => setFollow((f) => !f)}
                     aria-pressed={follow}
                     className={cn(
-                      "absolute right-2 top-2 z-[600] rounded-md border px-2 py-1 text-[10px] font-semibold shadow-sm",
+                      "absolute right-2 top-2 z-[600] rounded-md border px-2 py-1 text-xs font-semibold shadow-sm",
                       follow
                         ? "border-electric-300 bg-electric-50 text-electric-700"
                         : "border-navy-200 bg-white text-navy-700 hover:bg-navy-50"
@@ -420,7 +420,7 @@ export default function PlaybackPage() {
             {/* Grid is not applicable in map-only mode; still show the channel
                 summary so the operator knows what the device has. */}
             {mode === "map" && (
-              <span className="pointer-events-none absolute bottom-2 right-2 z-[600] rounded-sm bg-white/90 px-1.5 py-0.5 text-[9.5px] font-medium text-navy-600">
+              <span className="pointer-events-none absolute bottom-2 right-2 z-[600] rounded-sm bg-white/90 px-1.5 py-0.5 text-xs font-medium text-navy-600">
                 {channelIds.length} channels on this device
               </span>
             )}
@@ -494,9 +494,9 @@ export default function PlaybackPage() {
           <div className="w-[380px] rounded-lg border border-navy-200 bg-white shadow-xl" role="dialog" aria-label="Playback settings">
             <div className="flex items-center gap-2 border-b border-navy-200 px-3 py-2">
               <Info className="size-4 text-electric-600" />
-              <h3 className="text-[12.5px] font-semibold text-navy-900">Playback settings</h3>
+              <h3 className="text-lg font-semibold text-navy-900">Playback settings</h3>
             </div>
-            <div className="space-y-2 px-3 py-2.5 text-[11px]">
+            <div className="space-y-2 px-3 py-2.5 text-xs">
               <SettingRow label="Vehicle" value={`${vehicle.plate} · ${vehicle.company}`} />
               <SettingRow label="MDVR serial" value={deviceSerial(vehicle)} />
               <SettingRow label="Recording source" value={sourceMeta(form.source).label} />
@@ -518,7 +518,7 @@ export default function PlaybackPage() {
                 />
                 <span className="text-navy-800">Keep the map following the playhead</span>
               </label>
-              <p className="rounded-sm border border-orange-200 bg-orange-50 px-2 py-1.5 text-[10px] leading-4 text-orange-700">
+              <p className="rounded-sm border border-orange-200 bg-orange-50 px-2 py-1.5 text-xs leading-4 text-orange-700">
                 No MDVR gateway is connected. Recording indices are generated from the vehicle's device
                 profile and are labelled as demonstration data throughout this module.
               </p>
@@ -527,7 +527,7 @@ export default function PlaybackPage() {
               <button
                 type="button"
                 onClick={() => setSettingsOpen(false)}
-                className="h-7 rounded-md border border-navy-200 px-3 text-[11.5px] font-medium text-navy-700 hover:bg-navy-50"
+                className="h-7 rounded-md border border-navy-200 px-3 text-xs font-medium text-navy-700 hover:bg-navy-50"
               >
                 Close
               </button>
@@ -540,7 +540,7 @@ export default function PlaybackPage() {
       {notice && (
         <div
           data-export-notice
-          className="absolute bottom-2 left-1/2 z-[1300] -translate-x-1/2 rounded-md border border-navy-700 bg-navy-900 px-3 py-1.5 text-[11px] text-white shadow-lg"
+          className="absolute bottom-2 left-1/2 z-[1300] -translate-x-1/2 rounded-md border border-navy-700 bg-navy-900 px-3 py-1.5 text-xs text-white shadow-lg"
           role="status"
         >
           <span>{notice}</span>

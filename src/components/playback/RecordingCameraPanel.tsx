@@ -82,15 +82,15 @@ export function RecordingCameraPanel({
         <Video className={cn("shrink-0 text-electric-400", dense ? "size-3" : "size-3.5")} />
         {hasChannel ? (
           <>
-            <span className="shrink-0 text-[10.5px] font-semibold text-white">{plate}</span>
-            <span className="shrink-0 text-[9px] text-navy-400">-</span>
-            <span className="min-w-0 truncate text-[10px] text-navy-200">
+            <span className="shrink-0 text-xs font-semibold text-white">{plate}</span>
+            <span className="shrink-0 text-xs text-navy-400">-</span>
+            <span className="min-w-0 truncate text-xs text-navy-200">
               {channel.id}
               {!dense && ` - ${channel.label}`}
             </span>
             <span
               className={cn(
-                "ml-auto flex shrink-0 items-center gap-1 text-[9.5px] font-semibold",
+                "ml-auto flex shrink-0 items-center gap-1 text-xs font-semibold",
                 state === "frame" ? "text-green-400" : state === "gap" ? "text-orange-300" : "text-navy-400"
               )}
               title={
@@ -137,7 +137,7 @@ export function RecordingCameraPanel({
             </button>
           </>
         ) : (
-          <span className="text-[10px] text-navy-400">Empty slot</span>
+          <span className="text-xs text-navy-400">Empty slot</span>
         )}
       </div>
 
@@ -188,22 +188,22 @@ export function RecordingCameraPanel({
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 px-3 text-center">
               <Video className={cn("text-navy-500", dense ? "size-4" : "size-6")} />
               {!dense && (
-                <span className="text-[9.5px] font-semibold tracking-[0.14em] text-navy-300">
+                <span className="text-xs font-semibold tracking-[0.14em] text-navy-300">
                   RECORDED FRAME
                 </span>
               )}
               {!dense && (
-                <span className="max-w-[240px] text-[9px] leading-3 text-navy-500">
+                <span className="max-w-[240px] text-xs leading-4 text-navy-500">
                   Playback stream is not connected — this panel will show {channelId} footage once the
                   recording service is available.
                 </span>
               )}
             </div>
             {/* Overlays, as in the reference: resolution bottom-left, clock bottom-right */}
-            <span className="absolute bottom-1 left-1 rounded-sm bg-black/55 px-1 py-px text-[9px] font-semibold text-white/90">
+            <span className="absolute bottom-1 left-1 rounded-sm bg-black/55 px-1 py-px text-xs font-semibold text-white/90">
               {channel?.resolution ?? "HD"}
             </span>
-            <span className="absolute bottom-1 right-1 rounded-sm bg-black/55 px-1 py-px text-[9px] font-medium tabular-nums text-white/85">
+            <span className="absolute bottom-1 right-1 rounded-sm bg-black/55 px-1 py-px text-xs font-medium tabular-nums text-white/85">
               {timestamp}
             </span>
           </div>
@@ -239,13 +239,13 @@ function Placeholder({
       <span
         className={cn(
           "font-semibold",
-          dense ? "text-[9.5px]" : "text-[11px]",
+          dense ? "text-xs" : "text-xs",
           tone === "warn" ? "text-orange-200" : "text-navy-200"
         )}
       >
         {title}
       </span>
-      {!dense && <p className="max-w-[230px] text-[9px] leading-3 text-navy-500">{note}</p>}
+      {!dense && <p className="max-w-[230px] text-xs leading-4 text-navy-500">{note}</p>}
     </div>
   );
 }

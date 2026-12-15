@@ -23,7 +23,7 @@ function KvGrid({ items }: { items: KV[] }) {
     <dl className="grid grid-cols-4 gap-x-6 gap-y-2">
       {items.map((it) => (
         <div key={it.label} className="min-w-0 border-b border-navy-100 pb-1.5">
-          <dt className="text-[10px] font-semibold uppercase tracking-wide text-navy-500">{it.label}</dt>
+          <dt className="text-xs font-semibold uppercase tracking-wide text-navy-500">{it.label}</dt>
           <dd className="truncate text-xs font-medium tabular-nums text-navy-900">{it.value}</dd>
         </div>
       ))}
@@ -36,9 +36,9 @@ function DataTable({ head, rows, empty }: { head: string[]; rows: ReactNode[][];
     return <p className="py-6 text-center text-xs text-navy-500">{empty}</p>;
   }
   return (
-    <table className="w-full text-xs">
+    <table className="w-full text-sm">
       <thead>
-        <tr className="text-left text-[10px] font-semibold uppercase tracking-wide text-navy-500">
+        <tr className="text-left text-xs font-semibold uppercase tracking-wide text-navy-500">
           {head.map((h) => (
             <th key={h} className="border-b border-navy-200 px-2 py-1 font-semibold">
               {h}
@@ -92,7 +92,7 @@ function SdCardTab({ vehicle }: { vehicle: Vehicle }) {
       <dl className="grid grid-cols-2 gap-x-5 gap-y-2">
         {rows.map((r) => (
           <div key={r.label} className="border-b border-navy-100 pb-1.5">
-            <dt className="text-[10px] font-semibold uppercase tracking-wide text-navy-500">{r.label}</dt>
+            <dt className="text-xs font-semibold uppercase tracking-wide text-navy-500">{r.label}</dt>
             <dd className={cn("text-xs font-semibold text-navy-900", r.value === "ON" && "text-green-700", r.value === "Yes" && "text-green-700")}>{r.value}</dd>
           </div>
         ))}
@@ -100,7 +100,7 @@ function SdCardTab({ vehicle }: { vehicle: Vehicle }) {
       <div className="flex flex-col justify-center gap-3">
         <ProgressRow label={`Used ${sd.usedGb} GB`} value={`${sd.usedGb} GB`} pct={sd.usedPct} tone="bg-electric-500" />
         <ProgressRow label={`Available ${sd.availableGb} GB`} value={`${sd.availableGb} GB`} pct={sd.availablePct} tone="bg-st-online" />
-        <p className="text-[11px] text-navy-500">
+        <p className="text-xs text-navy-500">
           Used {sd.usedGb} GB of {sd.capacityGb} GB ({sd.usedPct}%) · Available {sd.availableGb} GB ({sd.availablePct}%)
         </p>
       </div>

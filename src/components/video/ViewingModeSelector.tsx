@@ -36,7 +36,7 @@ export function ViewingModeSelector({
             aria-label={`${m.label} mode`}
             title={m.label}
             className={cn(
-              "flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-[11.5px] font-medium transition-colors [&_svg]:size-4",
+              "flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors [&_svg]:size-4",
               mode === m.key
                 ? "border-electric-500 bg-electric-500 text-white shadow-sm"
                 : "border-navy-200 bg-white text-navy-700 hover:border-navy-300 hover:bg-navy-50"

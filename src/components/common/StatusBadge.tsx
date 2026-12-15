@@ -7,7 +7,7 @@ export function StatusBadge({ status, className }: { status: VehicleStatus; clas
   return (
     <span
       className={cn(
-        "inline-flex h-5 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm border px-1.5 text-[11px] font-medium",
+        "inline-flex h-5 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm border px-1.5 text-xs font-medium",
         meta.badge,
         className
       )}
@@ -24,7 +24,7 @@ export function StatusDot({ status, className }: { status: VehicleStatus; classN
 
 export function PriorityBadge({ priority }: { priority: AlarmPriority }) {
   return (
-    <span className={cn("inline-flex h-5 items-center rounded-sm border px-1.5 text-[11px] font-medium", PRIORITY_META[priority])}>
+    <span className={cn("inline-flex h-5 items-center rounded-sm border px-1.5 text-xs font-medium", PRIORITY_META[priority])}>
       {priority}
     </span>
   );

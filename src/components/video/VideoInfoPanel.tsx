@@ -89,7 +89,7 @@ export function VideoInfoPanel({
               role="tab"
               title={`${t.label} for the selected vehicle`}
               className={cn(
-                "flex h-full items-center gap-1 border-b-2 px-2 text-[11px] font-semibold transition-colors [&_svg]:size-3.5",
+                "flex h-full items-center gap-1 border-b-2 px-2 text-xs font-semibold transition-colors [&_svg]:size-3.5",
                 tab === t.key
                   ? "border-electric-500 text-electric-600"
                   : "border-transparent text-navy-600 hover:text-navy-900"
@@ -104,9 +104,9 @@ export function VideoInfoPanel({
         {/* Selected vehicle context stays visible even when collapsed. */}
         <span className="ml-2 flex min-w-0 items-center gap-1.5 border-l border-navy-200 pl-2">
           {scope.plates.length === 0 ? (
-            <span className="truncate text-[10.5px] text-navy-500">No vehicle selected</span>
+            <span className="truncate text-xs text-navy-500">No vehicle selected</span>
           ) : scope.multi ? (
-            <span className="flex items-center gap-1 text-[10.5px] font-semibold text-navy-800">
+            <span className="flex items-center gap-1 text-xs font-semibold text-navy-800">
               <Truck className="size-3.5 text-navy-500" />
               {scope.plates.length} vehicles
             </span>
@@ -114,11 +114,11 @@ export function VideoInfoPanel({
             vehicle && (
               <span className="flex min-w-0 items-center gap-1.5">
                 <Truck className={cn("size-3.5 shrink-0", STATUS_META[vehicle.status].text)} />
-                <span className="truncate text-[11px] font-semibold text-navy-900">{vehicle.plate}</span>
-                <span className="hidden truncate text-[10px] text-navy-500 lg:inline">
+                <span className="truncate text-xs font-semibold text-navy-900">{vehicle.plate}</span>
+                <span className="hidden truncate text-xs text-navy-500 lg:inline">
                   {vehicle.company} · {vehicle.type}
                 </span>
-                <span className={cn("flex shrink-0 items-center gap-1 text-[10px]", STATUS_META[vehicle.status].text)}>
+                <span className={cn("flex shrink-0 items-center gap-1 text-xs", STATUS_META[vehicle.status].text)}>
                   <span className={cn("size-1.5 rounded-full", STATUS_META[vehicle.status].dot)} />
                   {STATUS_META[vehicle.status].label}
                 </span>

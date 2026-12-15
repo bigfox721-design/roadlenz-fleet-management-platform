@@ -77,8 +77,8 @@ export function GPSMonitor({
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-1 px-6 text-center">
         <Crosshair className="size-6 text-navy-300" />
-        <p className="text-[11px] font-semibold text-navy-700">Select a vehicle to view GPS information.</p>
-        <p className="max-w-[520px] text-[10.5px] leading-4 text-navy-500">
+        <p className="text-xs font-semibold text-navy-700">Select a vehicle to view GPS information.</p>
+        <p className="max-w-[520px] text-xs leading-4 text-navy-500">
           Pick a vehicle in the navigator, or click a marker on the map. The table then lists that vehicle&apos;s GPS
           records only.
         </p>
@@ -91,8 +91,8 @@ export function GPSMonitor({
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-1 px-6 text-center">
         <Crosshair className="size-6 text-navy-300" />
-        <p className="text-[11px] font-semibold text-navy-700">No GPS history available for this vehicle.</p>
-        <p className="max-w-[520px] text-[10.5px] leading-4 text-navy-500">
+        <p className="text-xs font-semibold text-navy-700">No GPS history available for this vehicle.</p>
+        <p className="max-w-[520px] text-xs leading-4 text-navy-500">
           {scopeLabelText(vehicles, scope)} has not reported any position fixes in the queried window.
         </p>
       </div>
@@ -120,23 +120,23 @@ export function GPSMonitor({
             }}
             placeholder="Search this vehicle's records..."
             aria-label="Search GPS records"
-            className="h-5 w-52 pl-6 text-[10.5px]"
+            className="h-5 w-52 pl-6 text-xs"
           />
         </div>
         {!scope.multi && vehicles[0] && (
           <>
-            <span className="shrink-0 text-[10.5px] font-semibold text-navy-900">{vehicles[0].plate}</span>
+            <span className="shrink-0 text-xs font-semibold text-navy-900">{vehicles[0].plate}</span>
             <span className="shrink-0 text-navy-300">|</span>
           </>
         )}
         {scope.multi && (
           <>
-            <span className="shrink-0 text-[10.5px] font-semibold text-navy-900">{scope.plates.length} vehicles</span>
+            <span className="shrink-0 text-xs font-semibold text-navy-900">{scope.plates.length} vehicles</span>
             <span className="shrink-0 text-navy-300">|</span>
           </>
         )}
         {!scope.multi && vehicles[0] && (
-          <span className={cn("flex shrink-0 items-center gap-1 text-[10px] font-medium", STATUS_META[vehicles[0].status].text)}>
+          <span className={cn("flex shrink-0 items-center gap-1 text-xs font-medium", STATUS_META[vehicles[0].status].text)}>
             <span className={cn("size-1 rounded-full", STATUS_META[vehicles[0].status].dot)} />
             {STATUS_META[vehicles[0].status].label}
           </span>
@@ -147,14 +147,14 @@ export function GPSMonitor({
               ? `${scoped.length} GPS records for this selection`
               : `${filtered.length} of ${scoped.length} GPS records after filtering`
           }
-          className="shrink-0 text-[10px] tabular-nums text-navy-500"
+          className="shrink-0 text-xs tabular-nums text-navy-500"
         >
           {filtered.length === scoped.length ? scoped.length : `${filtered.length}/${scoped.length}`} records
         </span>
         <span
           title="History rows are synthesised locally; the newest row per vehicle is the live feed fix"
           className={cn(
-            "shrink-0 rounded-sm border px-1 text-[8.5px] font-bold tracking-wide",
+            "shrink-0 rounded-sm border px-1 text-xs font-bold tracking-wide",
             summary.simulatedCount > 0
               ? "border-orange-300 bg-orange-50 text-orange-700"
               : "border-green-200 bg-green-50 text-green-700"
@@ -162,7 +162,7 @@ export function GPSMonitor({
         >
           {summary.simulatedCount > 0 ? `SIM · ${summary.simulatedCount}` : "LIVE FEED"}
         </span>
-        <span className="hidden text-[10px] tabular-nums text-navy-400 md:inline">
+        <span className="hidden text-xs tabular-nums text-navy-400 md:inline">
           max {summary.maxSpeed} km/h · avg {summary.avgSpeed} km/h · {summary.stops} stop{summary.stops === 1 ? "" : "s"}
         </span>
         <div className="ml-auto flex items-center gap-1">
@@ -171,7 +171,7 @@ export function GPSMonitor({
             onClick={() => onExport(gpsHistoryToCsv(filtered), filtered.length, scope.multi ? null : vehicles[0]?.plate ?? null)}
             aria-label="Export GPS table to CSV"
             title={`Download these ${filtered.length} filtered rows as CSV`}
-            className="flex h-5 items-center gap-1 rounded-sm border border-navy-200 px-1.5 text-[10px] font-medium text-navy-700 hover:bg-navy-50"
+            className="flex h-5 items-center gap-1 rounded-sm border border-navy-200 px-1.5 text-xs font-medium text-navy-700 hover:bg-navy-50"
           >
             <Download className="size-3" />
             Export Excel
@@ -186,7 +186,7 @@ export function GPSMonitor({
           >
             <ChevronLeft />
           </button>
-          <span className="text-[10.5px] tabular-nums text-navy-500">
+          <span className="text-xs tabular-nums text-navy-500">
             {safePage + 1}/{pages}
           </span>
           <button
@@ -204,9 +204,9 @@ export function GPSMonitor({
 
       {/* ---- Table ---- */}
       <div className="scroll-thin min-h-0 flex-1 overflow-auto">
-        <table className="w-full border-collapse text-[11px]">
+        <table className="w-full border-collapse text-sm">
           <thead className="sticky top-0 z-10 bg-white">
-            <tr className="border-b border-navy-200 text-left text-[10.5px] font-semibold text-navy-600">
+            <tr className="border-b border-navy-200 text-left text-xs font-semibold text-navy-600">
               <Th label="GPS Time" onClick={() => toggleSort("gpsMs")} sort={sort} sortKey="gpsMs" />
               <Th label="Speed" onClick={() => toggleSort("speed")} sort={sort} sortKey="speed" />
               <Th label="Location" onClick={() => toggleSort("location")} sort={sort} sortKey="location" />
@@ -240,7 +240,7 @@ export function GPSMonitor({
                     {compassPoint(r.heading)} <span className="tabular-nums">{r.heading}°</span>
                   </td>
                   <td className="whitespace-nowrap px-3 py-[5px]">
-                    <span className={cn("inline-flex items-center gap-1.5 text-[11px] font-medium", meta.text)}>
+                    <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium", meta.text)}>
                       <span className={cn("size-1.5 rounded-full", meta.dot)} />
                       {label}
                     </span>
@@ -249,7 +249,7 @@ export function GPSMonitor({
                     <span
                       title={r.kind === "current" ? "Live feed fix" : "Synthesised history row"}
                       className={cn(
-                        "block rounded-sm border px-1 text-center text-[8px] font-bold",
+                        "block rounded-sm border px-1 text-center text-xs font-bold",
                         r.kind === "current"
                           ? "border-green-200 bg-green-50 text-green-700"
                           : "border-orange-200 bg-orange-50 text-orange-700"
@@ -263,7 +263,7 @@ export function GPSMonitor({
             })}
             {visible.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-3 py-6 text-center text-[11px] text-navy-500">
+                <td colSpan={8} className="px-3 py-6 text-center text-xs text-navy-500">
                   No records match “{query}”.
                 </td>
               </tr>

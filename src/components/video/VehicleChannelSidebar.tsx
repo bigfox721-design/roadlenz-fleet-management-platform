@@ -147,7 +147,7 @@ export function VehicleChannelSidebar({
           >
             <ChevronRight />
           </button>
-          <span className="select-none text-[9px] font-semibold uppercase tracking-widest text-navy-400 [writing-mode:vertical-rl]">
+          <span className="select-none text-xs font-semibold uppercase tracking-widest text-navy-400 [writing-mode:vertical-rl]">
             Vehicles
           </span>
         </div>
@@ -159,8 +159,8 @@ export function VehicleChannelSidebar({
           <span className="flex size-6 items-center justify-center rounded-sm border border-navy-200 bg-navy-50 text-navy-600">
             <Building2 className="size-3.5" />
           </span>
-          <h2 className="text-[13px] font-semibold text-navy-900">All Companies</h2>
-          <span className="rounded-sm bg-navy-100 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-navy-600">
+          <h2 className="text-base font-semibold text-navy-900">All Companies</h2>
+          <span className="rounded-sm bg-navy-100 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-navy-600">
             {filtered.length}
           </span>
           <button
@@ -180,7 +180,7 @@ export function VehicleChannelSidebar({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search company or vehicle..."
             aria-label="Search company or vehicle registration"
-            className="h-8 pl-7 text-[11.5px]"
+            className="h-8 pl-7 text-xs"
           />
         </div>
       </div>
@@ -216,7 +216,7 @@ export function VehicleChannelSidebar({
                   data-filter={f.key}
                   title={`Show ${f.label.toLowerCase()} vehicles (${count})`}
                   className={cn(
-                    "flex items-center gap-1 rounded-md border px-1.5 py-[3px] text-[10.5px] font-medium transition-colors",
+                    "flex items-center gap-1 rounded-md border px-1.5 py-[3px] text-xs font-medium transition-colors",
                     filter === f.key
                       ? "border-electric-400 bg-electric-50 text-electric-700"
                       : "border-navy-200 bg-white text-navy-700 hover:bg-navy-50"
@@ -232,7 +232,7 @@ export function VehicleChannelSidebar({
       </div>
 
       {/* Select all */}
-      <label className="flex shrink-0 cursor-pointer items-center gap-2 border-b border-navy-200 bg-white px-3 py-2 text-[11px] font-medium text-navy-700 hover:bg-navy-50">
+      <label className="flex shrink-0 cursor-pointer items-center gap-2 border-b border-navy-200 bg-white px-3 py-2 text-xs font-medium text-navy-700 hover:bg-navy-50">
         <input
           type="checkbox"
           checked={allChecked}
@@ -243,7 +243,7 @@ export function VehicleChannelSidebar({
           className="size-3.5 accent-electric-500"
         />
         Select all filtered
-        <span className="ml-auto rounded-sm bg-navy-100 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-navy-600" title="Selected / filtered vehicles">
+        <span className="ml-auto rounded-sm bg-navy-100 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-navy-600" title="Selected / filtered vehicles">
           {checked.size}/{visiblePlates.length}
         </span>
       </label>

@@ -57,8 +57,8 @@ function Logo() {
         <circle cx="22" cy="8" r="2.2" fill="#ffffff" />
       </svg>
       <div className="leading-none">
-        <div className="text-[15px] font-bold tracking-[0.12em] text-white">ROADLENZ</div>
-        <div className="mt-0.5 hidden text-[9px] font-semibold tracking-[0.22em] text-navy-300 2xl:block">SMART VEHICLE INTELLIGENCE</div>
+        <div className="text-sm font-bold tracking-[0.12em] text-white">ROADLENZ</div>
+        <div className="mt-0.5 hidden text-xs font-semibold tracking-[0.22em] text-navy-300 2xl:block">SMART VEHICLE INTELLIGENCE</div>
       </div>
     </div>
   );
@@ -117,10 +117,10 @@ function VehicleSearch() {
               >
                 <StatusDot status={v.status} />
                 <span className="text-xs font-semibold">{v.plate}</span>
-                <span className="min-w-0 truncate text-[11px] text-navy-500">
+                <span className="min-w-0 truncate text-xs text-navy-500">
                   {v.company} · {v.location}
                 </span>
-                <span className={cn("ml-auto text-[11px] font-medium", STATUS_META[v.status].text)}>{STATUS_META[v.status].label}</span>
+                <span className={cn("ml-auto text-xs font-medium", STATUS_META[v.status].text)}>{STATUS_META[v.status].label}</span>
               </button>
             ))
           )}
@@ -139,7 +139,7 @@ function NotificationsMenu() {
         <button type="button" className="relative flex size-8 items-center justify-center rounded-md text-navy-200 hover:bg-white/10 hover:text-white" aria-label="Notifications">
           <Bell className="size-4" />
           {unread > 0 && (
-            <span className="absolute right-1 top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-st-alarm px-0.5 text-[9px] font-bold text-white">
+            <span className="absolute right-1 top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-st-alarm px-0.5 text-xs font-bold text-white">
               {unread}
             </span>
           )}
@@ -159,7 +159,7 @@ function NotificationsMenu() {
               <span className="block text-xs font-medium text-navy-900">
                 {a.type} · <span className="font-semibold">{a.plate}</span>
               </span>
-              <span className="block text-[11px] text-navy-500">
+              <span className="block text-xs text-navy-500">
                 {a.location} · {fmtTime(a.time)}
               </span>
             </span>
@@ -182,17 +182,17 @@ function ProfileMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button type="button" className="flex h-8 items-center gap-2 rounded-md px-1.5 text-left hover:bg-white/10" aria-label="Profile menu">
-          <span className="flex size-6 items-center justify-center rounded-full bg-electric-500 text-[10px] font-bold text-white">AK</span>
+          <span className="flex size-6 items-center justify-center rounded-full bg-electric-500 text-xs font-bold text-white">AK</span>
           <span className="hidden leading-tight xl:block">
             <span className="block text-xs font-medium text-white">Arun Kumar</span>
-            <span className="block text-[10px] text-navy-300">Fleet Manager</span>
+            <span className="block text-xs text-navy-300">Fleet Manager</span>
           </span>
           <ChevronDown className="size-3.5 text-navy-300" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-60">
         <DropdownMenuLabel>Arun Kumar · Fleet Manager</DropdownMenuLabel>
-        <div className="px-2 pb-2 text-[11px] text-navy-500">RoadLenz Logistics · Chennai Region</div>
+        <div className="px-2 pb-2 text-xs text-navy-500">RoadLenz Logistics · Chennai Region</div>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => navigate("/operations")}>
           <User className="size-3.5 text-navy-500" /> My profile
@@ -230,7 +230,7 @@ export function TopNav() {
               aria-label={item.label}
               className={({ isActive }) =>
                 cn(
-                  "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1.5 text-[12.5px] transition-colors [&_svg]:size-[17px]",
+                  "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1.5 text-xs transition-colors [&_svg]:size-[17px]",
                   isActive
                     ? "bg-electric-500 font-semibold text-white shadow-sm"
                     : "text-navy-200 hover:text-white"
@@ -246,7 +246,7 @@ export function TopNav() {
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-[12.5px] text-navy-200 hover:text-white [&_svg]:size-[17px]"
+              className="flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-navy-200 hover:text-white [&_svg]:size-[17px]"
             >
               <MoreHorizontal />
               More
@@ -256,7 +256,7 @@ export function TopNav() {
           <DropdownMenuContent align="end" className="min-w-[10rem]">
             {MORE_ITEMS.map((m) => (
               <DropdownMenuItem key={m.to} asChild>
-                <NavLink to={m.to} className="cursor-pointer rounded-sm px-2 py-1.5 text-[12px]">
+                <NavLink to={m.to} className="cursor-pointer rounded-sm px-2 py-1.5 text-xs">
                   {m.label}
                 </NavLink>
               </DropdownMenuItem>

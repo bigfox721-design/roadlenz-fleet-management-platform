@@ -64,7 +64,7 @@ export function DropdownMenuCheckboxItem({
 }
 
 export function DropdownMenuLabel({ className, ...props }: ComponentProps<typeof DropdownMenuPrimitive.Label>) {
-  return <DropdownMenuPrimitive.Label className={cn("px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-navy-500", className)} {...props} />;
+  return <DropdownMenuPrimitive.Label className={cn("px-2 py-1.5 text-xs font-semibold uppercase tracking-wide text-navy-500", className)} {...props} />;
 }
 
 export function DropdownMenuSeparator({ className, ...props }: ComponentProps<typeof DropdownMenuPrimitive.Separator>) {

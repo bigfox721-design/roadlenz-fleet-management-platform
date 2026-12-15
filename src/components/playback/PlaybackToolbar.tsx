@@ -102,7 +102,7 @@ export function PlaybackToolbar({
                 m.key === "video" ? "cameras fill the workspace" : m.key === "both" ? "cameras and map side by side" : "map fills the workspace"
               }`}
               className={cn(
-                "flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-[11.5px] font-semibold transition-colors [&_svg]:size-3.5",
+                "flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-semibold transition-colors [&_svg]:size-3.5",
                 active
                   ? "border-electric-500 bg-electric-500 text-white"
                   : "border-navy-200 bg-white text-navy-700 hover:border-navy-300 hover:bg-navy-50"
@@ -120,7 +120,7 @@ export function PlaybackToolbar({
       {/* ---- Grid layout ---- */}
       <GridDropdown layout={layout} onChange={onLayout} disabled={mode === "map"} />
       <span
-        className="ml-1 inline-flex h-6 shrink-0 items-center gap-1 rounded-sm border border-amber-200 bg-amber-50 px-1.5 text-[9px] font-bold tracking-wide text-amber-800"
+        className="ml-1 inline-flex h-6 shrink-0 items-center gap-1 rounded-sm border border-amber-200 bg-amber-50 px-1.5 text-xs font-bold tracking-wide text-amber-800"
         title="Recording indexes are simulated; no MDVR recording service is connected."
       >
         <span className="size-1.5 rounded-full bg-amber-500" /> DEMO MODE
@@ -211,7 +211,7 @@ function GridDropdown({
         aria-label="Camera grid layout"
         aria-expanded={open}
         title={disabled ? "Switch to a camera mode to choose a grid" : "Choose how many cameras to show"}
-        className="flex h-8 items-center gap-1.5 rounded-md border border-navy-200 bg-white px-2.5 text-[11.5px] font-semibold text-navy-800 hover:border-navy-300 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex h-8 items-center gap-1.5 rounded-md border border-navy-200 bg-white px-2.5 text-xs font-semibold text-navy-800 hover:border-navy-300 disabled:cursor-not-allowed disabled:opacity-50"
       >
         <LayoutGrid className="size-3.5 text-navy-500" />
         {current.label}
@@ -230,7 +230,7 @@ function GridDropdown({
               }}
               aria-pressed={o.value === layout}
               className={cn(
-                "block w-full px-2.5 py-1.5 text-left text-[11.5px]",
+                "block w-full px-2.5 py-1.5 text-left text-xs",
                 o.value === layout
                   ? "bg-electric-50 font-semibold text-electric-700"
                   : "text-navy-700 hover:bg-navy-50"
@@ -309,7 +309,7 @@ function OverflowMenu({
                 it.run();
                 setOpen(false);
               }}
-              className="block w-full px-2.5 py-1.5 text-left text-[11.5px] text-navy-700 hover:bg-navy-50 disabled:cursor-not-allowed disabled:text-navy-300"
+              className="block w-full px-2.5 py-1.5 text-left text-xs text-navy-700 hover:bg-navy-50 disabled:cursor-not-allowed disabled:text-navy-300"
             >
               {it.label}
             </button>

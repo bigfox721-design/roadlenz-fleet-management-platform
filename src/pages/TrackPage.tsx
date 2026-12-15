@@ -71,8 +71,8 @@ function MetricCard({
         <Icon className="size-3" />
       </span>
       <div className="min-w-0">
-        <div className="truncate text-[14px] font-semibold leading-4 tabular-nums text-navy-900">{value}</div>
-        <div className="truncate text-[9.5px] leading-3 text-navy-500">{label}</div>
+        <div className="truncate text-sm font-semibold leading-4 tabular-nums text-navy-900">{value}</div>
+        <div className="truncate text-xs leading-4 text-navy-500">{label}</div>
       </div>
     </div>
   );
@@ -334,7 +334,7 @@ export function TrackPage() {
                 onClick={() => switchMode(m)}
                 aria-pressed={mode === m}
                 className={cn(
-                  "h-6 rounded-sm px-2.5 text-[11px] font-semibold capitalize",
+                  "h-6 rounded-sm px-2.5 text-xs font-semibold capitalize",
                   mode === m ? "bg-navy-900 text-white" : "text-navy-600 hover:bg-navy-50"
                 )}
               >
@@ -352,11 +352,11 @@ export function TrackPage() {
           </Select>
 
           <label className="flex items-center gap-1.5">
-            <span className="text-[10px] font-medium uppercase tracking-wide text-navy-500">From</span>
+            <span className="text-xs font-medium uppercase tracking-wide text-navy-500">From</span>
             <Input type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} className="w-[168px]" aria-label="From date and time" />
           </label>
           <label className="flex items-center gap-1.5">
-            <span className="text-[10px] font-medium uppercase tracking-wide text-navy-500">To</span>
+            <span className="text-xs font-medium uppercase tracking-wide text-navy-500">To</span>
             <Input type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} className="w-[168px]" aria-label="To date and time" />
           </label>
 
@@ -366,7 +366,7 @@ export function TrackPage() {
                 key={p}
                 type="button"
                 onClick={() => applyPreset(p)}
-                className="h-7 rounded-md border border-navy-200 px-2 text-[11px] font-medium text-navy-700 hover:border-navy-300 hover:bg-navy-50"
+                className="h-7 rounded-md border border-navy-200 px-2 text-xs font-medium text-navy-700 hover:border-navy-300 hover:bg-navy-50"
               >
                 {p === "today" ? "Today" : p === "yesterday" ? "Yesterday" : p === "24h" ? "24h" : "7d"}
               </button>
@@ -386,7 +386,7 @@ export function TrackPage() {
         </div>
 
         {error && (
-          <div className="flex items-center gap-2 rounded-md border border-st-alarm/30 bg-red-50 px-2.5 py-1.5 text-[11px] text-red-700">
+          <div className="flex items-center gap-2 rounded-md border border-st-alarm/30 bg-red-50 px-2.5 py-1.5 text-xs text-red-700">
             <AlertTriangle className="size-3.5 shrink-0" />
             <span className="min-w-0 flex-1">{error}</span>
             <button type="button" onClick={() => setError(null)} className="text-red-500 hover:text-red-700" aria-label="Dismiss error">×</button>
@@ -424,7 +424,7 @@ export function TrackPage() {
             <div className="absolute right-3 top-3 z-[500] flex flex-col items-end gap-1.5">
               <div className="flex items-center gap-1.5 rounded-md border border-navy-200 bg-white/95 px-2.5 py-1.5 shadow-sm">
                 <RouteIcon className="size-3.5 text-electric-600" />
-                <span className="text-[11px] font-medium text-navy-800">
+                <span className="text-xs font-medium text-navy-800">
                   Total Distance: <span className="font-bold tabular-nums">{history.distanceKm} km</span>
                 </span>
               </div>
@@ -436,7 +436,7 @@ export function TrackPage() {
                       type="button"
                       onClick={() => setMapType(t)}
                       className={cn(
-                        "h-6 rounded-sm px-2 text-[11px] font-medium capitalize",
+                        "h-6 rounded-sm px-2 text-xs font-medium capitalize",
                         mapType === t ? "bg-navy-900 text-white" : "text-navy-600 hover:bg-navy-50"
                       )}
                     >
@@ -515,9 +515,9 @@ export function TrackPage() {
 
             {/* Selected stop details */}
             {selectedStop !== null && history.stops[selectedStop] && (
-              <div className="absolute bottom-3 left-3 z-[600] w-[208px] rounded-md border border-navy-200 bg-white/95 px-2.5 py-2 text-[10px] leading-4 shadow-md">
+              <div className="absolute bottom-3 left-3 z-[600] w-[208px] rounded-md border border-navy-200 bg-white/95 px-2.5 py-2 text-xs leading-4 shadow-md">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-navy-900">{history.stops[selectedStop].location}</span>
+                  <span className="text-xs font-semibold text-navy-900">{history.stops[selectedStop].location}</span>
                   <button
                     type="button"
                     onClick={() => setSelectedStop(null)}
@@ -536,13 +536,13 @@ export function TrackPage() {
             )}
 
             {/* Bottom-right: S/E assertion readout */}
-            <div className="absolute bottom-3 right-3 z-[500] rounded-md border border-navy-200 bg-white/95 px-2.5 py-1.5 text-[10px] leading-4 shadow-sm">
+            <div className="absolute bottom-3 right-3 z-[500] rounded-md border border-navy-200 bg-white/95 px-2.5 py-1.5 text-xs leading-4 shadow-sm">
               <div className="flex items-center gap-1.5">
-                <span className="flex size-3.5 items-center justify-center rounded-full bg-st-online text-[8px] font-bold text-white">S</span>
+                <span className="flex size-3.5 items-center justify-center rounded-full bg-st-online text-xs font-bold text-white">S</span>
                 <span className="tabular-nums text-navy-700">{start ? fmtDateTime(new Date(start.t).toISOString()) : "—"}</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="flex size-3.5 items-center justify-center rounded-full bg-st-alarm text-[8px] font-bold text-white">E</span>
+                <span className="flex size-3.5 items-center justify-center rounded-full bg-st-alarm text-xs font-bold text-white">E</span>
                 <span className="tabular-nums text-navy-700">{end ? fmtDateTime(new Date(end.t).toISOString()) : "—"}</span>
               </div>
             </div>
@@ -581,7 +581,7 @@ export function TrackPage() {
           <TrackTabs history={history} />
         </div>
 
-        <p className="shrink-0 pb-0 text-[10px] leading-3 text-navy-400">
+        <p className="shrink-0 pb-0 text-xs leading-4 text-navy-400">
           Route records are generated locally for demonstration ({history.records.length} fixes, {history.route.from.name} → {history.route.to.name}, {history.distanceKm} km) because no
           historical GPS store is connected. Start and end markers are taken from the first and last records chronologically. Connect{" "}
           <code className="font-mono">GET /api/v1/vehicles/{"{plate}"}/track</code> to show real history.

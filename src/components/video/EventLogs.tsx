@@ -133,8 +133,8 @@ export function EventLogs({
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-1 px-6 text-center">
         <Gauge className="size-6 text-navy-300" />
-        <p className="text-[11px] font-semibold text-navy-700">Select a vehicle to view its event log.</p>
-        <p className="max-w-[520px] text-[10.5px] leading-4 text-navy-500">
+        <p className="text-xs font-semibold text-navy-700">Select a vehicle to view its event log.</p>
+        <p className="max-w-[520px] text-xs leading-4 text-navy-500">
           Events are grouped per vehicle so a single selection never lists fleet-wide records.
         </p>
       </div>
@@ -157,7 +157,7 @@ export function EventLogs({
             }}
             placeholder="Search events..."
             aria-label="Search event logs"
-            className="h-6 w-48 text-[10.5px]"
+            className="h-6 w-48 text-xs"
           />
         </div>
         <div className="flex items-center gap-1">
@@ -172,7 +172,7 @@ export function EventLogs({
               aria-pressed={severity === s}
               title={s === "all" ? "Show every event" : `Show ${s} events`}
               className={cn(
-                "h-6 rounded-sm border px-1.5 text-[10px] font-medium capitalize",
+                "h-6 rounded-sm border px-1.5 text-xs font-medium capitalize",
                 severity === s
                   ? "border-electric-400 bg-electric-50 text-electric-700"
                   : "border-navy-200 text-navy-600 hover:bg-navy-50"
@@ -182,7 +182,7 @@ export function EventLogs({
             </button>
           ))}
         </div>
-        <span className="text-[10px] tabular-nums text-navy-500">{filtered.length} events</span>
+        <span className="text-xs tabular-nums text-navy-500">{filtered.length} events</span>
         <div className="ml-auto flex items-center gap-1">
           <button
             type="button"
@@ -193,7 +193,7 @@ export function EventLogs({
           >
             <ChevronLeft />
           </button>
-          <span className="text-[10px] tabular-nums text-navy-500">
+          <span className="text-xs tabular-nums text-navy-500">
             {safePage + 1}/{pages}
           </span>
           <button
@@ -209,9 +209,9 @@ export function EventLogs({
       </div>
 
       <div className="scroll-thin min-h-0 flex-1 overflow-auto">
-        <table className="w-full border-collapse text-[10.5px]">
+        <table className="w-full border-collapse text-sm">
           <thead className="sticky top-0 z-10 bg-navy-50">
-            <tr className="border-b border-navy-200 text-left text-[9.5px] font-semibold uppercase tracking-wide text-navy-500">
+            <tr className="border-b border-navy-200 text-left text-xs font-semibold uppercase tracking-wide text-navy-500">
               {["Time", "Vehicle", "Event", "Detail", "Severity", "Status"].map((h) => (
                 <th key={h} className="whitespace-nowrap px-2 py-1">
                   {h}
@@ -239,12 +239,12 @@ export function EventLogs({
                     {r.detail}
                   </td>
                   <td className="whitespace-nowrap px-2 py-[4px]">
-                    <span className={cn("rounded-sm border px-1.5 py-px text-[9.5px] font-semibold", meta.chip)}>
+                    <span className={cn("rounded-sm border px-1.5 py-px text-xs font-semibold", meta.chip)}>
                       {meta.label}
                     </span>
                   </td>
                   <td className="whitespace-nowrap px-2 py-[4px]">
-                    <span className="flex items-center gap-1 text-[10px] text-navy-600">
+                    <span className="flex items-center gap-1 text-xs text-navy-600">
                       <span className={cn("size-1.5 rounded-full", meta.dot)} />
                       Logged
                     </span>
@@ -254,7 +254,7 @@ export function EventLogs({
             })}
             {visible.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-3 py-6 text-center text-[11px] text-navy-500">
+                <td colSpan={6} className="px-3 py-6 text-center text-xs text-navy-500">
                   <span className="flex items-center justify-center gap-1">
                     <Fuel className="size-3.5" />
                     No events for this vehicle in the queried window.

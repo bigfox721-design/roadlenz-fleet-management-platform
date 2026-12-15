@@ -49,8 +49,8 @@ export function MediaFiles({
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-1 px-6 text-center">
         <FolderOpen className="size-6 text-navy-300" />
-        <p className="text-[11px] font-semibold text-navy-700">Select a vehicle to view media files.</p>
-        <p className="max-w-[520px] text-[10.5px] leading-4 text-navy-500">
+        <p className="text-xs font-semibold text-navy-700">Select a vehicle to view media files.</p>
+        <p className="max-w-[520px] text-xs leading-4 text-navy-500">
           Recordings are listed per vehicle and per camera channel.
         </p>
       </div>
@@ -61,8 +61,8 @@ export function MediaFiles({
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-1 px-6 text-center">
         <FolderOpen className="size-6 text-navy-300" />
-        <p className="text-[11px] font-semibold text-navy-700">{scope.plates.length} vehicles selected</p>
-        <p className="max-w-[520px] text-[10.5px] leading-4 text-navy-500">
+        <p className="text-xs font-semibold text-navy-700">{scope.plates.length} vehicles selected</p>
+        <p className="max-w-[520px] text-xs leading-4 text-navy-500">
           Media files are queried one vehicle at a time. Select a single vehicle in the navigator to search its
           recordings.
         </p>
@@ -75,18 +75,18 @@ export function MediaFiles({
       {/* Query bar — vehicle is the scope, not a free choice. */}
       <div className="flex shrink-0 flex-wrap items-end gap-1.5 border-b border-navy-100 px-2 py-1.5">
         <div className="flex flex-col gap-0.5">
-          <span className="text-[9px] font-semibold uppercase tracking-wide text-navy-500">Vehicle</span>
-          <span className="flex h-6 items-center rounded-sm border border-navy-200 bg-navy-50 px-1.5 text-[10.5px] font-semibold text-navy-800">
+          <span className="text-xs font-semibold uppercase tracking-wide text-navy-500">Vehicle</span>
+          <span className="flex h-6 items-center rounded-sm border border-navy-200 bg-navy-50 px-1.5 text-xs font-semibold text-navy-800">
             {vehicle.plate}
           </span>
         </div>
         <label className="flex flex-col gap-0.5">
-          <span className="text-[9px] font-semibold uppercase tracking-wide text-navy-500">Channel</span>
+          <span className="text-xs font-semibold uppercase tracking-wide text-navy-500">Channel</span>
           <Select
             value={channel}
             onChange={(e) => setChannel(e.target.value as CameraId | "all")}
             aria-label="Media channel"
-            className="h-6 w-[96px] text-[10.5px]"
+            className="h-6 w-[96px] text-xs"
           >
             <option value="all">All ({channels.length})</option>
             {(channels.length ? channels : CAMERA_IDS.slice(0, 0)).map((c) => (
@@ -97,40 +97,40 @@ export function MediaFiles({
           </Select>
         </label>
         <label className="flex flex-col gap-0.5">
-          <span className="text-[9px] font-semibold uppercase tracking-wide text-navy-500">Date</span>
+          <span className="text-xs font-semibold uppercase tracking-wide text-navy-500">Date</span>
           <Input
             type="date"
             value={range.date}
             onChange={(e) => setRange((r) => ({ ...r, date: e.target.value }))}
             aria-label="Media date"
-            className="h-6 w-[118px] text-[10.5px]"
+            className="h-6 w-[118px] text-xs"
           />
         </label>
         <label className="flex flex-col gap-0.5">
-          <span className="text-[9px] font-semibold uppercase tracking-wide text-navy-500">Start</span>
+          <span className="text-xs font-semibold uppercase tracking-wide text-navy-500">Start</span>
           <Input
             type="time"
             value={range.startTime}
             onChange={(e) => setRange((r) => ({ ...r, startTime: e.target.value }))}
             aria-label="Media start time"
-            className="h-6 w-[84px] text-[10.5px]"
+            className="h-6 w-[84px] text-xs"
           />
         </label>
         <label className="flex flex-col gap-0.5">
-          <span className="text-[9px] font-semibold uppercase tracking-wide text-navy-500">End</span>
+          <span className="text-xs font-semibold uppercase tracking-wide text-navy-500">End</span>
           <Input
             type="time"
             value={range.endTime}
             onChange={(e) => setRange((r) => ({ ...r, endTime: e.target.value }))}
             aria-label="Media end time"
-            className="h-6 w-[84px] text-[10.5px]"
+            className="h-6 w-[84px] text-xs"
           />
         </label>
         <button
           type="button"
           onClick={() => query && setResult(searchMedia(query))}
           title={`Search ${vehicle.plate} recordings for the chosen channel and time range`}
-          className="flex h-6 items-center gap-1 rounded-sm bg-electric-500 px-2 text-[10.5px] font-semibold text-white hover:bg-electric-600"
+          className="flex h-6 items-center gap-1 rounded-sm bg-electric-500 px-2 text-xs font-semibold text-white hover:bg-electric-600"
         >
           <Search className="size-3" />
           Search recordings
@@ -140,7 +140,7 @@ export function MediaFiles({
           disabled={!result?.files.length}
           aria-label="Download selected media file"
           title="Select a recording first — no files are available in this build"
-          className="ml-auto flex h-6 items-center gap-1 rounded-sm border border-navy-200 px-1.5 text-[10.5px] font-medium text-navy-700 hover:bg-navy-50 disabled:opacity-40"
+          className="ml-auto flex h-6 items-center gap-1 rounded-sm border border-navy-200 px-1.5 text-xs font-medium text-navy-700 hover:bg-navy-50 disabled:opacity-40"
         >
           <Download className="size-3" />
           Download
@@ -161,9 +161,9 @@ export function MediaFiles({
             note="No files are fabricated in this build."
           />
         ) : (
-          <table className="w-full border-collapse text-[10.5px]">
+          <table className="w-full border-collapse text-sm">
             <thead className="sticky top-0 bg-navy-50">
-              <tr className="border-b border-navy-200 text-left text-[9.5px] font-semibold uppercase tracking-wide text-navy-500">
+              <tr className="border-b border-navy-200 text-left text-xs font-semibold uppercase tracking-wide text-navy-500">
                 {["File name", "Duration", "Size", "Channel", "Action"].map((h) => (
                   <th key={h} className="whitespace-nowrap px-2 py-1">
                     {h}
@@ -195,9 +195,9 @@ function Centre({ title, body, note }: { title: string; body: string; note?: str
   return (
     <div className="flex h-full flex-col items-center justify-center gap-1 px-6 text-center">
       <FolderOpen className="size-6 text-navy-300" />
-      <p className="text-[11px] font-semibold text-navy-700">{title}</p>
-      <p className="max-w-[540px] text-[10.5px] leading-4 text-navy-500">{body}</p>
-      {note && <p className="text-[10px] font-medium text-orange-700">{note}</p>}
+      <p className="text-xs font-semibold text-navy-700">{title}</p>
+      <p className="max-w-[540px] text-xs leading-4 text-navy-500">{body}</p>
+      {note && <p className="text-xs font-medium text-orange-700">{note}</p>}
     </div>
   );
 }

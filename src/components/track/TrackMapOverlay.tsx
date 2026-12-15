@@ -73,15 +73,15 @@ export function TrackMapOverlay({ history, plate, mode, showGaps, showStops }: T
       >
         <span
           className={cn(
-            "shrink-0 rounded-sm px-1 py-px text-[8.5px] font-bold leading-[11px] tracking-wider text-white",
+            "shrink-0 rounded-sm px-1 py-px text-xs font-bold leading-4 tracking-wider text-white",
             history.simulated ? "bg-electric-500" : "bg-st-online"
           )}
         >
           {history.simulated ? "SIMULATED" : "LIVE"}
         </span>
         {/* Plate is a fixed-width token, so it is allowed to keep its full width. */}
-        <span className="shrink-0 text-[11px] font-semibold leading-4 text-navy-900">{plate}</span>
-        <span className="min-w-0 flex-1 truncate text-[10px] leading-4 text-navy-600">
+        <span className="shrink-0 text-xs font-semibold leading-4 text-navy-900">{plate}</span>
+        <span className="min-w-0 flex-1 truncate text-xs leading-4 text-navy-600">
           {mode === "history" ? "History" : "Live"} · Chennai, Tamil Nadu
         </span>
       </div>
@@ -96,7 +96,7 @@ export function TrackMapOverlay({ history, plate, mode, showGaps, showStops }: T
         <div className="flex min-w-0 items-center gap-1">
           <span className="size-1.5 shrink-0 rounded-full bg-st-online" />
           <span
-            className="min-w-0 flex-1 truncate text-[10.5px] font-semibold leading-4 text-navy-900"
+            className="min-w-0 flex-1 truncate text-xs font-semibold leading-4 text-navy-900"
             title={from.name}
           >
             {from.name}
@@ -104,14 +104,14 @@ export function TrackMapOverlay({ history, plate, mode, showGaps, showStops }: T
           <ArrowRight className="size-3 shrink-0 text-navy-400" />
           <span className="size-1.5 shrink-0 rounded-full bg-st-alarm" />
           <span
-            className="min-w-0 flex-1 truncate text-[10.5px] font-semibold leading-4 text-navy-900"
+            className="min-w-0 flex-1 truncate text-xs font-semibold leading-4 text-navy-900"
             title={to.name}
           >
             {to.name}
           </span>
         </div>
         <div
-          className="pointer-events-auto truncate text-[9.5px] leading-3 text-navy-500"
+          className="pointer-events-auto truncate text-xs leading-4 text-navy-500"
           title={routeText}
         >
           {routeText}
@@ -122,14 +122,14 @@ export function TrackMapOverlay({ history, plate, mode, showGaps, showStops }: T
 
       {/* ---------- Row 3: map legend ---------- */}
       <div
-        className="flex shrink-0 flex-col justify-center gap-0.5 px-2.5 text-[9.5px] leading-3 text-navy-700"
+        className="flex shrink-0 flex-col justify-center gap-0.5 px-2.5 text-xs leading-4 text-navy-700"
         style={{ height: ROW3_H }}
       >
         <div className="flex items-center gap-2 overflow-hidden">
           <LegendItem
             dim={!showStops}
             swatch={
-              <span className="flex size-3.5 items-center justify-center rounded-full bg-st-online text-[8px] font-bold leading-none text-white">
+              <span className="flex size-3.5 items-center justify-center rounded-full bg-st-online text-xs font-bold leading-none text-white">
                 S
               </span>
             }
@@ -138,7 +138,7 @@ export function TrackMapOverlay({ history, plate, mode, showGaps, showStops }: T
           <LegendItem
             dim={!showStops}
             swatch={
-              <span className="flex size-3.5 items-center justify-center rounded-full bg-st-alarm text-[8px] font-bold leading-none text-white">
+              <span className="flex size-3.5 items-center justify-center rounded-full bg-st-alarm text-xs font-bold leading-none text-white">
                 E
               </span>
             }
@@ -157,7 +157,7 @@ export function TrackMapOverlay({ history, plate, mode, showGaps, showStops }: T
           <LegendItem
             dim={!showGaps}
             swatch={
-              <span className="flex size-3 items-center justify-center rounded-full bg-st-parked text-[8px] font-bold leading-none text-white">
+              <span className="flex size-3 items-center justify-center rounded-full bg-st-parked text-xs font-bold leading-none text-white">
                 !
               </span>
             }

@@ -250,7 +250,7 @@ export function RecordingMap({ vehicle, session, cursorMs, follow, hasIndex }: P
             aria-pressed={basemap === k}
             aria-label={BASEMAPS[k].label}
             className={cn(
-              "h-6 px-2 text-[10.5px] font-semibold transition-colors",
+              "h-6 px-2 text-xs font-semibold transition-colors",
               basemap === k ? "bg-electric-500 text-white" : "text-navy-700 hover:bg-navy-50"
             )}
           >
@@ -294,7 +294,7 @@ export function RecordingMap({ vehicle, session, cursorMs, follow, hasIndex }: P
           ].map((l) => (
             <label
               key={l.label}
-              className="flex cursor-pointer items-center gap-1.5 rounded-sm px-1.5 py-1 text-[10.5px] text-navy-700 hover:bg-navy-50"
+              className="flex cursor-pointer items-center gap-1.5 rounded-sm px-1.5 py-1 text-xs text-navy-700 hover:bg-navy-50"
             >
               <input
                 type="checkbox"
@@ -313,8 +313,8 @@ export function RecordingMap({ vehicle, session, cursorMs, follow, hasIndex }: P
         <div className="absolute left-2 top-11 z-[500] w-[196px] rounded-md border border-navy-200 bg-white shadow-md">
           <div className="flex items-center gap-1.5 border-b border-navy-100 px-2 py-1">
             <span className={cn("size-1.5 shrink-0 rounded-full", status.dot)} />
-            <span className="text-[11px] font-bold text-navy-900">{vehicle.plate}</span>
-            <span className="truncate text-[9.5px] text-navy-500">{vehicle.company}</span>
+            <span className="text-xs font-bold text-navy-900">{vehicle.plate}</span>
+            <span className="truncate text-xs text-navy-500">{vehicle.company}</span>
             <button
               type="button"
               onClick={() => setPopup(false)}
@@ -324,7 +324,7 @@ export function RecordingMap({ vehicle, session, cursorMs, follow, hasIndex }: P
               <X />
             </button>
           </div>
-          <dl className="space-y-0.5 px-2 py-1 text-[9.5px] leading-3.5">
+          <dl className="space-y-0.5 px-2 py-1 text-xs leading-4.5">
             <Row k="Type" v={vehicle.type} />
             <Row k="Location" v={vehicle.location} />
             <Row k="Fix time" v={`${fmtShortDate(current.t)} ${fmtClockOfDay(current.t)}`} />
@@ -332,7 +332,7 @@ export function RecordingMap({ vehicle, session, cursorMs, follow, hasIndex }: P
             <Row k="Status" v={status.label} />
           </dl>
           {!hasIndex && (
-            <p className="border-t border-navy-100 px-2 py-1 text-[9px] leading-3 text-navy-500">
+            <p className="border-t border-navy-100 px-2 py-1 text-xs leading-4 text-navy-500">
               Showing the vehicle's latest trail. Run a search to frame the recorded route.
             </p>
           )}
@@ -343,7 +343,7 @@ export function RecordingMap({ vehicle, session, cursorMs, follow, hasIndex }: P
         <button
           type="button"
           onClick={() => setPopup(true)}
-          className="absolute left-2 top-11 z-[500] rounded-md border border-navy-200 bg-white px-1.5 py-1 text-[9.5px] font-semibold text-navy-700 shadow-sm hover:bg-navy-50"
+          className="absolute left-2 top-11 z-[500] rounded-md border border-navy-200 bg-white px-1.5 py-1 text-xs font-semibold text-navy-700 shadow-sm hover:bg-navy-50"
         >
           Show vehicle details
         </button>
@@ -351,7 +351,7 @@ export function RecordingMap({ vehicle, session, cursorMs, follow, hasIndex }: P
 
       {/* Route summary */}
       {session && points.length > 1 && (
-        <div className="absolute bottom-2 left-2 z-[500] rounded-md border border-navy-200 bg-white/95 px-2 py-1 text-[9.5px] tabular-nums text-navy-600 shadow-sm">
+        <div className="absolute bottom-2 left-2 z-[500] rounded-md border border-navy-200 bg-white/95 px-2 py-1 text-xs tabular-nums text-navy-600 shadow-sm">
           <span className="font-semibold text-navy-800">{history.distanceKm.toFixed(1)} km</span> recorded route ·{" "}
           {points.length} fixes
         </div>

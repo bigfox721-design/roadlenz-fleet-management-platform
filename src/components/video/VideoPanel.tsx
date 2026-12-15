@@ -77,17 +77,17 @@ export function VideoPanel({
       >
         {assigned ? (
           <>
-            <span className={cn("truncate font-semibold text-white", dense ? "text-[8.5px]" : "text-[11px]")}>
+            <span className={cn("truncate font-semibold text-white", dense ? "text-xs" : "text-xs")}>
               {assigned.plate}
             </span>
-            {!dense && <span className="text-[10px] text-navy-300">•</span>}
-            <span className={cn("truncate", dense ? "text-[8.5px] text-navy-300" : "text-[11px] text-navy-200")}>
+            {!dense && <span className="text-xs text-navy-300">•</span>}
+            <span className={cn("truncate", dense ? "text-xs text-navy-300" : "text-xs text-navy-200")}>
               {assigned.channel}
               {!dense && channel ? ` – ${channel.label}` : ""}
             </span>
             <span
               className={cn(
-                "ml-auto flex shrink-0 items-center gap-1 text-[9.5px] font-medium",
+                "ml-auto flex shrink-0 items-center gap-1 text-xs font-medium",
                 panel.status === "playing"
                   ? "text-green-400"
                   : panel.status === "paused"
@@ -134,7 +134,7 @@ export function VideoPanel({
             </button>
           </>
         ) : (
-          <span className={cn("truncate text-navy-400", dense ? "text-[8.5px]" : "text-[10.5px]")}>
+          <span className={cn("truncate text-navy-400", dense ? "text-xs" : "text-xs")}>
             Panel {slot} · empty
           </span>
         )}
@@ -147,8 +147,8 @@ export function VideoPanel({
             <Camera className={cn("text-navy-600", dense ? "size-4" : "size-7")} />
             {!dense && (
               <>
-                <span className="text-[11px] font-semibold text-navy-400">Panel {slot}</span>
-                <span className="text-[9.5px] text-navy-500">Choose a channel</span>
+                <span className="text-xs font-semibold text-navy-400">Panel {slot}</span>
+                <span className="text-xs text-navy-500">Choose a channel</span>
               </>
             )}
           </div>
@@ -158,7 +158,7 @@ export function VideoPanel({
 
         {/* FHD chip, bottom-left, exactly as in the reference */}
         {assigned && hasSignal && !dense && (
-          <span className="absolute bottom-1.5 left-1.5 rounded-sm bg-black/55 px-1.5 py-[1px] text-[9px] font-bold tracking-wide text-white">
+          <span className="absolute bottom-1.5 left-1.5 rounded-sm bg-black/55 px-1.5 py-[1px] text-xs font-bold tracking-wide text-white">
             {QUALITY_META[panel.session?.quality ?? quality].short === "SUB" ? "SD" : "FHD"}
           </span>
         )}
@@ -172,7 +172,7 @@ export function VideoPanel({
 
         {/* Snapshot flash */}
         {panel.snapshotTaken && (
-          <span className="absolute inset-0 flex items-center justify-center bg-white/85 text-[10px] font-bold tracking-wider text-navy-900">
+          <span className="absolute inset-0 flex items-center justify-center bg-white/85 text-xs font-bold tracking-wider text-navy-900">
             SNAPSHOT SAVED
           </span>
         )}
@@ -273,10 +273,10 @@ export function VideoPlayerFullscreen({
       <div className="flex h-10 shrink-0 items-center gap-2 border-b border-navy-800 px-3">
         <Video className="size-4 text-electric-400" />
         <span className="text-xs font-semibold tracking-wide text-white">{panel.assignment?.plate}</span>
-        <span className="rounded-sm bg-navy-800 px-1.5 py-px text-[10px] font-bold text-navy-200">{panel.assignment?.channel}</span>
-        <span className="truncate text-[11px] text-navy-400">{channel?.label}</span>
-        <span className="rounded-sm border border-orange-400/40 px-1.5 py-px text-[9px] font-bold text-orange-300">SIMULATED</span>
-        <span className="ml-auto text-[10px] tabular-nums text-navy-400">
+        <span className="rounded-sm bg-navy-800 px-1.5 py-px text-xs font-bold text-navy-200">{panel.assignment?.channel}</span>
+        <span className="truncate text-xs text-navy-400">{channel?.label}</span>
+        <span className="rounded-sm border border-orange-400/40 px-1.5 py-px text-xs font-bold text-orange-300">SIMULATED</span>
+        <span className="ml-auto text-xs tabular-nums text-navy-400">
           {q.label} · {q.resolution} · {q.bitrate}
         </span>
         <button
@@ -316,7 +316,7 @@ export function VideoPlayerFullscreen({
           >
             {panel.status === "playing" ? <Pause /> : <Play />}
           </button>
-          <span className="px-1 text-[10px] tabular-nums text-navy-300">
+          <span className="px-1 text-xs tabular-nums text-navy-300">
             {panel.status === "playing" ? "Live · simulated" : panel.status === "paused" ? "Paused" : panel.status}
           </span>
         </div>

@@ -68,7 +68,7 @@ function ChannelRow({
       aria-label={`${channel} – ${label}`}
       title={disabled ? `${label} — ${meta.label}` : `${label} — assign to a panel`}
       className={cn(
-        "flex w-full items-center gap-1.5 py-[5px] pl-[46px] pr-3 text-left text-[11px] transition-colors",
+        "flex w-full items-center gap-1.5 py-[5px] pl-[46px] pr-3 text-left text-xs transition-colors",
         disabled ? "cursor-not-allowed opacity-45" : "hover:bg-navy-50",
         selected && "bg-electric-50/80"
       )}
@@ -79,7 +79,7 @@ function ChannelRow({
       </span>
       <span className={cn("min-w-0 flex-1 truncate", selected ? "text-electric-700" : "text-navy-600")}>– {label}</span>
       {onWall && !disabled && (
-        <span className="shrink-0 rounded-sm bg-electric-500 px-1 text-[8px] font-bold text-white">ON WALL</span>
+        <span className="shrink-0 rounded-sm bg-electric-500 px-1 text-xs font-bold text-white">ON WALL</span>
       )}
       {!onWall && <span className={cn("flex size-1.5 shrink-0 rounded-full", meta.dot)} title={meta.label} />}
     </button>

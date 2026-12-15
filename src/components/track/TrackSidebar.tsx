@@ -27,10 +27,10 @@ function SelectedVehicleCard({ vehicle }: { vehicle: Vehicle }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <span className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: STATUS_META[vehicle.status].hex }} />
-            <span className="truncate text-[11px] font-bold text-navy-900">{vehicle.plate}</span>
+            <span className="truncate text-xs font-bold text-navy-900">{vehicle.plate}</span>
             <StatusBadge status={vehicle.status} className="ml-auto" />
           </div>
-          <p className="truncate text-[10px] text-navy-500">
+          <p className="truncate text-xs text-navy-500">
             {vehicle.location} · {vehicle.type}
           </p>
         </div>
@@ -75,7 +75,7 @@ export function TrackSidebar({ vehicles, selectedPlate, onSelect, collapsed, onT
         >
           <ChevronsRight className="size-4" />
         </button>
-        <span className="mt-2 text-[10px] font-semibold uppercase tracking-wide text-navy-500 [writing-mode:vertical-rl]">
+        <span className="mt-2 text-xs font-semibold uppercase tracking-wide text-navy-500 [writing-mode:vertical-rl]">
           Vehicle Selection
         </span>
       </aside>
@@ -86,7 +86,7 @@ export function TrackSidebar({ vehicles, selectedPlate, onSelect, collapsed, onT
     <aside className="flex w-[268px] shrink-0 flex-col border-r border-navy-200 bg-white">
       <div className="shrink-0 border-b border-navy-100 px-3 pb-2 pt-2.5">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-navy-900">Vehicle Selection</h2>
+          <h2 className="text-base font-semibold text-navy-900">Vehicle Selection</h2>
           <button
             type="button"
             onClick={onToggleCollapsed}
@@ -132,14 +132,14 @@ export function TrackSidebar({ vehicles, selectedPlate, onSelect, collapsed, onT
             {allOpen ? <ChevronDown className="size-3.5 text-navy-500" /> : <ChevronRight className="size-3.5 text-navy-500" />}
             <Truck className="size-3.5 text-navy-500" />
             <span className="flex-1 text-xs font-semibold text-navy-900">All Vehicles</span>
-            <span className="rounded-sm bg-navy-100 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-navy-700">
+            <span className="rounded-sm bg-navy-100 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-navy-700">
               {filtered.length}
             </span>
           </button>
           {allOpen && (
             <div className="flex flex-wrap gap-1 px-3 pb-2">
               {statusOrder.map((s) => (
-                <span key={s} className="flex items-center gap-1 rounded-sm border border-navy-200 px-1.5 py-0.5 text-[10px] text-navy-700">
+                <span key={s} className="flex items-center gap-1 rounded-sm border border-navy-200 px-1.5 py-0.5 text-xs text-navy-700">
                   <span className="size-1.5 rounded-full" style={{ backgroundColor: STATUS_META[s].hex }} />
                   {STATUS_META[s].label}
                   <span className="font-semibold tabular-nums text-navy-900">{countBy(s)}</span>
@@ -165,14 +165,14 @@ export function TrackSidebar({ vehicles, selectedPlate, onSelect, collapsed, onT
               >
                 {open ? <ChevronDown className="size-3.5 text-navy-500" /> : <ChevronRight className="size-3.5 text-navy-500" />}
                 <span className="flex-1 text-xs font-semibold uppercase tracking-wide text-navy-900">{company}</span>
-                <span className="rounded-sm bg-navy-100 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-navy-700">
+                <span className="rounded-sm bg-navy-100 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-navy-700">
                   {all.length}
                 </span>
               </button>
               {open && (
                 <div className="pb-1">
                   {list.length === 0 ? (
-                    <p className="py-1.5 pl-9 text-[11px] text-navy-400">No matching vehicles</p>
+                    <p className="py-1.5 pl-9 text-xs text-navy-400">No matching vehicles</p>
                   ) : (
                     list.map((v) => {
                       const isSelected = v.plate === selected?.plate;
@@ -192,7 +192,7 @@ export function TrackSidebar({ vehicles, selectedPlate, onSelect, collapsed, onT
                             <span className={cn("block truncate text-xs font-semibold", isSelected ? "text-electric-700" : "text-navy-900")}>
                               {v.plate}
                             </span>
-                            <span className="block truncate text-[10px] text-navy-500">
+                            <span className="block truncate text-xs text-navy-500">
                               {v.location} · {v.type}
                             </span>
                           </span>

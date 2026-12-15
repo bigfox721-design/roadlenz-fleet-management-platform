@@ -25,7 +25,7 @@ export function StatusFooter() {
   const videoCapable = vehicles.filter((v) => isVideoCapable(v)).length;
 
   return (
-    <footer className="flex h-9 min-h-9 shrink-0 items-center gap-3 overflow-hidden whitespace-nowrap border-t border-navy-200 bg-white px-3 text-[11.5px] text-navy-600">
+    <footer className="flex h-9 min-h-9 shrink-0 items-center gap-3 overflow-hidden whitespace-nowrap border-t border-navy-200 bg-white px-3 text-xs text-navy-600">
       <div className="scroll-thin flex min-w-0 flex-1 items-center gap-3 overflow-x-auto">
         <Item icon={<Bus />} label="Total Vehicles:" value={counts.total} />
         <Sep />

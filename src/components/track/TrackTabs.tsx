@@ -26,8 +26,8 @@ function Cell({ icon: Icon, label, value }: { icon: typeof MapPin; label: string
     <div className="flex min-w-0 items-center gap-1.5 border-navy-100 px-2.5 py-0">
       <Icon className="mt-px size-3.5 shrink-0 text-electric-500" />
       <div className="min-w-0">
-        <div className="text-[9px] font-medium uppercase leading-3 tracking-wide text-navy-500">{label}</div>
-        <div className="truncate text-[13px] font-semibold leading-4 tabular-nums text-navy-900">{value}</div>
+        <div className="text-xs font-medium uppercase leading-4 tracking-wide text-navy-500">{label}</div>
+        <div className="truncate text-sm font-semibold leading-4 tabular-nums text-navy-900">{value}</div>
       </div>
     </div>
   );
@@ -79,9 +79,9 @@ function Table({ head, rows, empty }: { head: string[]; rows: ReactNode[][]; emp
   return (
     <div ref={boxRef} className="flex h-full min-h-0 flex-col">
       <div className="min-h-0 flex-1 overflow-hidden">
-        <table className="w-full text-xs">
+        <table className="w-full text-sm">
           <thead className="bg-white">
-            <tr className="border-b border-navy-200 text-left text-[10px] font-semibold uppercase tracking-wide text-navy-500">
+            <tr className="border-b border-navy-200 text-left text-xs font-semibold uppercase tracking-wide text-navy-500">
               {head.map((h) => (
                 <th key={h} className="whitespace-nowrap px-3 py-[3px] font-semibold">
                   {h}
@@ -103,7 +103,7 @@ function Table({ head, rows, empty }: { head: string[]; rows: ReactNode[][]; emp
         </table>
       </div>
       {pages > 1 && (
-        <div className="flex h-[19px] shrink-0 items-center justify-end gap-2 border-t border-navy-100 px-2 text-[10px] text-navy-500">
+        <div className="flex h-[19px] shrink-0 items-center justify-end gap-2 border-t border-navy-100 px-2 text-xs text-navy-500">
           <span className="tabular-nums">
             {start + 1}–{Math.min(start + perPage, rows.length)} of {rows.length}
           </span>
@@ -143,7 +143,7 @@ export function TrackTabs({ history }: { history: TrackHistory }) {
             </TabsTrigger>
           ))}
         </TabsList>
-        <span className="ml-auto text-[11px] text-navy-500">
+        <span className="ml-auto text-xs text-navy-500">
           {history.records.length} GPS records · {history.journeys.length} journey{history.journeys.length === 1 ? "" : "s"}
         </span>
       </div>

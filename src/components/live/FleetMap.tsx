@@ -316,8 +316,8 @@ export function FleetMap({
 
       {/* Top-left status chip */}
       <div className="pointer-events-none absolute left-3 top-3 z-[500] flex items-center gap-2 rounded-md border border-navy-200 bg-white/95 px-2.5 py-1.5 shadow-sm">
-        <span className="rounded-sm bg-electric-500 px-1 text-[9px] font-bold tracking-wider text-white">SIMULATED</span>
-        <span className="text-[11px] font-medium text-navy-800">Chennai, Tamil Nadu · GPS feed</span>
+        <span className="rounded-sm bg-electric-500 px-1 text-xs font-bold tracking-wider text-white">SIMULATED</span>
+        <span className="text-xs font-medium text-navy-800">Chennai, Tamil Nadu · GPS feed</span>
       </div>
 
       {/* Top-right toolbar */}
@@ -329,7 +329,7 @@ export function FleetMap({
               type="button"
               onClick={() => setMapType(t)}
               className={cn(
-                "h-6 rounded-sm px-2.5 text-[11px] font-medium capitalize",
+                "h-6 rounded-sm px-2.5 text-xs font-medium capitalize",
                 mapType === t ? "bg-navy-900 text-white" : "text-navy-600 hover:bg-navy-50"
               )}
             >
@@ -357,7 +357,7 @@ export function FleetMap({
               </DropdownMenuCheckboxItem>
             ))}
             <DropdownMenuSeparator />
-            <p className="px-2 pb-1.5 text-[10px] leading-snug text-navy-500">
+            <p className="px-2 pb-1.5 text-xs leading-snug text-navy-500">
               Registration labels appear from zoom {LABEL_MIN_ZOOM}. Geofences are simulated boundaries.
             </p>
           </DropdownMenuContent>
@@ -392,7 +392,7 @@ export function FleetMap({
       {/* Bottom-left legend */}
       <div className="absolute bottom-3 left-3 z-[500] flex items-center gap-3 rounded-md border border-navy-200 bg-white/95 px-2.5 py-1.5 shadow-sm">
         {legendCounts.map(({ s, n }) => (
-          <span key={s} className="flex items-center gap-1.5 text-[11px] text-navy-700">
+          <span key={s} className="flex items-center gap-1.5 text-xs text-navy-700">
             <span className="size-2.5 rounded-full border border-white shadow-[0_0_0_1px_rgba(11,31,58,0.35)]" style={{ backgroundColor: STATUS_META[s].hex }} />
             {STATUS_META[s].label}
             <span className="font-semibold tabular-nums text-navy-900">{n}</span>

@@ -43,8 +43,8 @@ export function CommandTracking({
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-1 px-6 text-center">
         <Terminal className="size-6 text-navy-300" />
-        <p className="text-[11px] font-semibold text-navy-700">Select a vehicle to view command tracking.</p>
-        <p className="max-w-[520px] text-[10.5px] leading-4 text-navy-500">
+        <p className="text-xs font-semibold text-navy-700">Select a vehicle to view command tracking.</p>
+        <p className="max-w-[520px] text-xs leading-4 text-navy-500">
           Commands and their responses are listed per vehicle.
         </p>
       </div>
@@ -62,24 +62,24 @@ export function CommandTracking({
       {/* Compose bar — the target is the selection, not a free choice. */}
       <div className="flex shrink-0 flex-wrap items-end gap-1.5 border-b border-navy-100 px-2 py-1.5">
         <div className="flex flex-col gap-0.5">
-          <span className="text-[9px] font-semibold uppercase tracking-wide text-navy-500">Vehicle</span>
-          <span className="flex h-6 items-center rounded-sm border border-navy-200 bg-navy-50 px-1.5 text-[10.5px] font-semibold text-navy-800">
+          <span className="text-xs font-semibold uppercase tracking-wide text-navy-500">Vehicle</span>
+          <span className="flex h-6 items-center rounded-sm border border-navy-200 bg-navy-50 px-1.5 text-xs font-semibold text-navy-800">
             {scope.multi ? `${scope.plates.length} selected` : vehicle?.plate ?? "—"}
           </span>
         </div>
         <div className="flex flex-col gap-0.5">
-          <span className="text-[9px] font-semibold uppercase tracking-wide text-navy-500">Device</span>
-          <span className="flex h-6 items-center rounded-sm border border-navy-200 bg-navy-50 px-1.5 text-[10.5px] font-medium tabular-nums text-navy-700">
+          <span className="text-xs font-semibold uppercase tracking-wide text-navy-500">Device</span>
+          <span className="flex h-6 items-center rounded-sm border border-navy-200 bg-navy-50 px-1.5 text-xs font-medium tabular-nums text-navy-700">
             {scope.multi ? "multiple" : vehicle?.deviceNo ?? "—"}
           </span>
         </div>
         <label className="flex flex-col gap-0.5">
-          <span className="text-[9px] font-semibold uppercase tracking-wide text-navy-500">Command</span>
+          <span className="text-xs font-semibold uppercase tracking-wide text-navy-500">Command</span>
           <select
             value={command}
             onChange={(e) => setCommand(e.target.value as CommandId)}
             aria-label="Command type"
-            className="h-6 rounded-sm border border-navy-200 bg-white pl-1.5 pr-1 text-[10.5px] text-navy-800 outline-none focus:border-electric-400"
+            className="h-6 rounded-sm border border-navy-200 bg-white pl-1.5 pr-1 text-xs text-navy-800 outline-none focus:border-electric-400"
           >
             {COMMAND_CATALOGUE.map((c) => (
               <option key={c.id} value={c.id}>
@@ -102,7 +102,7 @@ export function CommandTracking({
           <Send />
           Send command
         </Button>
-        <span className="ml-auto hidden text-[9.5px] text-orange-700 md:inline">
+        <span className="ml-auto hidden text-xs text-orange-700 md:inline">
           No device command API connected — requests are recorded, not transmitted.
         </span>
       </div>
@@ -112,18 +112,18 @@ export function CommandTracking({
         {records.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-1 px-6 text-center">
             <Terminal className="size-6 text-navy-300" />
-            <p className="text-[11px] font-semibold text-navy-700">
+            <p className="text-xs font-semibold text-navy-700">
               {scope.multi ? "No commands for the selected vehicles in this session" : `No commands for ${vehicle?.plate} in this session`}
             </p>
-            <p className="max-w-[540px] text-[10.5px] leading-4 text-navy-500">
+            <p className="max-w-[540px] text-xs leading-4 text-navy-500">
               Commands are dispatched through the device management API. That service is not connected, so any command
               you send here is logged as <span className="font-semibold">Not sent</span> with the reason.
             </p>
           </div>
         ) : (
-          <table className="w-full border-collapse text-[10.5px]">
+          <table className="w-full border-collapse text-sm">
             <thead className="sticky top-0 bg-navy-50">
-              <tr className="border-b border-navy-200 text-left text-[9.5px] font-semibold uppercase tracking-wide text-navy-500">
+              <tr className="border-b border-navy-200 text-left text-xs font-semibold uppercase tracking-wide text-navy-500">
                 {["Vehicle", "Device", "Command", "Status", "Requested", "Responded", "Result"].map((h) => (
                   <th key={h} className="whitespace-nowrap px-2 py-1">
                     {h}
@@ -140,7 +140,7 @@ export function CommandTracking({
                     <td className="whitespace-nowrap px-2 py-[3px] tabular-nums text-navy-600">{r.deviceNo}</td>
                     <td className="whitespace-nowrap px-2 py-[3px] text-navy-700">{r.command}</td>
                     <td className="whitespace-nowrap px-2 py-[3px]">
-                      <span className={cn("rounded-sm border px-1.5 py-px text-[9.5px] font-semibold", sm.className)}>{sm.label}</span>
+                      <span className={cn("rounded-sm border px-1.5 py-px text-xs font-semibold", sm.className)}>{sm.label}</span>
                     </td>
                     <td className="whitespace-nowrap px-2 py-[3px] tabular-nums text-navy-600">
                       {fmtDateTime(new Date(r.requestMs).toISOString())}
@@ -165,9 +165,9 @@ export function CommandTracking({
               {meta?.label} on {vehicle?.plate}
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-1.5 px-4 py-3 text-[11px] text-navy-700">
+          <div className="space-y-1.5 px-4 py-3 text-xs text-navy-700">
             <p className="text-navy-600">{meta?.description}</p>
-            <p className="rounded-md border border-orange-200 bg-orange-50 px-2 py-1.5 text-[10.5px] leading-4 text-orange-800">
+            <p className="rounded-md border border-orange-200 bg-orange-50 px-2 py-1.5 text-xs leading-4 text-orange-800">
               No device management API is connected. Confirming records the request as <b>Not sent</b>; nothing leaves
               the platform and no command reaches the vehicle.
             </p>

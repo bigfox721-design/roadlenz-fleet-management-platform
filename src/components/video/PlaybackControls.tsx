@@ -154,14 +154,14 @@ export function PlaybackControls({ plate, channel, onFullscreen, canFullscreen }
         />
       </div>
 
-      <span className="shrink-0 tabular-nums text-[10.5px] text-navy-700">
+      <span className="shrink-0 tabular-nums text-xs text-navy-700">
         {fmtClock(positionSec)} / {hasClip ? fmtClock(duration) : "00:00"}
       </span>
 
       <span
         title={hasClip ? "Sample timeline — no recorded footage is connected" : "Assign a camera to use the sample playback"}
         className={cn(
-          "hidden shrink-0 rounded-sm border px-1.5 py-[1px] text-[9px] font-bold tracking-wide sm:inline",
+          "hidden shrink-0 rounded-sm border px-1.5 py-[1px] text-xs font-bold tracking-wide sm:inline",
           hasClip ? "border-orange-300 bg-orange-50 text-orange-700" : "border-navy-200 bg-navy-50 text-navy-500"
         )}
       >
@@ -175,7 +175,7 @@ export function PlaybackControls({ plate, channel, onFullscreen, canFullscreen }
         onChange={(e) => setSpeed(Number(e.target.value) as PlaybackSpeed)}
         aria-label="Playback speed"
         title="Playback speed"
-        className="h-6 shrink-0 rounded-sm border border-navy-200 bg-white px-1 text-[10.5px] font-semibold tabular-nums text-navy-700 outline-none hover:bg-navy-50 disabled:cursor-not-allowed disabled:text-navy-300"
+        className="h-6 shrink-0 rounded-sm border border-navy-200 bg-white px-1 text-xs font-semibold tabular-nums text-navy-700 outline-none hover:bg-navy-50 disabled:cursor-not-allowed disabled:text-navy-300"
       >
         {PLAYBACK_SPEEDS.map((sp) => (
           <option key={sp} value={sp}>

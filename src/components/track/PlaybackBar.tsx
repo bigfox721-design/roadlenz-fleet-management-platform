@@ -59,7 +59,7 @@ export function PlaybackBar({ history, index, playing, speed, onTogglePlay, onSt
               onClick={() => onSpeed(s)}
               aria-pressed={speed === s}
               className={cn(
-                "h-6 rounded-sm px-2 text-[11px] font-medium",
+                "h-6 rounded-sm px-2 text-xs font-medium",
                 speed === s ? "bg-electric-500 text-white" : "text-navy-600 hover:bg-navy-50"
               )}
             >
@@ -85,10 +85,10 @@ export function PlaybackBar({ history, index, playing, speed, onTogglePlay, onSt
           />
         </div>
 
-        <span className="shrink-0 text-[11px] tabular-nums text-navy-600">
+        <span className="shrink-0 text-xs tabular-nums text-navy-600">
           {current ? fmtTime(new Date(current.t).toISOString()) : "--:--"}
         </span>
-        <span className="shrink-0 text-[11px] tabular-nums text-navy-400">
+        <span className="shrink-0 text-xs tabular-nums text-navy-400">
           {fmtDateTime(new Date(history.startMs).toISOString())} → {fmtDateTime(new Date(history.endMs).toISOString())}
         </span>
       </div>

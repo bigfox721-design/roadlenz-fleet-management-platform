@@ -6,7 +6,8 @@ import LiveFleetPage from "@/pages/LiveFleetPage";
 import { TrackPage } from "@/pages/TrackPage";
 import VideoMonitorPage from "@/pages/VideoMonitorPage";
 import PlaybackPage from "@/pages/PlaybackPage";
-import { OperationsPage, ServerPage } from "@/pages/PlaceholderPages";
+import { ServerPage } from "@/pages/PlaceholderPages";
+import { OperationsPage } from "@/pages/OperationsPage";
 import ReportsAnalyticsPage from "@/pages/ReportsAnalyticsPage";
 import { AlertsPage, VehicleManagementPage } from "@/pages/DemoModulePages";
 
@@ -30,6 +31,7 @@ export default function App() {
             <Route path="/alerts" element={<AlertsPage />} />
             <Route path="/vehicles" element={<VehicleManagementPage />} />
             <Route path="/operations" element={<OperationsPage />} />
+            <Route path="/operations/:module" element={<OperationsPage />} />
             <Route path="/server" element={<ServerPage />} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Route>

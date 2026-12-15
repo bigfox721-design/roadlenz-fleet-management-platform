@@ -251,7 +251,7 @@ export function VideoMap({ vehicles, selectedPlate, onSelect, fill }: Props) {
                 aria-pressed={basemap === k}
                 title={`Show the ${BASEMAPS[k].label.toLowerCase()} basemap`}
                 className={cn(
-                  "h-8 px-3 text-[12px] font-semibold transition-colors",
+                  "h-8 px-3 text-xs font-semibold transition-colors",
                   basemap === k ? "bg-electric-500 text-white" : "bg-white text-navy-700 hover:bg-navy-50"
                 )}
               >
@@ -269,7 +269,7 @@ export function VideoMap({ vehicles, selectedPlate, onSelect, fill }: Props) {
             aria-label="Map provider"
             aria-expanded={providerOpen}
             title="Choose the map provider"
-            className="flex h-8 items-center gap-1.5 rounded-md border border-navy-200 bg-white px-2.5 text-[12px] font-medium text-navy-800 shadow-sm hover:bg-navy-50"
+            className="flex h-8 items-center gap-1.5 rounded-md border border-navy-200 bg-white px-2.5 text-xs font-medium text-navy-800 shadow-sm hover:bg-navy-50"
           >
             {PROVIDERS[provider].label}
             <ChevronDown className="size-3.5 text-navy-500" />
@@ -294,10 +294,10 @@ export function VideoMap({ vehicles, selectedPlate, onSelect, fill }: Props) {
                     {provider === k && <span className="size-1.5 rounded-full bg-electric-500" />}
                   </span>
                   <span className="min-w-0">
-                    <span className={cn("block text-[11px] font-medium", provider === k ? "text-electric-700" : "text-navy-800")}>
+                    <span className={cn("block text-xs font-medium", provider === k ? "text-electric-700" : "text-navy-800")}>
                       {PROVIDERS[k].label}
                     </span>
-                    <span className="block text-[9px] leading-3 text-navy-500">{PROVIDERS[k].note}</span>
+                    <span className="block text-xs leading-4 text-navy-500">{PROVIDERS[k].note}</span>
                   </span>
                 </button>
               ))}
@@ -342,7 +342,7 @@ export function VideoMap({ vehicles, selectedPlate, onSelect, fill }: Props) {
           </button>
           {layersOpen && (
             <div className="mt-1 w-[104px] overflow-hidden rounded-md border border-navy-200 bg-white py-0.5 shadow-sm">
-              <p className="px-1.5 pb-0.5 text-[8.5px] font-semibold uppercase tracking-wide text-navy-400">Basemap</p>
+              <p className="px-1.5 pb-0.5 text-xs font-semibold uppercase tracking-wide text-navy-400">Basemap</p>
               {(Object.keys(BASEMAPS) as BasemapKey[]).map((k) => (
                 <button
                   key={k}
@@ -353,7 +353,7 @@ export function VideoMap({ vehicles, selectedPlate, onSelect, fill }: Props) {
                   }}
                   aria-pressed={basemap === k}
                   className={cn(
-                    "flex w-full items-center gap-1 px-1.5 py-1 text-left text-[10px]",
+                    "flex w-full items-center gap-1 px-1.5 py-1 text-left text-xs",
                     basemap === k ? "bg-electric-50 font-semibold text-electric-700" : "text-navy-700 hover:bg-navy-50"
                   )}
                 >
@@ -385,7 +385,7 @@ export function VideoMap({ vehicles, selectedPlate, onSelect, fill }: Props) {
         {selected && (
           <div className="absolute left-3 top-14 z-[600] w-[206px] overflow-hidden rounded-lg border border-navy-200 bg-white shadow-lg">
             <div className="flex items-center gap-1.5 px-2.5 pt-2">
-              <span className="text-[13px] font-bold text-navy-900">{selected.plate}</span>
+              <span className="text-sm font-bold text-navy-900">{selected.plate}</span>
               <button
                 type="button"
                 onClick={() => onSelect("")}
@@ -393,24 +393,24 @@ export function VideoMap({ vehicles, selectedPlate, onSelect, fill }: Props) {
                 title="Close popup"
                 className="ml-auto flex size-4 items-center justify-center rounded-sm text-navy-400 hover:bg-navy-100 hover:text-navy-700"
               >
-                <span className="text-[13px] leading-none">×</span>
+                <span className="text-sm leading-none">×</span>
               </button>
             </div>
             <div className="flex items-center gap-1 px-2.5">
               <span className={cn("size-1.5 rounded-full", STATUS_META[selected.status].dot)} />
-              <span className={cn("text-[11px] font-medium", STATUS_META[selected.status].text)}>
+              <span className={cn("text-xs font-medium", STATUS_META[selected.status].text)}>
                 {STATUS_META[selected.status].label}
               </span>
             </div>
             <div className="px-2.5 pb-1 pt-1.5">
-              <p className="truncate text-[10.5px] text-navy-600">
+              <p className="truncate text-xs text-navy-600">
                 {selected.location} · {selected.type}
               </p>
-              <p className="text-[10.5px] text-navy-600">Speed: {Math.round(selected.speed)} km/h</p>
+              <p className="text-xs text-navy-600">Speed: {Math.round(selected.speed)} km/h</p>
             </div>
             <div className="flex items-center justify-between border-t border-navy-100 bg-navy-50 px-2.5 py-1">
-              <span className="text-[9px] text-navy-500">{selected.gpsTime.slice(11, 16)} GPS</span>
-              <span className={cn("text-[9px] font-semibold", CAPABILITY_META[videoProfile(selected).capability].text)}>
+              <span className="text-xs text-navy-500">{selected.gpsTime.slice(11, 16)} GPS</span>
+              <span className={cn("text-xs font-semibold", CAPABILITY_META[videoProfile(selected).capability].text)}>
                 {CAPABILITY_META[videoProfile(selected).capability].label}
               </span>
             </div>
@@ -420,7 +420,7 @@ export function VideoMap({ vehicles, selectedPlate, onSelect, fill }: Props) {
         {/* Status legend, bottom-right, as in the reference */}
         <div className="absolute bottom-2 right-2 z-[500] flex items-center gap-2.5 rounded-md border border-navy-200 bg-white/95 px-2 py-1 shadow-sm">
           {(["online", "driving", "parked", "offline"] as const).map((k) => (
-            <span key={k} className="flex items-center gap-1 text-[10px] text-navy-700">
+            <span key={k} className="flex items-center gap-1 text-xs text-navy-700">
               <span className={cn("size-1.5 rounded-full", STATUS_META[k].dot)} />
               {STATUS_META[k].label}
             </span>

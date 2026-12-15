@@ -72,7 +72,7 @@ export default function DashboardPage() {
             <>
               <div className="flex h-8 items-center gap-2 rounded-md border border-navy-200 bg-white pl-2.5 pr-1">
                 <CalendarDays className="size-3.5 text-navy-500" />
-                <span className="text-[11px] font-medium text-navy-500">Period</span>
+                <span className="text-xs font-medium text-navy-500">Period</span>
                 <Select value={range} onChange={(e) => setRange(e.target.value)} className="h-7 border-0 bg-transparent pl-1 font-semibold focus:ring-0" aria-label="Date range">
                   {DATE_RANGE_OPTIONS.map((o) => (
                     <option key={o}>{o}</option>
@@ -84,7 +84,7 @@ export default function DashboardPage() {
                   <span className="absolute inline-flex size-full animate-ping rounded-full bg-st-online opacity-60" />
                   <span className="relative inline-flex size-1.5 rounded-full bg-st-online" />
                 </span>
-                <span className="text-[11px] text-navy-500">Last updated</span>
+                <span className="text-xs text-navy-500">Last updated</span>
                 <span className="text-xs font-semibold tabular-nums text-navy-900">{fmtClock(lastUpdated)}</span>
               </div>
             </>
@@ -181,7 +181,7 @@ export default function DashboardPage() {
           <QuickReportCards />
         </DashboardPanel>
 
-        <p className="pb-1 text-[11px] text-navy-400">
+        <p className="pb-1 text-xs text-navy-400">
           Telemetry shown is simulated for demonstration. Status: {counts.online} online · {counts.driving} driving · {counts.parked} parked ·{" "}
           {counts.offline} offline. Feed updates every 4 seconds.
         </p>

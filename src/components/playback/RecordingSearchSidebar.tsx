@@ -94,7 +94,7 @@ export function RecordingSearchSidebar({ vehicles, form, onChange, onSearch, sea
       {/* Header */}
       <div className="flex h-9 shrink-0 items-center gap-2 border-b border-navy-200 px-3">
         <Search className="size-3.5 text-electric-600" />
-        <h2 className="text-[12.5px] font-semibold text-navy-900">Recording Search</h2>
+        <h2 className="text-base font-semibold text-navy-900">Recording Search</h2>
       </div>
 
       <div className="scroll-thin min-h-0 flex-1 overflow-y-auto">
@@ -115,7 +115,7 @@ export function RecordingSearchSidebar({ vehicles, form, onChange, onSearch, sea
                 onClick={() => setScope(s.key)}
                 aria-pressed={active}
                 className={cn(
-                  "flex h-7 flex-1 items-center justify-center gap-1.5 rounded-md border text-[11.5px] font-semibold transition-colors [&_svg]:size-3.5",
+                  "flex h-7 flex-1 items-center justify-center gap-1.5 rounded-md border text-xs font-semibold transition-colors [&_svg]:size-3.5",
                   active
                     ? "border-electric-500 bg-electric-500 text-white"
                     : "border-navy-200 bg-white text-navy-700 hover:bg-navy-50"
@@ -141,10 +141,10 @@ export function RecordingSearchSidebar({ vehicles, form, onChange, onSearch, sea
               <div className="flex items-start gap-2 rounded-md border border-electric-100 bg-electric-50 px-2 py-1.5">
                 <Truck className="mt-px size-3.5 shrink-0 text-electric-600" />
                 <div className="min-w-0">
-                  <div className="text-[11px] font-semibold text-electric-800">
+                  <div className="text-xs font-semibold text-electric-800">
                     1 Vehicle{form.plate ? " Selected" : ""}
                   </div>
-                  <div className="truncate text-[10px] text-electric-700/80">
+                  <div className="truncate text-xs text-electric-700/80">
                     {vehicle ? vehicle.company : "Choose a vehicle to search"}
                   </div>
                 </div>
@@ -181,14 +181,14 @@ export function RecordingSearchSidebar({ vehicles, form, onChange, onSearch, sea
 
           <Field icon={Database} label="Device Information">
             <div className="flex items-center gap-1.5 rounded-md border border-navy-200 bg-navy-50 px-2 py-1.5">
-              <span className="shrink-0 text-[10px] text-navy-500">MDVR - SN:</span>
-              <span className="font-mono text-[11px] font-semibold tabular-nums text-navy-800">
+              <span className="shrink-0 text-xs text-navy-500">MDVR - SN:</span>
+              <span className="font-mono text-xs font-semibold tabular-nums text-navy-800">
                 {vehicle ? deviceSerial(vehicle) : "—"}
               </span>
               {vehicle && (
                 <span
                   className={cn(
-                    "ml-auto flex shrink-0 items-center gap-1 text-[9.5px] font-semibold",
+                    "ml-auto flex shrink-0 items-center gap-1 text-xs font-semibold",
                     DEVICE_STATE_META[deviceState(vehicle)].text
                   )}
                   title={`Device reports ${DEVICE_STATE_META[deviceState(vehicle)].label.toLowerCase()}`}
@@ -207,14 +207,14 @@ export function RecordingSearchSidebar({ vehicles, form, onChange, onSearch, sea
                 aria-label="Start date"
                 value={form.fromDate}
                 onChange={(e) => patch({ fromDate: e.target.value })}
-                className="h-7 flex-1 px-1.5 text-[11px]"
+                className="h-7 flex-1 px-1.5 text-xs"
               />
               <Input
                 type="time"
                 aria-label="Start time"
                 value={form.fromTime}
                 onChange={(e) => patch({ fromTime: e.target.value })}
-                className="h-7 w-[76px] px-1.5 text-[11px] tabular-nums"
+                className="h-7 w-[76px] px-1.5 text-xs tabular-nums"
               />
             </div>
           </Field>
@@ -226,14 +226,14 @@ export function RecordingSearchSidebar({ vehicles, form, onChange, onSearch, sea
                 aria-label="End date"
                 value={form.toDate}
                 onChange={(e) => patch({ toDate: e.target.value })}
-                className="h-7 flex-1 px-1.5 text-[11px]"
+                className="h-7 flex-1 px-1.5 text-xs"
               />
               <Input
                 type="time"
                 aria-label="End time"
                 value={form.toTime}
                 onChange={(e) => patch({ toTime: e.target.value })}
-                className="h-7 w-[76px] px-1.5 text-[11px] tabular-nums"
+                className="h-7 w-[76px] px-1.5 text-xs tabular-nums"
               />
             </div>
           </Field>
@@ -251,7 +251,7 @@ export function RecordingSearchSidebar({ vehicles, form, onChange, onSearch, sea
                     : `Set the window to the last ${p.label.toLowerCase()} of the recorded day`
                 }
                 className={cn(
-                  "h-6 rounded-sm border px-1.5 text-[10.5px] font-medium transition-colors",
+                  "h-6 rounded-sm border px-1.5 text-xs font-medium transition-colors",
                   p.key === "custom"
                     ? "border-electric-300 bg-white text-electric-700 hover:bg-electric-50"
                     : "border-navy-200 bg-white text-navy-700 hover:border-navy-300 hover:bg-navy-50"
@@ -263,12 +263,12 @@ export function RecordingSearchSidebar({ vehicles, form, onChange, onSearch, sea
           </div>
 
           {windowInvalid && (
-            <p className="rounded-sm border border-orange-200 bg-orange-50 px-2 py-1 text-[10px] leading-4 text-orange-700">
+            <p className="rounded-sm border border-orange-200 bg-orange-50 px-2 py-1 text-xs leading-4 text-orange-700">
               The end of the window must be after its start.
             </p>
           )}
           {error && (
-            <p className="rounded-sm border border-red-200 bg-red-50 px-2 py-1 text-[10px] leading-4 text-red-700">
+            <p className="rounded-sm border border-red-200 bg-red-50 px-2 py-1 text-xs leading-4 text-red-700">
               {error}
             </p>
           )}
@@ -280,7 +280,7 @@ export function RecordingSearchSidebar({ vehicles, form, onChange, onSearch, sea
         <Button
           onClick={onSearch}
           disabled={searching || !form.plate || windowInvalid}
-          className="h-8 w-full gap-1.5 text-[12px]"
+          className="h-8 w-full gap-1.5 text-xs"
           title={
             !form.plate
               ? "Select a vehicle first"
@@ -313,7 +313,7 @@ function Field({
 }) {
   return (
     <div className="space-y-1">
-      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-navy-800">
+      <div className="flex items-center gap-1.5 text-xs font-semibold text-navy-800">
         <Icon className="size-3.5 text-navy-500" />
         {label}
       </div>
@@ -339,7 +339,7 @@ function SelectBox({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-label={ariaLabel}
-        className="h-7 w-full appearance-none rounded-md border border-navy-200 bg-white pl-2 pr-6 text-[11px] font-medium text-navy-800 outline-none hover:border-navy-300 focus:border-electric-400"
+        className="h-7 w-full appearance-none rounded-md border border-navy-200 bg-white pl-2 pr-6 text-xs font-medium text-navy-800 outline-none hover:border-navy-300 focus:border-electric-400"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value} disabled={o.disabled}>
@@ -402,7 +402,7 @@ function VehiclePicker({
         onClick={() => setOpen((o) => !o)}
         aria-label="Select vehicle for recording search"
         aria-expanded={open}
-        className="flex h-7 w-full items-center gap-1.5 rounded-md border border-navy-200 bg-white px-2 text-left text-[11px] font-semibold text-navy-900 hover:border-navy-300"
+        className="flex h-7 w-full items-center gap-1.5 rounded-md border border-navy-200 bg-white px-2 text-left text-xs font-semibold text-navy-900 hover:border-navy-300"
       >
         <Truck className="size-3.5 shrink-0 text-navy-500" />
         <span className="min-w-0 flex-1 truncate">
@@ -420,12 +420,12 @@ function VehiclePicker({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search plate, device or company…"
               aria-label="Search vehicles"
-              className="h-6 w-full px-1.5 text-[11px]"
+              className="h-6 w-full px-1.5 text-xs"
             />
           </div>
           <div className="scroll-thin max-h-56 overflow-y-auto py-0.5">
             {results.length === 0 ? (
-              <p className="px-2 py-3 text-center text-[11px] text-navy-500">No vehicle matches.</p>
+              <p className="px-2 py-3 text-center text-xs text-navy-500">No vehicle matches.</p>
             ) : (
               results.map((v) => (
                 <button
@@ -437,7 +437,7 @@ function VehiclePicker({
                     setQuery("");
                   }}
                   className={cn(
-                    "flex w-full items-center gap-1.5 px-2 py-1 text-left text-[11px] hover:bg-navy-50",
+                    "flex w-full items-center gap-1.5 px-2 py-1 text-left text-xs hover:bg-navy-50",
                     v.plate === plate && "bg-electric-50"
                   )}
                 >
@@ -447,8 +447,8 @@ function VehiclePicker({
                     <span className="size-1.5 shrink-0 rounded-full bg-navy-300" />
                   )}
                   <span className="font-semibold text-navy-900">{v.plate}</span>
-                  <span className="truncate text-[10px] text-navy-500">{v.company}</span>
-                  <span className="ml-auto shrink-0 text-[9.5px] text-navy-400">{v.cameras.length} cam</span>
+                  <span className="truncate text-xs text-navy-500">{v.company}</span>
+                  <span className="ml-auto shrink-0 text-xs text-navy-400">{v.cameras.length} cam</span>
                 </button>
               ))
             )}
@@ -481,7 +481,7 @@ function CompanyPicker({
           ]}
         />
       </Field>
-      <p className="flex items-center gap-1 text-[10px] text-navy-500">
+      <p className="flex items-center gap-1 text-xs text-navy-500">
         <Building2 className="size-3" />
         Fleet scope: {count} vehicle{count === 1 ? "" : "s"}
       </p>

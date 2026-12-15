@@ -44,8 +44,8 @@ interface DetailRowProps {
 function DetailRow({ label, children }: DetailRowProps) {
   return (
     <div className="flex min-w-0 items-baseline gap-2 py-[4px]">
-      <dt className="w-[86px] shrink-0 text-[11px] font-medium leading-4 text-electric-600">{label}</dt>
-      <dd className="min-w-0 truncate text-[11px] font-semibold leading-4 text-navy-900">{children}</dd>
+      <dt className="w-[86px] shrink-0 text-xs font-medium leading-4 text-electric-600">{label}</dt>
+      <dd className="min-w-0 truncate text-xs font-semibold leading-4 text-navy-900">{children}</dd>
     </div>
   );
 }
@@ -116,8 +116,8 @@ export function VehiclePopup({
     >
       {/* Header strip */}
       <div className="flex h-9 items-center gap-2 bg-navy-800 px-3 text-white">
-        <span className="truncate text-[13px] font-bold tracking-wide">{v.plate}</span>
-        <span className="flex shrink-0 items-center gap-1 text-[11px] font-medium text-white/90">
+        <span className="truncate text-sm font-bold tracking-wide">{v.plate}</span>
+        <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-white/90">
           <span className="size-1.5 rounded-full" style={{ backgroundColor: status.hex }} />
           {status.label}
         </span>
@@ -181,7 +181,7 @@ export function VehiclePopup({
         <ActionIcon icon={Navigation} label="Track Vehicle" active={trackOn} onClick={onToggleTrack} />
         <ActionIcon icon={History} label="Location History" active={historyOn} onClick={onToggleHistory} />
         <ActionIcon icon={Send} label="Send Command" onClick={onSendCommand} />
-        <span className="ml-auto flex items-center gap-1 pr-0.5 text-[10px] text-navy-500">
+        <span className="ml-auto flex items-center gap-1 pr-0.5 text-xs text-navy-500">
           <MapPin className="size-3" />
           <Crosshair className="size-3" />
           <span className="tabular-nums">{v.satellites} sats</span>

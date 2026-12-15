@@ -162,7 +162,7 @@ export function PlaybackTransport({
             aria-pressed={rate === s}
             title={`Play at ${s}× speed`}
             className={cn(
-              "h-6 rounded-sm px-1.5 text-[10.5px] font-semibold tabular-nums transition-colors",
+              "h-6 rounded-sm px-1.5 text-xs font-semibold tabular-nums transition-colors",
               rate === s ? "bg-electric-50 text-electric-700 ring-1 ring-electric-300" : "text-navy-600 hover:bg-navy-50"
             )}
           >
@@ -228,7 +228,7 @@ export function PlaybackTransport({
       </div>
 
       {/* Readouts */}
-      <div className="flex shrink-0 items-center gap-1.5 text-[10.5px] tabular-nums">
+      <div className="flex shrink-0 items-center gap-1.5 text-xs tabular-nums">
         <span className="font-semibold text-navy-900" title={absolute}>
           {position}
         </span>

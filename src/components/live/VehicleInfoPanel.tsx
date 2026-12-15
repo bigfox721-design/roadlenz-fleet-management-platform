@@ -29,7 +29,7 @@ export function VehicleInfoPanel({ vehicle: v, collapsed, onToggleCollapsed, onS
         <span className="flex min-w-0 items-center gap-2">
           <span className="font-semibold tracking-wide text-navy-900">{v.plate}</span>
           <StatusBadge status={v.status} />
-          <span className="truncate text-[11px] text-navy-500">
+          <span className="truncate text-xs text-navy-500">
             {v.type} · {v.location}
           </span>
         </span>

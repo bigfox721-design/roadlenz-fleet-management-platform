@@ -15,7 +15,7 @@ export function TruckThumbnail({ className }: { className?: string }) {
       <rect x="22" y="40" width="96" height="2" fill="#dbe1ea" />
       <rect x="22" y="50" width="96" height="2" fill="#dbe1ea" />
       <rect x="22" y="60" width="96" height="2" fill="#dbe1ea" />
-      <text x="70" y="72" textAnchor="middle" fontFamily="Inter, sans-serif" fontSize="10" fontWeight="700" fill="#0b1f3a" letterSpacing="1">
+      <text x="70" y="72" textAnchor="middle" fontFamily="Inter Variable, Inter, ui-sans-serif, system-ui, sans-serif" fontSize="12" fontWeight="700" fill="#0b1f3a" letterSpacing="1">
         ROADLENZ
       </text>
       {/* cab */}

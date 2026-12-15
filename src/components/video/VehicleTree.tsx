@@ -59,7 +59,7 @@ export function VehicleTree({
   return (
         <div className="scroll-thin min-h-0 flex-1 overflow-y-auto">
     {groups.length === 0 && (
-      <p className="px-3 py-6 text-center text-[11px] text-navy-500">No vehicles match this filter.</p>
+      <p className="px-3 py-6 text-center text-xs text-navy-500">No vehicles match this filter.</p>
     )}
     {groups.map(({ company, list, total, online, offline }) => {
       const open = narrowing ? true : !collapsedCompanies[company];
@@ -78,15 +78,15 @@ export function VehicleTree({
               ) : (
                 <ChevronRight className="size-3.5 shrink-0 text-navy-500" />
               )}
-              <span className="min-w-0 shrink-0 truncate text-[12px] font-semibold text-navy-800">{company}</span>
-              <span className="ml-auto shrink-0 pl-1 text-[9.5px] tabular-nums text-navy-500" title="Online / offline in this company">
+              <span className="min-w-0 shrink-0 truncate text-xs font-semibold text-navy-800">{company}</span>
+              <span className="ml-auto shrink-0 pl-1 text-xs tabular-nums text-navy-500" title="Online / offline in this company">
                 <span className="text-green-700">{online} on</span>
                 <span className="mx-0.5 text-navy-300">·</span>
                 <span className="text-slate-500">{offline} off</span>
               </span>
             </button>
             <span
-              className="shrink-0 rounded-sm bg-navy-100 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-navy-600"
+              className="shrink-0 rounded-sm bg-navy-100 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-navy-600"
               title="Filtered / total vehicles"
             >
               {list.length}/{total}
@@ -96,7 +96,7 @@ export function VehicleTree({
               onClick={() => onSetChecked(list.map((v) => v.plate), !list.every((v) => checked.has(v.plate)))}
               aria-label={`Select all vehicles in ${company}`}
               title="Select all vehicles in this company"
-              className="shrink-0 rounded-sm border border-navy-200 bg-white px-1 text-[8.5px] font-semibold text-navy-600 opacity-0 transition-opacity hover:bg-navy-50 focus:opacity-100 group-hover:opacity-100"
+              className="shrink-0 rounded-sm border border-navy-200 bg-white px-1 text-xs font-semibold text-navy-600 opacity-0 transition-opacity hover:bg-navy-50 focus:opacity-100 group-hover:opacity-100"
             >
               ALL
             </button>
@@ -141,13 +141,13 @@ export function VehicleTree({
                       <Truck className={cn("mt-0.5 size-4 shrink-0", STATUS_META[v.status].text)} />
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-1">
-                          <span className={cn("truncate text-[12.5px] font-semibold", isFocused ? "text-electric-700" : "text-navy-900")}>
+                          <span className={cn("truncate text-xs font-semibold", isFocused ? "text-electric-700" : "text-navy-900")}>
                             {v.plate}
                           </span>
                           {prof.capability === "no-video" && <VideoOff className="size-3 shrink-0 text-navy-400" />}
                           {prof.capability === "offline" && <VideoOff className="size-3 shrink-0 text-slate-400" />}
                         </span>
-                        <span className="mt-px block truncate text-[10px] leading-3 text-navy-500">
+                        <span className="mt-px block truncate text-xs leading-4 text-navy-500">
                           {v.location} · {v.type}
                         </span>
                       </span>

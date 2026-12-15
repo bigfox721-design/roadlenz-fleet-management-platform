@@ -108,7 +108,7 @@ export function RecordingTimeline({
               onClick={() => onTab(t.key)}
               title={`${t.label}${badge !== undefined ? ` — ${badge} records` : ""}`}
               className={cn(
-                "flex h-full items-center gap-1.5 border-b-2 px-2.5 text-[11.5px] font-semibold transition-colors [&_svg]:size-3.5",
+                "flex h-full items-center gap-1.5 border-b-2 px-2.5 text-xs font-semibold transition-colors [&_svg]:size-3.5",
                 active
                   ? "border-electric-500 text-electric-700"
                   : "border-transparent text-navy-600 hover:text-navy-900"
@@ -117,14 +117,14 @@ export function RecordingTimeline({
               <Icon />
               {t.label}
               {badge !== undefined && badge > 0 && (
-                <span className="rounded-sm bg-navy-100 px-1 text-[9px] font-bold tabular-nums text-navy-600">
+                <span className="rounded-sm bg-navy-100 px-1 text-xs font-bold tabular-nums text-navy-600">
                   {badge}
                 </span>
               )}
             </button>
           );
         })}
-        <span className="ml-auto hidden shrink-0 items-center gap-1 pr-1 text-[10px] text-navy-500 lg:flex">
+        <span className="ml-auto hidden shrink-0 items-center gap-1 pr-1 text-xs text-navy-500 lg:flex">
           <Lock className="size-3" />
           {index?.simulated ? "Demo index — no recording service connected" : "Live recording index"}
         </span>
@@ -245,7 +245,7 @@ function TimeLanes({
   return (
     <div className="flex h-full min-h-0 flex-col">
       {/* Date + legend strip */}
-      <div className="flex h-6 shrink-0 items-center gap-3 border-b border-navy-100 px-3 text-[10px] text-navy-500">
+      <div className="flex h-6 shrink-0 items-center gap-3 border-b border-navy-100 px-3 text-xs text-navy-500">
         <span className="flex items-center gap-1 font-semibold text-navy-700">
           <CalendarClock className="size-3" />
           {fmtShortDate(startMs)}
@@ -274,7 +274,7 @@ function TimeLanes({
                 aria-pressed={activeChannel === ch.id}
                 title={`Select ${ch.id} ${ch.label} — click to drive the transport with this channel`}
                 className={cn(
-                  "flex h-6 w-full items-center gap-1.5 text-left text-[10.5px] transition-colors",
+                  "flex h-6 w-full items-center gap-1.5 text-left text-xs transition-colors",
                   activeChannel === ch.id
                     ? "font-semibold text-electric-700"
                     : "text-navy-700 hover:text-navy-900"
@@ -300,7 +300,7 @@ function TimeLanes({
               {ticks.map((t) => (
                 <span
                   key={t.label + t.left}
-                  className="absolute top-0 -translate-x-1/2 text-[9px] tabular-nums text-navy-400"
+                  className="absolute top-0 -translate-x-1/2 text-xs tabular-nums text-navy-400"
                   style={{ left: `${t.left}%` }}
                 >
                   {t.label}
@@ -338,7 +338,7 @@ function TimeLanes({
                     )}
                   >
                     {ch.unavailable ? (
-                      <span className="absolute inset-0 flex items-center justify-center text-[9px] font-medium text-navy-400">
+                      <span className="absolute inset-0 flex items-center justify-center text-xs font-medium text-navy-400">
                         Channel Unavailable
                       </span>
                     ) : (
@@ -374,7 +374,7 @@ function TimeLanes({
                 style={{ left: `${pct(cursorMs)}%` }}
               >
                 <span className="absolute -left-1 top-0 size-1.5 -translate-y-1/2 rounded-full bg-navy-900" />
-                <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-sm bg-navy-900 px-1.5 py-0.5 text-[9.5px] font-semibold tabular-nums text-white shadow-sm">
+                <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-sm bg-navy-900 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-white shadow-sm">
                   {fmtClockOfDay(cursorMs)}
                 </span>
               </div>
@@ -399,8 +399,8 @@ function EmptyLanes({ title, note, pulse }: { title: string; note: string; pulse
   return (
     <div className="flex h-full flex-col items-center justify-center gap-1 px-6 text-center">
       <CalendarClock className={cn("size-4 text-navy-300", pulse && "animate-pulse")} />
-      <p className="text-[11px] font-semibold text-navy-700">{title}</p>
-      <p className="max-w-[420px] text-[10px] leading-4 text-navy-500">{note}</p>
+      <p className="text-xs font-semibold text-navy-700">{title}</p>
+      <p className="max-w-[420px] text-xs leading-4 text-navy-500">{note}</p>
     </div>
   );
 }
@@ -425,9 +425,9 @@ function FileTable({
   }
   return (
     <div className="scroll-thin h-full overflow-auto">
-      <table className="w-full border-collapse text-[11px]">
+      <table className="w-full border-collapse text-sm">
         <thead className="sticky top-0 z-10 bg-white">
-          <tr className="border-b border-navy-200 text-left text-[10px] font-semibold uppercase tracking-wide text-navy-500">
+          <tr className="border-b border-navy-200 text-left text-xs font-semibold uppercase tracking-wide text-navy-500">
             <Th>File name</Th>
             <Th className="w-[52px]">Ch</Th>
             <Th className="w-[74px]">Start</Th>
@@ -440,7 +440,7 @@ function FileTable({
         <tbody className="divide-y divide-navy-100">
           {index.files.map((f) => (
             <tr key={f.id} className="hover:bg-navy-50">
-              <td className="truncate px-2 py-1 font-mono text-[10px] text-navy-800" title={f.name}>
+              <td className="truncate px-2 py-1 font-mono text-xs text-navy-800" title={f.name}>
                 {f.name}
               </td>
               <td className="px-2 py-1 font-semibold text-navy-700">{f.channel}</td>
@@ -498,16 +498,16 @@ function EventTable({
     return (
       <div className="flex h-full flex-col items-center justify-center gap-1 text-center">
         <ListChecks className="size-4 text-navy-300" />
-        <p className="text-[11px] font-semibold text-navy-700">No events in this window</p>
-        <p className="text-[10px] text-navy-500">The device recorded no alarm events for this search.</p>
+        <p className="text-xs font-semibold text-navy-700">No events in this window</p>
+        <p className="text-xs text-navy-500">The device recorded no alarm events for this search.</p>
       </div>
     );
   }
   return (
     <div className="scroll-thin h-full overflow-auto">
-      <table className="w-full border-collapse text-[11px]">
+      <table className="w-full border-collapse text-sm">
         <thead className="sticky top-0 z-10 bg-white">
-          <tr className="border-b border-navy-200 text-left text-[10px] font-semibold uppercase tracking-wide text-navy-500">
+          <tr className="border-b border-navy-200 text-left text-xs font-semibold uppercase tracking-wide text-navy-500">
             <Th className="w-[132px]">Timestamp</Th>
             <Th className="w-[92px]">Vehicle</Th>
             <Th className="w-[46px]">Ch</Th>
@@ -527,7 +527,7 @@ function EventTable({
               <td className="px-2 py-1">
                 <span
                   className={cn(
-                    "rounded-sm border px-1 py-px text-[9.5px] font-semibold",
+                    "rounded-sm border px-1 py-px text-xs font-semibold",
                     e.severity === "High"
                       ? "border-red-200 bg-red-50 text-red-700"
                       : e.severity === "Medium"
@@ -546,7 +546,7 @@ function EventTable({
                   type="button"
                   onClick={() => onPlay(e)}
                   title="Jump the playhead to this event"
-                  className="flex h-5 items-center gap-1 rounded-sm border border-navy-200 px-1.5 text-[10px] font-medium text-navy-700 hover:bg-navy-50 [&_svg]:size-3"
+                  className="flex h-5 items-center gap-1 rounded-sm border border-navy-200 px-1.5 text-xs font-medium text-navy-700 hover:bg-navy-50 [&_svg]:size-3"
                 >
                   <PlayCircle />
                   Play
@@ -576,8 +576,8 @@ function ExportTable({ rows }: { rows: ExportRow[] }) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-1 px-6 text-center">
         <FolderDown className="size-4 text-navy-300" />
-        <p className="text-[11px] font-semibold text-navy-700">No clips queued</p>
-        <p className="max-w-[420px] text-[10px] leading-4 text-navy-500">
+        <p className="text-xs font-semibold text-navy-700">No clips queued</p>
+        <p className="max-w-[420px] text-xs leading-4 text-navy-500">
           Use the download action on a file or the toolbar to queue a clip. Exports need a recording
           service, so queued clips wait rather than silently failing.
         </p>
@@ -586,9 +586,9 @@ function ExportTable({ rows }: { rows: ExportRow[] }) {
   }
   return (
     <div className="scroll-thin h-full overflow-auto">
-      <table className="w-full border-collapse text-[11px]">
+      <table className="w-full border-collapse text-sm">
         <thead className="sticky top-0 z-10 bg-white">
-          <tr className="border-b border-navy-200 text-left text-[10px] font-semibold uppercase tracking-wide text-navy-500">
+          <tr className="border-b border-navy-200 text-left text-xs font-semibold uppercase tracking-wide text-navy-500">
             <Th className="w-[92px]">Vehicle</Th>
             <Th className="w-[120px]">Channels</Th>
             <Th className="w-[142px]">Window</Th>
@@ -609,14 +609,14 @@ function ExportTable({ rows }: { rows: ExportRow[] }) {
                   <div className="h-1 flex-1 overflow-hidden rounded-full bg-navy-100">
                     <div className="h-full rounded-full bg-electric-500" style={{ width: `${r.progress}%` }} />
                   </div>
-                  <span className="w-6 shrink-0 text-right text-[9.5px] tabular-nums text-navy-500">
+                  <span className="w-6 shrink-0 text-right text-xs tabular-nums text-navy-500">
                     {r.progress}%
                   </span>
                 </div>
               </td>
               <td className="px-2 py-1">
                 <span
-                  className={cn("rounded-sm border px-1 py-px text-[9.5px] font-semibold", EXPORT_META[r.status].className)}
+                  className={cn("rounded-sm border px-1 py-px text-xs font-semibold", EXPORT_META[r.status].className)}
                   title={r.reason}
                 >
                   {EXPORT_META[r.status].label}
@@ -640,10 +640,10 @@ function TableEmpty({ status, what }: { status: string; what: string }) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-1 text-center">
       <FileVideo className="size-4 text-navy-300" />
-      <p className="text-[11px] font-semibold text-navy-700">
+      <p className="text-xs font-semibold text-navy-700">
         {status === "loading" ? "Loading" : "No"} {what}
       </p>
-      <p className="text-[10px] text-navy-500">
+      <p className="text-xs text-navy-500">
         {status === "loading" ? "Reading the device index…" : "Run a search to load the recording index."}
       </p>
     </div>
