@@ -1,5 +1,6 @@
 import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import { FleetProvider } from "@/context/FleetContext";
+import { FleetAdminProvider } from "@/context/FleetAdminContext";
 import { AppLayout } from "@/components/layout/AppLayout";
 import DashboardPage from "@/pages/DashboardPage";
 import LiveFleetPage from "@/pages/LiveFleetPage";
@@ -9,9 +10,10 @@ import PlaybackPage from "@/pages/PlaybackPage";
 import { ServerPage } from "@/pages/PlaceholderPages";
 import { OperationsPage } from "@/pages/OperationsPage";
 import ReportsAnalyticsPage from "@/pages/ReportsAnalyticsPage";
-import { AlertsPage, VehicleManagementPage } from "@/pages/DemoModulePages";
+import { AlertsPage } from "@/pages/DemoModulePages";
 import { MORE_PAGE_ITEMS } from "@/data/moreNavigation";
 import { MoreAdminPage } from "@/pages/MoreAdminPage";
+import { FleetAdminPage } from "@/pages/FleetAdminPage";
 
 /**
  * HashRouter keeps every route (/dashboard, /live-fleet, ...) working when the
@@ -20,6 +22,7 @@ import { MoreAdminPage } from "@/pages/MoreAdminPage";
 export default function App() {
   return (
     <FleetProvider>
+      <FleetAdminProvider>
       <HashRouter>
         <Routes>
           <Route element={<AppLayout />}>
@@ -30,9 +33,9 @@ export default function App() {
             <Route path="/video-monitor" element={<VideoMonitorPage />} />
             <Route path="/playback" element={<PlaybackPage />} />
             <Route path="/reports" element={<ReportsAnalyticsPage />} />
-            {MORE_PAGE_ITEMS.map((item) => <Route key={item.id} path={item.path} element={<MoreAdminPage key={item.id} moduleId={item.id} />} />)}
+            {MORE_PAGE_ITEMS.filter((item) => !["vehicles", "alerts"].includes(item.id)).map((item) => <Route key={item.id} path={item.path} element={ ["companies","motorcades","devices","device-communication","sim-inventory","drivers","unassigned-devices","assignments","vehicle-management"].includes(item.id) ? <FleetAdminPage moduleId={item.id} /> : <MoreAdminPage moduleId={item.id} /> } />)}
             <Route path="/alerts" element={<AlertsPage />} />
-            <Route path="/vehicles" element={<VehicleManagementPage />} />
+            <Route path="/vehicles" element={<FleetAdminPage moduleId="vehicles" />} />
             <Route path="/operations" element={<OperationsPage />} />
             <Route path="/operations/:module" element={<OperationsPage />} />
             <Route path="/server" element={<ServerPage />} />
@@ -40,6 +43,7 @@ export default function App() {
           </Route>
         </Routes>
       </HashRouter>
+      </FleetAdminProvider>
     </FleetProvider>
   );
 }
