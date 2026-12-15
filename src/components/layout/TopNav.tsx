@@ -1,20 +1,40 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   Bell,
+  Building2,
   ChevronDown,
+  CircleHelp,
+  Cloud,
+  Database,
+  FileCog,
+  Fingerprint,
+  HardDrive,
+  KeyRound,
+  Link2,
+  Map,
+  MapPinned,
+  Package,
+  RadioTower,
+  ServerCog,
+  ShieldCheck,
+  SlidersHorizontal,
+  Smartphone,
+  UserRound,
+  UsersRound,
+  Waypoints,
   ClipboardList,
   LayoutDashboard,
   LogOut,
   MoreHorizontal,
   PlayCircle,
+  Cpu,
+  Truck,
   Radio,
   Search,
   Settings,
-  Truck,
   User,
   Video,
-  Waypoints,
   Settings2,
 } from "lucide-react";
 import { useFleet } from "@/context/FleetContext";
@@ -44,8 +64,45 @@ export const NAV_ITEMS = [
   { to: "/operations", label: "Operations", icon: Settings2 },
 ];
 
-/** Secondary links folded into the "More" menu, as in the reference. */
-const MORE_ITEMS = [{ to: "/alerts", label: "Alerts & Events" }, { to: "/vehicles", label: "Vehicle Management" }, { to: "/server", label: "Server" }];
+type MoreEntry = { label: string; icon: typeof Building2; to?: string };
+const MORE_SECTIONS: { title: string; entries: MoreEntry[] }[] = [
+  { title: "Fleet Administration", entries: [
+    { label: "Companies", icon: Building2 },
+    { label: "Motorcades", icon: Waypoints },
+    { label: "Vehicles", icon: Truck, to: "/vehicles" },
+    { label: "Devices", icon: Cpu },
+    { label: "Device Communication", icon: RadioTower },
+    { label: "SIM Inventory", icon: Smartphone },
+    { label: "Drivers", icon: UserRound },
+    { label: "Unassigned Devices", icon: Package },
+    { label: "Assignments", icon: Link2 },
+    { label: "Alerts & Events", icon: Bell, to: "/alerts" },
+    // Vehicle Management is the same existing /vehicles destination, so it is not duplicated.
+  ] },
+  { title: "Administration", entries: [
+    { label: "Users", icon: UsersRound },
+    { label: "Roles & Permissions", icon: ShieldCheck },
+    { label: "Audit History", icon: Fingerprint },
+    { label: "Console Experience", icon: SlidersHorizontal },
+  ] },
+  { title: "Platform & Workspaces", entries: [
+    { label: "Server Control", icon: ServerCog, to: "/server" },
+    { label: "Client Workspaces", icon: Cloud },
+    { label: "Signed Licenses", icon: KeyRound },
+    { label: "Branding & Domains", icon: Building2 },
+    { label: "Passenger Tracking", icon: MapPinned },
+    { label: "Map Providers", icon: Map },
+    { label: "AI & Safety Policies", icon: ShieldCheck },
+    { label: "Report Configuration", icon: FileCog, to: "/reports" },
+    { label: "Security & Users", icon: UsersRound },
+    { label: "Configuration", icon: SlidersHorizontal },
+    { label: "Runtime Topology", icon: Waypoints },
+    { label: "Storage & Deployment", icon: Database },
+    { label: "Media Capacity", icon: HardDrive },
+    { label: "Backup Center", icon: Database },
+    { label: "Data Recovery", icon: CircleHelp },
+  ] },
+];
 
 function Logo() {
   return (
@@ -212,6 +269,36 @@ function ProfileMenu() {
   );
 }
 
+function MoreSections() {
+  const [isMobile, setIsMobile] = useState(() => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches);
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 767px)");
+    const sync = () => setIsMobile(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
+  return <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3" aria-label="More navigation sections">
+    {MORE_SECTIONS.map((section) => <details key={section.title} open={!isMobile ? true : undefined} className="min-w-0 rounded-md border border-navy-100 bg-white">
+      <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between rounded-t-md px-3 py-2 text-xs font-semibold uppercase tracking-wide text-navy-800 hover:bg-navy-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-electric-500 [&::-webkit-details-marker]:hidden">
+        {section.title}<ChevronDown className="size-4 shrink-0 text-navy-400 transition-transform open:rotate-180"/>
+      </summary>
+      <div className="space-y-0.5 px-1.5 pb-1.5">
+        {section.entries.map((entry) => {
+          const Icon = entry.icon;
+          const rowClass = "flex min-h-9 w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm text-navy-800 outline-none transition-colors hover:bg-navy-50 focus-visible:ring-2 focus-visible:ring-electric-500";
+          return entry.to ? <DropdownMenuItem key={entry.label} asChild className="p-0 focus:bg-transparent data-[highlighted]:bg-transparent">
+            <NavLink to={entry.to} className={rowClass}><Icon className="size-4 shrink-0 text-navy-500"/><span className="min-w-0 flex-1">{entry.label}</span></NavLink>
+          </DropdownMenuItem> : <DropdownMenuItem key={entry.label} disabled title="This module does not have a route in the current build" className={cn(rowClass, "cursor-not-allowed text-navy-500 opacity-60 hover:bg-transparent focus:bg-transparent data-[highlighted]:bg-transparent")}>
+            <Icon className="size-4 shrink-0 text-navy-400"/><span className="min-w-0 flex-1">{entry.label}</span><span className="shrink-0 text-xs font-normal text-navy-400">Unavailable</span>
+          </DropdownMenuItem>;
+        })}
+      </div>
+    </details>)}
+  </div>;
+}
+
 export function TopNav() {
   return (
     <header className="flex h-[52px] shrink-0 items-center gap-3 overflow-hidden bg-navy-900 px-3 text-white 2xl:gap-5 2xl:px-4">
@@ -253,14 +340,12 @@ export function TopNav() {
               <ChevronDown className="!size-3.5" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="min-w-[10rem]">
-            {MORE_ITEMS.map((m) => (
-              <DropdownMenuItem key={m.to} asChild>
-                <NavLink to={m.to} className="cursor-pointer rounded-sm px-2 py-1.5 text-xs">
-                  {m.label}
-                </NavLink>
-              </DropdownMenuItem>
-            ))}
+          <DropdownMenuContent align="end" sideOffset={8} className="w-[min(1080px,calc(100vw-24px))] max-h-[calc(100dvh-72px)] overflow-y-auto p-2">
+            <div className="mb-2 flex items-center justify-between border-b border-navy-100 px-2 pb-2">
+              <div><p className="text-sm font-semibold text-navy-900">More modules</p><p className="text-xs text-navy-500">Fleet administration, platform and workspace tools</p></div>
+              <span className="rounded border border-navy-200 bg-navy-50 px-2 py-1 text-xs text-navy-600">Unavailable routes are disabled</span>
+            </div>
+            <MoreSections />
           </DropdownMenuContent>
         </DropdownMenu>
       </nav>
@@ -271,12 +356,14 @@ export function TopNav() {
             <MoreHorizontal className="size-5" />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="min-w-52">
-          <DropdownMenuLabel>ROADLENZ modules</DropdownMenuLabel>
-          {[...NAV_ITEMS, ...MORE_ITEMS].map((item) => {
-            const Icon = ("icon" in item ? item.icon : Settings2) as typeof Settings2;
-            return <DropdownMenuItem key={item.to} asChild><NavLink to={item.to} className="flex cursor-pointer items-center gap-2"><Icon className="size-4" />{item.label}</NavLink></DropdownMenuItem>;
-          })}
+        <DropdownMenuContent align="start" className="w-[min(420px,calc(100vw-20px))] max-h-[calc(100dvh-72px)] overflow-y-auto p-2">
+          <DropdownMenuLabel>ROADLENZ navigation</DropdownMenuLabel>
+          <div className="grid grid-cols-2 gap-1">
+            {NAV_ITEMS.map((item) => { const Icon = item.icon; return <DropdownMenuItem key={item.to} asChild className="min-h-10 text-sm"><NavLink to={item.to} className="flex w-full items-center gap-2"><Icon className="size-4 shrink-0"/>{item.label}</NavLink></DropdownMenuItem>; })}
+          </div>
+          <DropdownMenuSeparator />
+          <DropdownMenuLabel className="text-navy-800">More</DropdownMenuLabel>
+          <MoreSections />
         </DropdownMenuContent>
       </DropdownMenu>
 
