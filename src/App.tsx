@@ -10,6 +10,8 @@ import { ServerPage } from "@/pages/PlaceholderPages";
 import { OperationsPage } from "@/pages/OperationsPage";
 import ReportsAnalyticsPage from "@/pages/ReportsAnalyticsPage";
 import { AlertsPage, VehicleManagementPage } from "@/pages/DemoModulePages";
+import { MORE_PAGE_ITEMS } from "@/data/moreNavigation";
+import { MoreAdminPage } from "@/pages/MoreAdminPage";
 
 /**
  * HashRouter keeps every route (/dashboard, /live-fleet, ...) working when the
@@ -28,6 +30,7 @@ export default function App() {
             <Route path="/video-monitor" element={<VideoMonitorPage />} />
             <Route path="/playback" element={<PlaybackPage />} />
             <Route path="/reports" element={<ReportsAnalyticsPage />} />
+            {MORE_PAGE_ITEMS.map((item) => <Route key={item.id} path={item.path} element={<MoreAdminPage key={item.id} moduleId={item.id} />} />)}
             <Route path="/alerts" element={<AlertsPage />} />
             <Route path="/vehicles" element={<VehicleManagementPage />} />
             <Route path="/operations" element={<OperationsPage />} />
