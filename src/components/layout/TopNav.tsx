@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   Bell,
@@ -213,30 +213,27 @@ function ProfileMenu() {
 }
 
 function MoreSections() {
-  const [isMobile, setIsMobile] = useState(() => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches);
-  useEffect(() => {
-    const media = window.matchMedia("(max-width: 767px)");
-    const sync = () => setIsMobile(media.matches);
-    sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, []);
+  const [expandedGroup, setExpandedGroup] = useState<string | null>(null);
 
-  return <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3" aria-label="More navigation sections">
-    {MORE_SECTIONS.map((section) => <details key={section.title} open={!isMobile ? true : undefined} className="min-w-0 rounded-md border border-navy-100 bg-white">
-      <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between rounded-t-md px-3 py-2 text-xs font-semibold uppercase tracking-wide text-navy-800 hover:bg-navy-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-electric-500 [&::-webkit-details-marker]:hidden">
-        {section.title}<ChevronDown className="size-4 shrink-0 text-navy-400 transition-transform open:rotate-180"/>
-      </summary>
-      <div className="space-y-0.5 px-1.5 pb-1.5">
-        {section.items.map((entry) => {
-          const Icon = entry.icon;
-          const rowClass = "flex min-h-9 w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm text-navy-800 outline-none transition-colors hover:bg-navy-50 focus-visible:ring-2 focus-visible:ring-electric-500";
-          return <DropdownMenuItem key={entry.id} asChild className="p-0 focus:bg-transparent data-[highlighted]:bg-transparent">
-            <NavLink to={entry.path} className={({ isActive }) => cn(rowClass, isActive && "bg-electric-50 font-semibold text-electric-800")}><Icon className="size-4 shrink-0 text-navy-500"/><span className="min-w-0 flex-1">{entry.label}</span></NavLink>
-          </DropdownMenuItem>;
-        })}
-      </div>
-    </details>)}
+  return <div className="space-y-0.5" aria-label="More navigation sections">
+    {MORE_SECTIONS.map((section) => {
+      const expanded = expandedGroup === section.title;
+      const panelId = `more-group-${section.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+      return <section key={section.title} className="border-b border-navy-100 last:border-b-0">
+        <DropdownMenuItem aria-expanded={expanded} aria-controls={expanded ? panelId : undefined} onSelect={(event) => { event.preventDefault(); setExpandedGroup(expanded ? null : section.title); }} className={cn("flex min-h-9 w-full justify-between gap-2 rounded px-2.5 text-left text-xs font-semibold uppercase tracking-wide text-navy-800 hover:bg-navy-50 data-[highlighted]:bg-navy-50", expanded && "text-electric-800")}>
+          <span>{section.title}</span><ChevronDown className={cn("size-3.5 shrink-0 text-navy-400 transition-transform", expanded && "rotate-180 text-electric-700")}/>
+        </DropdownMenuItem>
+        {expanded&&<div id={panelId} className="space-y-0.5 pb-1 pl-1.5" role="region" aria-label={section.title}>
+          {section.items.map((entry) => {
+            const Icon = entry.icon;
+            const rowClass = "flex min-h-[35px] w-full items-center gap-2 rounded px-2 text-left text-sm text-navy-800 outline-none transition-colors hover:bg-blue-50 focus-visible:ring-2 focus-visible:ring-electric-500";
+            return <DropdownMenuItem key={entry.id} asChild className="p-0 focus:bg-transparent data-[highlighted]:bg-transparent">
+              <NavLink to={entry.path} className={({ isActive }) => cn(rowClass, isActive && "bg-blue-50 font-medium text-electric-800")}><Icon className="size-3.5 shrink-0 text-navy-500"/><span className="min-w-0 flex-1">{entry.label}</span></NavLink>
+            </DropdownMenuItem>;
+          })}
+        </div>}
+      </section>;
+    })}
   </div>;
 }
 
@@ -281,8 +278,7 @@ export function TopNav() {
               <ChevronDown className="!size-3.5" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" sideOffset={8} className="w-[min(960px,calc(100vw-24px))] max-h-[70dvh] overflow-y-auto p-2">
-            <div className="mb-1 border-b border-navy-100 px-2 pb-2"><p className="text-sm font-semibold text-navy-900">More modules</p><p className="text-xs text-navy-500">Fleet administration, administration and platform workspaces</p></div>
+          <DropdownMenuContent align="end" sideOffset={8} className="w-[min(280px,calc(100vw-24px))] max-h-[70dvh] overflow-y-auto rounded-md border-navy-200 p-1 shadow-md shadow-navy-950/10">
             <MoreSections />
           </DropdownMenuContent>
         </DropdownMenu>
@@ -294,7 +290,7 @@ export function TopNav() {
             <MoreHorizontal className="size-5" />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-[min(420px,calc(100vw-20px))] max-h-[70dvh] overflow-y-auto p-2">
+        <DropdownMenuContent align="start" className="w-[min(300px,calc(100vw-20px))] max-h-[70dvh] overflow-y-auto p-2">
           <DropdownMenuLabel>ROADLENZ navigation</DropdownMenuLabel>
           <div className="grid grid-cols-2 gap-1">
             {NAV_ITEMS.map((item) => { const Icon = item.icon; return <DropdownMenuItem key={item.to} asChild className="min-h-10 text-sm"><NavLink to={item.to} className="flex w-full items-center gap-2"><Icon className="size-4 shrink-0"/>{item.label}</NavLink></DropdownMenuItem>; })}
