@@ -1,6 +1,7 @@
 import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import { FleetProvider } from "@/context/FleetContext";
 import { FleetAdminProvider } from "@/context/FleetAdminContext";
+import { AdministrationProvider } from "@/context/AdministrationContext";
 import { AppLayout } from "@/components/layout/AppLayout";
 import DashboardPage from "@/pages/DashboardPage";
 import LiveFleetPage from "@/pages/LiveFleetPage";
@@ -14,6 +15,7 @@ import { AlertsPage } from "@/pages/DemoModulePages";
 import { MORE_PAGE_ITEMS } from "@/data/moreNavigation";
 import { MoreAdminPage } from "@/pages/MoreAdminPage";
 import { FleetAdminPage } from "@/pages/FleetAdminPage";
+import { AdministrationPage } from "@/pages/AdministrationPage";
 
 /**
  * HashRouter keeps every route (/dashboard, /live-fleet, ...) working when the
@@ -23,6 +25,7 @@ export default function App() {
   return (
     <FleetProvider>
       <FleetAdminProvider>
+      <AdministrationProvider>
       <HashRouter>
         <Routes>
           <Route element={<AppLayout />}>
@@ -33,6 +36,8 @@ export default function App() {
             <Route path="/video-monitor" element={<VideoMonitorPage />} />
             <Route path="/playback" element={<PlaybackPage />} />
             <Route path="/reports" element={<ReportsAnalyticsPage />} />
+            <Route path="/administration" element={<Navigate to="/administration/users" replace />} />
+            <Route path="/administration/:module" element={<AdministrationPage />} />
             {MORE_PAGE_ITEMS.filter((item) => !["vehicles", "alerts"].includes(item.id)).map((item) => <Route key={item.id} path={item.path} element={ ["companies","motorcades","devices","device-communication","sim-inventory","drivers","unassigned-devices","assignments","vehicle-management"].includes(item.id) ? <FleetAdminPage moduleId={item.id} /> : <MoreAdminPage moduleId={item.id} /> } />)}
             <Route path="/alerts" element={<AlertsPage />} />
             <Route path="/vehicles" element={<FleetAdminPage moduleId="vehicles" />} />
@@ -43,6 +48,7 @@ export default function App() {
           </Route>
         </Routes>
       </HashRouter>
+      </AdministrationProvider>
       </FleetAdminProvider>
     </FleetProvider>
   );

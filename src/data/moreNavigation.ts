@@ -1,7 +1,7 @@
 import {
-  Activity, Bell, Building2, Cloud, Cpu, Database, FileCog, Fingerprint,
+  Activity, Bell, Building2, Cloud, Cpu, Database, FileCog,
   HardDrive, KeyRound, Link2, Map, MapPinned, Package, RadioTower, ServerCog,
-  ShieldCheck, SlidersHorizontal, Smartphone, Truck, UserRound, UsersRound, Waypoints, type LucideIcon,
+  ShieldCheck, Smartphone, Truck, UserRound, Waypoints, type LucideIcon,
 } from "lucide-react";
 
 export type MoreRouteItem = {
@@ -27,15 +27,6 @@ export const MORE_MENU_GROUPS: { title: string; items: MoreRouteItem[] }[] = [
       { id: "assignments", label: "Assignments", path: "/assignments", icon: Link2 },
       { id: "alerts", label: "Alerts & Events", path: "/alerts", icon: Bell, existing: true },
       { id: "vehicle-management", label: "Vehicle Management", path: "/vehicle-management", icon: Truck },
-    ],
-  },
-  {
-    title: "Administration",
-    items: [
-      { id: "users", label: "Users", path: "/users", icon: UsersRound },
-      { id: "roles-permissions", label: "Roles & Permissions", path: "/roles-permissions", icon: ShieldCheck },
-      { id: "audit-history", label: "Audit History", path: "/audit-history", icon: Fingerprint },
-      { id: "console-experience", label: "Console Experience", path: "/console-experience", icon: SlidersHorizontal },
     ],
   },
   {

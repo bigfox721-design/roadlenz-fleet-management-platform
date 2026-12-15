@@ -43,6 +43,7 @@ export const NAV_ITEMS = [
   { to: "/playback", label: "Playback", icon: PlayCircle },
   { to: "/reports", label: "Reports", icon: ClipboardList },
   { to: "/operations", label: "Operations", icon: Settings2 },
+  { to: "/administration/users", label: "Admin", icon: Settings },
 ];
 
 const MORE_SECTIONS = MORE_MENU_GROUPS;
