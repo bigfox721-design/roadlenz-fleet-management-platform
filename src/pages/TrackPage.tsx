@@ -19,7 +19,6 @@ import {
 import type { Map as LeafletMap } from "leaflet";
 import { useFleet } from "@/context/FleetContext";
 import { buildLiveTrack, buildTrackHistory, type GpsRecord, type TrackHistory } from "@/data/trackHistory";
-import { fmtDateTime } from "@/lib/format";
 import { cn } from "@/utils/cn";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
@@ -356,7 +355,7 @@ export function TrackPage() {
             ))}
           </div>
 
-          <Select value={plate} onChange={(e) => handleSelectVehicle(e.target.value)} aria-label="Vehicle" className="h-7 w-40 text-[11px]">
+          <Select value={plate} onChange={(e) => handleSelectVehicle(e.target.value)} aria-label="Vehicle" className="h-7 w-[220px] shrink-0 text-[11px]">
             {vehicles.map((v) => (
               <option key={v.plate} value={v.plate}>
                 {v.plate} · {v.company}
@@ -366,11 +365,11 @@ export function TrackPage() {
 
           <label className="flex shrink-0 items-center gap-1">
             <span className="text-[10px] font-medium uppercase tracking-wide text-navy-500">From</span>
-            <Input type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} className="h-7 w-[148px] px-1.5 text-[11px]" aria-label="From date and time" />
+            <Input type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} className="h-7 w-[164px] px-1.5 text-[11px]" aria-label="From date and time" />
           </label>
           <label className="flex shrink-0 items-center gap-1">
             <span className="text-[10px] font-medium uppercase tracking-wide text-navy-500">To</span>
-            <Input type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} className="h-7 w-[148px] px-1.5 text-[11px]" aria-label="To date and time" />
+            <Input type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} className="h-7 w-[164px] px-1.5 text-[11px]" aria-label="To date and time" />
           </label>
 
           <div className="flex shrink-0 items-center gap-0.5">
@@ -386,7 +385,7 @@ export function TrackPage() {
             ))}
           </div>
 
-          <Button size="sm" onClick={onLoadRoute} disabled={loading} className="ml-auto h-7 shrink-0 px-2 text-[11px]">
+          <Button size="sm" onClick={onLoadRoute} disabled={loading} className="h-7 shrink-0 px-2 text-[11px]">
             {loading ? <Loader2 className="animate-spin" /> : <Play />} {loading ? "Loading" : "Load Route"}
           </Button>
         </div>
@@ -451,6 +450,15 @@ export function TrackPage() {
               </Button>
             </div>
 
+            {/* Route marker legend. Pickup/parking categories are not present in the current route event schema. */}
+            <div className="absolute bottom-2 left-2 z-[500] flex max-w-[calc(100%-24px)] flex-wrap items-center gap-x-2.5 gap-y-1 rounded-md border border-navy-200 bg-white/90 px-2 py-1 text-[9px] leading-3 text-navy-600 shadow-sm" aria-label="Map marker legend">
+              <span className="flex items-center gap-1 whitespace-nowrap"><i className="size-2 rounded-full bg-green-600"/>Start</span>
+              <span className="flex items-center gap-1 whitespace-nowrap"><i className="size-2 rounded-full bg-red-600"/>End</span>
+              {showStops && <span className="flex items-center gap-1 whitespace-nowrap"><i className="size-2 rounded-full bg-yellow-500"/>Stop</span>}
+              <span className="flex items-center gap-1 whitespace-nowrap"><i className="size-2 rounded-full bg-electric-600"/>GPS point</span>
+              <span className="text-slate-500">Pickup/parking event data unavailable</span>
+            </div>
+
             {/* Right-centre zoom */}
             <div className="absolute right-3 top-1/2 z-[500] flex -translate-y-1/2 flex-col overflow-hidden rounded-md border border-navy-200 bg-white shadow-sm">
               <button type="button" onClick={() => mapRef.current?.zoomIn()} className="flex size-8 items-center justify-center text-navy-700 hover:bg-navy-50" aria-label="Zoom in" title="Zoom in">
@@ -465,29 +473,6 @@ export function TrackPage() {
                 <Crosshair className="size-4" />
               </button>
             </div>
-
-            {/* Selected stop details */}
-            {selectedStop !== null && history.stops[selectedStop] && (
-              <div className="absolute bottom-3 left-3 z-[600] w-[208px] rounded-md border border-navy-200 bg-white/95 px-2.5 py-2 text-xs leading-4 shadow-md">
-                <div className="flex items-start justify-between gap-2">
-                  <span className="text-xs font-semibold text-navy-900">{history.stops[selectedStop].location}</span>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedStop(null)}
-                    className="text-navy-400 hover:text-navy-700"
-                    aria-label="Close stop details"
-                  >
-                    ×
-                  </button>
-                </div>
-                <div className="mt-1 space-y-0.5 text-navy-600">
-                  <div>Arrival <span className="tabular-nums font-medium text-navy-900">{fmtDateTime(new Date(history.stops[selectedStop].arriveMs).toISOString())}</span></div>
-                  <div>Departure <span className="tabular-nums font-medium text-navy-900">{fmtDateTime(new Date(history.stops[selectedStop].departMs).toISOString())}</span></div>
-                  <div>Duration <span className="font-medium text-navy-900">{fmtDuration(history.stops[selectedStop].durationMin)}</span></div>
-                </div>
-              </div>
-            )}
-
 
           </div>
 

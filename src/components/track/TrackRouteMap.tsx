@@ -1,9 +1,9 @@
 import { useEffect, useMemo } from "react";
-import { MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap } from "react-leaflet";
+import { MapContainer, Marker, Polyline, Popup, TileLayer, Tooltip, useMap } from "react-leaflet";
 import L from "leaflet";
 import { Map as LeafletMap } from "leaflet";
 import { CHENNAI_CENTER, CHENNAI_ZOOM } from "@/data/vehicles";
-import { fmtTime } from "@/lib/format";
+import { fmtDateTime, fmtTime } from "@/lib/format";
 import { haversineKm, type GpsRecord, type TrackHistory } from "@/data/trackHistory";
 import { MAP_PROVIDERS, type MapProviderId } from "@/components/map/MapProviderSelector";
 
@@ -28,7 +28,7 @@ const pointIcon = () =>
     html: `<div class="rl-trk-dot"></div>`,
   });
 
-/** Dedicated recorded-stop marker: a filled blue dot inside a soft halo. */
+/** Dedicated GPS-derived stop marker: a yellow dot inside a soft halo. */
 const stopIcon = () =>
   L.divIcon({
     className: "rl-icon",
@@ -263,15 +263,25 @@ export function TrackRouteMap({
           position={[st.lat, st.lng]}
           icon={iconStop}
           zIndexOffset={selectedStop === i ? 700 : 500}
-          eventHandlers={{ click: () => onSelectStop(selectedStop === i ? null : i) }}
+          eventHandlers={{ click: () => onSelectStop(i) }}
         >
-          <Tooltip direction="top" offset={[0, -12]}>
-            <span className="block font-semibold">{st.location}</span>
-            <span className="block">
-              {fmtTime(new Date(st.arriveMs).toISOString())} → {fmtTime(new Date(st.departMs).toISOString())}
-            </span>
-            <span className="block">Stopped {st.durationMin} min</span>
-          </Tooltip>
+          <Popup
+            autoPan
+            maxWidth={280}
+            className="rl-track-event-popup"
+            eventHandlers={{ remove: () => onSelectStop(null) }}
+          >
+            <div className="min-w-[220px] max-w-[250px]">
+              <div className="mb-1.5 border-b border-navy-100 pb-1 text-xs font-semibold text-navy-900">{st.location}</div>
+              <dl className="grid grid-cols-[76px_minmax(0,1fr)] gap-x-2 gap-y-1 text-[11px] leading-4">
+                <dt className="text-navy-500">Point type</dt><dd className="font-medium text-navy-900">Stop</dd>
+                <dt className="text-navy-500">Vehicle</dt><dd className="font-semibold text-navy-900">{history.plate}</dd>
+                <dt className="text-navy-500">Arrival</dt><dd className="tabular-nums text-navy-800">{fmtDateTime(new Date(st.arriveMs).toISOString())}</dd>
+                <dt className="text-navy-500">Departure</dt><dd className="tabular-nums text-navy-800">{fmtDateTime(new Date(st.departMs).toISOString())}</dd>
+                <dt className="text-navy-500">Duration</dt><dd className="font-medium text-navy-900">{st.durationMin} min</dd>
+              </dl>
+            </div>
+          </Popup>
         </Marker>
       ))}
 
