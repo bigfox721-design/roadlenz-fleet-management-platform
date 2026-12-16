@@ -335,9 +335,9 @@ export function TrackPage() {
       />
 
       <section className={cn("flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-page", compact ? "gap-1 p-1" : "gap-1 p-1.5")}>
-        <header className="flex shrink-0 items-center justify-between px-1"><h1 className="text-sm font-semibold text-navy-900">Track / History</h1><span className="text-[10px] text-navy-500">Route playback & trip details</span></header>
-        {/* Tracking toolbar */}
-        <div className="flex shrink-0 flex-wrap items-center gap-1 rounded-md border border-navy-200 bg-white px-1.5 py-1 xl:flex-nowrap">
+        <header className="flex min-h-7 shrink-0 items-center justify-between px-1"><h1 className="text-sm font-semibold leading-5 text-navy-900">Track / History</h1><span className="text-[11px] leading-4 text-navy-500">Route playback &amp; trip details</span></header>
+        {/* Tracking controls: a distinct, balanced row beneath the page heading. */}
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5 rounded-md border border-navy-200 bg-white px-2.5 py-1.5 xl:flex-nowrap">
           <div className="flex rounded-md border border-navy-200 p-0.5">
             {(["history", "live"] as const).map((m) => (
               <button
@@ -346,7 +346,7 @@ export function TrackPage() {
                 onClick={() => switchMode(m)}
                 aria-pressed={mode === m}
                 className={cn(
-                  "h-6 rounded-sm px-2 text-[11px] font-semibold capitalize",
+                  "h-7 rounded-sm px-2.5 text-xs font-semibold capitalize",
                   mode === m ? "bg-navy-900 text-white" : "text-navy-600 hover:bg-navy-50"
                 )}
               >
@@ -355,7 +355,7 @@ export function TrackPage() {
             ))}
           </div>
 
-          <Select value={plate} onChange={(e) => handleSelectVehicle(e.target.value)} aria-label="Vehicle" className="h-7 w-[220px] shrink-0 text-[11px]">
+          <Select value={plate} onChange={(e) => handleSelectVehicle(e.target.value)} aria-label="Vehicle" className="h-8 w-[clamp(240px,16.25vw,260px)] shrink-0 text-xs">
             {vehicles.map((v) => (
               <option key={v.plate} value={v.plate}>
                 {v.plate} · {v.company}
@@ -364,12 +364,12 @@ export function TrackPage() {
           </Select>
 
           <label className="flex shrink-0 items-center gap-1">
-            <span className="text-[10px] font-medium uppercase tracking-wide text-navy-500">From</span>
-            <Input type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} className="h-7 w-[164px] px-1.5 text-[11px]" aria-label="From date and time" />
+            <span className="text-[11px] font-medium uppercase tracking-wide text-navy-500">From</span>
+            <Input type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} className="h-8 w-[164px] px-2 text-xs" aria-label="From date and time" />
           </label>
           <label className="flex shrink-0 items-center gap-1">
-            <span className="text-[10px] font-medium uppercase tracking-wide text-navy-500">To</span>
-            <Input type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} className="h-7 w-[164px] px-1.5 text-[11px]" aria-label="To date and time" />
+            <span className="text-[11px] font-medium uppercase tracking-wide text-navy-500">To</span>
+            <Input type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} className="h-8 w-[164px] px-2 text-xs" aria-label="To date and time" />
           </label>
 
           <div className="flex shrink-0 items-center gap-0.5">
@@ -378,14 +378,14 @@ export function TrackPage() {
                 key={p}
                 type="button"
                 onClick={() => applyPreset(p)}
-                className="h-6 rounded border border-navy-200 px-1.5 text-[10px] font-medium text-navy-700 hover:border-navy-300 hover:bg-navy-50"
+                className="h-7 rounded border border-navy-200 px-2 text-[11px] font-medium text-navy-700 hover:border-navy-300 hover:bg-navy-50"
               >
                 {p === "today" ? "Today" : p === "yesterday" ? "Yesterday" : p === "24h" ? "24h" : "7d"}
               </button>
             ))}
           </div>
 
-          <Button size="sm" onClick={onLoadRoute} disabled={loading} className="h-7 shrink-0 px-2 text-[11px]">
+          <Button size="sm" onClick={onLoadRoute} disabled={loading} className="h-8 shrink-0 px-3 text-xs">
             {loading ? <Loader2 className="animate-spin" /> : <Play />} {loading ? "Loading" : "Load Route"}
           </Button>
         </div>
