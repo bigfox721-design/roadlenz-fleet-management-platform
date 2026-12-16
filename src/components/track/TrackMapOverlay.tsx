@@ -2,7 +2,6 @@ import { X } from "lucide-react";
 import type { TrackHistory } from "@/data/trackHistory";
 import type { Vehicle } from "@/types/fleet";
 import { STATUS_META } from "@/lib/status";
-import { fmtDateTime } from "@/lib/format";
 
 interface TrackMapOverlayProps {
   history: TrackHistory;
@@ -33,8 +32,6 @@ export function TrackMapOverlay({ history, vehicle, mode, onClose }: TrackMapOve
       <Field label="Route Status" value={status}/>
       <Field label="Start Location" value={history.route.from.name}/>
       <Field label="End Location" value={history.route.to.name}/>
-      <Field label="GPS Date" value={fmtDateTime(new Date(history.startMs).toISOString())}/>
-      <Field label="Route Distance" value={`${history.distanceKm} km`}/>
       <Field label="GPS Points" value={String(history.records.length)}/>
       <Field label="GPS Gaps" value={String(history.gpsGaps)}/>
     </dl>

@@ -88,7 +88,7 @@ export function PlaybackBar({ history, index, playing, speed, onTogglePlay, onSt
         <span className="shrink-0 text-xs tabular-nums text-navy-600">
           {current ? fmtTime(new Date(current.t).toISOString()) : "--:--"}
         </span>
-        <span className="shrink-0 text-xs tabular-nums text-navy-400">
+        <span className="hidden shrink-0 text-[11px] tabular-nums text-navy-400 xl:inline">
           {fmtDateTime(new Date(history.startMs).toISOString())} → {fmtDateTime(new Date(history.endMs).toISOString())}
         </span>
       </div>

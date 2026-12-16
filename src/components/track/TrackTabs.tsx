@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CalendarDays, Clock, Flag, Gauge, MapPin, PauseCircle, Route } from "lucide-react";
+import { Clock, MapPin, PauseCircle, Route, UserRound, Truck, MapPinned, ArrowLeftRight } from "lucide-react";
 import { fmtDateTime, fmtTime } from "@/lib/format";
 import type { TrackHistory } from "@/data/trackHistory";
+import type { Vehicle } from "@/types/fleet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/utils/cn";
 
@@ -23,7 +24,7 @@ export const fmtDuration = (minutes: number) => {
 
 function Cell({ icon: Icon, label, value }: { icon: typeof MapPin; label: string; value: ReactNode }) {
   return (
-    <div className="flex min-w-0 items-center gap-2 border-navy-100 px-3 py-1.5">
+    <div className="flex min-w-0 items-center gap-2 border-b border-r border-navy-100 px-3 py-0.5 last:border-r-0">
       <Icon className="mt-px size-3.5 shrink-0 text-electric-500" />
       <div className="min-w-0">
         <div className="text-[10px] font-medium uppercase leading-4 tracking-wide text-navy-500">{label}</div>
@@ -130,7 +131,7 @@ function Table({ head, rows, empty }: { head: string[]; rows: ReactNode[][]; emp
 }
 
 /** Bottom tabbed information section of the Track module. */
-export function TrackTabs({ history }: { history: TrackHistory }) {
+export function TrackTabs({ history, vehicle }: { history: TrackHistory; vehicle: Vehicle }) {
   const overspeed = history.records.filter((r) => r.speed > 60);
 
   return (
@@ -148,29 +149,15 @@ export function TrackTabs({ history }: { history: TrackHistory }) {
         </span>
       </div>
 
-      <TabsContent
-        value="summary"
-        className="min-h-0 flex-1 overflow-hidden px-2.5 py-0.5 focus-visible:outline-none"
-      >
-        <div className="grid grid-cols-3 gap-x-2 divide-x divide-navy-100">
-          <div className="space-y-0">
-            <Cell icon={CalendarDays} label="Trip Start Time" value={fmtDateTime(new Date(history.startMs).toISOString())} />
-            <Cell icon={Flag} label="Trip End Time" value={fmtDateTime(new Date(history.endMs).toISOString())} />
-          </div>
-          <div>
-            <Cell icon={MapPin} label="Total Distance" value={`${history.distanceKm} km`} />
-            <Cell icon={Route} label="Driving Duration" value={fmtDuration(history.drivingMin)} />
-          </div>
-          <div>
-            <Cell icon={PauseCircle} label="Stoppage Duration" value={fmtDuration(history.stoppageMin)} />
-            <Cell icon={Gauge} label="Average Speed" value={`${history.avgSpeed} km/h`} />
-          </div>
-        </div>
-        <div className="grid grid-cols-3 gap-x-2 divide-x divide-navy-100 border-t border-navy-100">
-          <Cell icon={Gauge} label="Maximum Speed" value={`${history.maxSpeed} km/h`} />
-          <Cell icon={Clock} label="Total Stops" value={history.stops.length} />
-          <Cell icon={Clock} label="GPS Gaps" value={history.gpsGaps} />
-        </div>
+      <TabsContent value="summary" className="grid min-h-0 flex-1 grid-cols-2 grid-rows-4 overflow-hidden px-1 py-0 focus-visible:outline-none md:grid-cols-4 md:grid-rows-2">
+        <Cell icon={UserRound} label="Driver" value={vehicle.driver} />
+        <Cell icon={Truck} label="Vehicle Type" value={vehicle.type} />
+        <Cell icon={Clock} label="Last Seen" value={fmtDateTime(vehicle.lastSeen)} />
+        <Cell icon={MapPinned} label="Geofence" value="—" />
+        <Cell icon={MapPin} label="Distance Today" value={`${history.distanceKm} km`} />
+        <Cell icon={Route} label="Driving Time" value={fmtDuration(history.drivingMin)} />
+        <Cell icon={PauseCircle} label="Idle Time" value={fmtDuration(history.stoppageMin)} />
+        <Cell icon={ArrowLeftRight} label="Trips Today" value={history.journeys.length} />
       </TabsContent>
 
       <TabsContent value="journeys" className="min-h-0 flex-1 overflow-hidden px-2 py-1 focus-visible:outline-none">

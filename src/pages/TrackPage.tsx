@@ -167,6 +167,7 @@ export function TrackPage() {
           }
 
           setHistory(next);
+          setOverlayOpen(true);
           setLoaded({ plate: nextPlate, windowStartMs, windowEndMs });
           setIndex(nextMode === "live" ? 0 : Math.max(0, next.records.length - 1));
           setPlaying(false);
@@ -330,7 +331,7 @@ export function TrackPage() {
             ))}
           </div>
 
-          <Select value={plate} onChange={(e) => handleSelectVehicle(e.target.value)} aria-label="Vehicle" className="w-52">
+          <Select value={plate} onChange={(e) => handleSelectVehicle(e.target.value)} aria-label="Vehicle" className="w-44">
             {vehicles.map((v) => (
               <option key={v.plate} value={v.plate}>
                 {v.plate} · {v.company}
@@ -340,11 +341,11 @@ export function TrackPage() {
 
           <label className="flex items-center gap-1.5">
             <span className="text-xs font-medium uppercase tracking-wide text-navy-500">From</span>
-            <Input type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} className="w-[168px]" aria-label="From date and time" />
+            <Input type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} className="w-[148px]" aria-label="From date and time" />
           </label>
           <label className="flex items-center gap-1.5">
             <span className="text-xs font-medium uppercase tracking-wide text-navy-500">To</span>
-            <Input type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} className="w-[168px]" aria-label="To date and time" />
+            <Input type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} className="w-[148px]" aria-label="To date and time" />
           </label>
 
           <div className="flex items-center gap-1">
@@ -403,14 +404,9 @@ export function TrackPage() {
               <TrackMapOverlay history={history} vehicle={vehicle} mode={mode} onClose={() => setOverlayOpen(false)} />
             </div>}
 
-            {/* Top-right: total distance + map controls */}
-            <div className="absolute right-3 top-3 z-[500] flex flex-col items-end gap-1.5">
-              <div className="flex items-center gap-1.5 rounded-md border border-navy-200 bg-white/95 px-2.5 py-1.5 shadow-sm">
-                <RouteIcon className="size-3.5 text-electric-600" />
-                <span className="text-xs font-medium text-navy-800">
-                  Total Distance: <span className="font-bold tabular-nums">{history.distanceKm} km</span>
-                </span>
-              </div>
+            {/* Map provider and fullscreen controls */}
+            <div className="absolute right-3 top-3 z-[500] flex items-center gap-1 rounded-md border border-navy-200 bg-white/95 p-1 shadow-sm">
+              <span className="px-1 text-[10px] font-semibold text-navy-500">Map Provider</span>
               <div className="flex items-center gap-1">
                 <div className="flex rounded-md border border-navy-200 bg-white p-0.5 shadow-sm">
                   {(["map", "satellite"] as MapType[]).map((t) => (
@@ -560,8 +556,8 @@ export function TrackPage() {
          * the Trip Summary rows at 1366x768.
          * Anything taller than the panel scrolls inside its own tab only.
          */}
-        <div className="flex min-h-[118px] shrink-0 flex-1 flex-col overflow-hidden rounded-md border border-navy-200 bg-white">
-          <TrackTabs history={history} />
+        <div className="flex h-[clamp(116px,15vh,132px)] shrink-0 flex-col overflow-hidden rounded-md border border-navy-200 bg-white">
+          <TrackTabs history={history} vehicle={vehicle} />
         </div>
 
 

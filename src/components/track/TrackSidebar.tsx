@@ -132,17 +132,17 @@ export function TrackSidebar({ vehicles, selectedPlate, onSelect, collapsed, onT
           >
             {allOpen ? <ChevronDown className="size-3.5 text-navy-500" /> : <ChevronRight className="size-3.5 text-navy-500" />}
             <Truck className="size-3.5 text-navy-500" />
-            <span className="flex-1 text-xs font-semibold text-navy-900">All Vehicles</span>
+            <span className="flex-1 text-xs font-semibold text-navy-900">Vehicle Status</span>
             <span className="rounded-sm bg-navy-100 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-navy-700">
               {filtered.length}
             </span>
           </button>
           {allOpen && (
-            <div className="flex flex-wrap gap-1 px-3 pb-2">
+            <div className="grid grid-cols-3 gap-1.5 px-3 pb-2">
+              <button type="button" aria-pressed={!statusFilter} onClick={() => setStatusFilter(null)} className={cn("flex min-w-0 flex-col rounded border px-1.5 py-1 text-left", !statusFilter ? "border-electric-300 bg-electric-50" : "border-navy-200")}><span className="truncate text-[10px] text-navy-600">All Vehicles</span><span className="text-xs font-bold tabular-nums text-navy-900">{vehicles.length}</span></button>
               {statusOrder.map((s) => (
-                <button key={s} type="button" aria-pressed={statusFilter === s} onClick={() => setStatusFilter((current) => current === s ? null : s)} className={cn("flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-xs", statusFilter === s ? "border-electric-400 bg-electric-50 text-electric-800" : "border-navy-200 text-navy-700")}>
-                  <span className="size-1.5 rounded-full" style={{ backgroundColor: STATUS_META[s].hex }} />
-                  {STATUS_META[s].label}<span className="font-semibold tabular-nums text-navy-900">{countBy(s)}</span>
+                <button key={s} type="button" aria-pressed={statusFilter === s} onClick={() => setStatusFilter((current) => current === s ? null : s)} className={cn("flex min-w-0 flex-col rounded border px-1.5 py-1 text-left", statusFilter === s ? "border-electric-300 bg-electric-50" : "border-navy-200")}>
+                  <span className="flex items-center gap-1 truncate text-[10px] text-navy-600"><span className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: STATUS_META[s].hex }} />{STATUS_META[s].label}</span><span className="text-xs font-bold tabular-nums text-navy-900">{countBy(s)}</span>
                 </button>
               ))}
             </div>
