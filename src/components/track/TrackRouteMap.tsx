@@ -112,6 +112,7 @@ interface TrackMapProps {
   /** Index into history.stops of the stop the operator selected, or null. */
   selectedStop: number | null;
   onSelectStop: (index: number | null) => void;
+  onSelectRoute: () => void;
   /** Layer visibility, driven by the Layers menu. */
   showStops: boolean;
   showGaps: boolean;
@@ -157,6 +158,7 @@ export function TrackRouteMap({
   mapRef,
   selectedStop,
   onSelectStop,
+  onSelectRoute,
   showStops,
   showGaps,
   showArrows,
@@ -235,6 +237,7 @@ export function TrackRouteMap({
         <Polyline
           positions={line}
           pathOptions={{ color: "#1f6feb", weight: 4, opacity: 0.92, lineJoin: "round", lineCap: "round" }}
+          eventHandlers={{ click: onSelectRoute }}
         />
       )}
 
@@ -294,7 +297,7 @@ export function TrackRouteMap({
 
       {/* Start / end — from the first and last records, never the visual direction */}
       {start && (
-        <Marker position={[start.lat, start.lng]} icon={iconS} zIndexOffset={900} keyboard>
+        <Marker position={[start.lat, start.lng]} icon={iconS} zIndexOffset={900} keyboard eventHandlers={{ click: onSelectRoute }}>
           <Tooltip direction="top" offset={[0, -16]} permanent className="rl-trk-label">
             <span className="rl-trk-label-title">Start</span>
             <span className="rl-trk-label-sub">{history.route.from.name}</span>
@@ -302,7 +305,7 @@ export function TrackRouteMap({
         </Marker>
       )}
       {end && (
-        <Marker position={[end.lat, end.lng]} icon={iconE} zIndexOffset={900} keyboard>
+        <Marker position={[end.lat, end.lng]} icon={iconE} zIndexOffset={900} keyboard eventHandlers={{ click: onSelectRoute }}>
           <Tooltip direction="top" offset={[0, -16]} permanent className="rl-trk-label">
             <span className="rl-trk-label-title">End</span>
             <span className="rl-trk-label-sub">{history.route.to.name}</span>

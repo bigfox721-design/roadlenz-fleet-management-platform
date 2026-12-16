@@ -421,11 +421,11 @@ export function TrackPage() {
               showArrows={showArrows}
               selectedStop={selectedStop}
               onSelectStop={setSelectedStop}
+              onSelectRoute={() => setOverlayOpen(true)}
             />
 
-            {/* Top-left: the fixed-size information overlay. One component for
-                every vehicle, so its dimensions never depend on content. */}
-            {overlayOpen && popupPosition && <div className="pointer-events-none absolute z-[500]" style={{ left: popupPosition.left, top: popupPosition.top }}>
+            {/* Route details overlay, anchored beside the midpoint and kept above Leaflet markers. */}
+            {overlayOpen && <div className="pointer-events-none absolute z-[750]" style={{ left: popupPosition?.left ?? "40%", top: popupPosition?.top ?? "18%" }}>
               <TrackMapOverlay history={history} vehicle={vehicle} mode={mode} onClose={() => setOverlayOpen(false)} />
             </div>}
 
