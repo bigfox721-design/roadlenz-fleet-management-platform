@@ -46,6 +46,7 @@ function SelectedVehicleCard({ vehicle }: { vehicle: Vehicle }) {
  */
 export function TrackSidebar({ vehicles, selectedPlate, onSelect, collapsed, onToggleCollapsed }: TrackSidebarProps) {
   const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<VehicleStatus | null>(null);
   /* Start with the selected vehicle's company expanded so the current
      selection is visible without extra clicks. */
   const [openCompanies, setOpenCompanies] = useState<Partial<Record<CompanyName, boolean>>>(() => {
@@ -56,8 +57,8 @@ export function TrackSidebar({ vehicles, selectedPlate, onSelect, collapsed, onT
 
   const filtered = useMemo(() => {
     const q = query.trim().toUpperCase().replace(/\s+/g, "");
-    return vehicles.filter((v) => !q || v.plate.includes(q) || v.deviceNo.includes(q));
-  }, [vehicles, query]);
+    return vehicles.filter((v) => (!q || v.plate.includes(q) || v.deviceNo.includes(q)) && (!statusFilter || v.status === statusFilter));
+  }, [vehicles, query, statusFilter]);
 
   const selected = vehicles.find((v) => v.plate === selectedPlate) ?? vehicles[0];
   const statusOrder: VehicleStatus[] = ["online", "driving", "parked", "offline", "alarm"];
@@ -139,11 +140,10 @@ export function TrackSidebar({ vehicles, selectedPlate, onSelect, collapsed, onT
           {allOpen && (
             <div className="flex flex-wrap gap-1 px-3 pb-2">
               {statusOrder.map((s) => (
-                <span key={s} className="flex items-center gap-1 rounded-sm border border-navy-200 px-1.5 py-0.5 text-xs text-navy-700">
+                <button key={s} type="button" aria-pressed={statusFilter === s} onClick={() => setStatusFilter((current) => current === s ? null : s)} className={cn("flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-xs", statusFilter === s ? "border-electric-400 bg-electric-50 text-electric-800" : "border-navy-200 text-navy-700")}>
                   <span className="size-1.5 rounded-full" style={{ backgroundColor: STATUS_META[s].hex }} />
-                  {STATUS_META[s].label}
-                  <span className="font-semibold tabular-nums text-navy-900">{countBy(s)}</span>
-                </span>
+                  {STATUS_META[s].label}<span className="font-semibold tabular-nums text-navy-900">{countBy(s)}</span>
+                </button>
               ))}
             </div>
           )}

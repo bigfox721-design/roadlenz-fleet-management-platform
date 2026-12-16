@@ -56,26 +56,11 @@ const toLocalInput = (ms: number) => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
-function MetricCard({
-  icon: Icon,
-  value,
-  label,
-}: {
-  icon: typeof MapPin;
-  value: string;
-  label: string;
-}) {
-  return (
-    <div className="flex items-center gap-2 rounded-md border border-navy-200 bg-white px-2.5 py-1">
-      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-electric-50 text-electric-600">
-        <Icon className="size-3" />
-      </span>
-      <div className="min-w-0">
-        <div className="truncate text-sm font-semibold leading-4 tabular-nums text-navy-900">{value}</div>
-        <div className="truncate text-xs leading-4 text-navy-500">{label}</div>
-      </div>
-    </div>
-  );
+function MetricCard({ icon: Icon, value, label }: { icon: typeof MapPin; value: string; label: string }) {
+  return <div className="flex min-w-0 items-center gap-2 border-r border-navy-200 px-3 py-1.5 last:border-r-0">
+    <Icon className="size-4 shrink-0 text-electric-600" />
+    <div className="min-w-0"><div className="truncate text-sm font-semibold leading-4 tabular-nums text-navy-900">{value}</div><div className="truncate text-[10px] leading-4 text-navy-500">{label}</div></div>
+  </div>;
 }
 
 /**
@@ -100,6 +85,7 @@ export function TrackPage() {
   const [showGaps, setShowGaps] = useState(true);
   const [showArrows, setShowArrows] = useState(true);
   const [selectedStop, setSelectedStop] = useState<number | null>(null);
+  const [overlayOpen, setOverlayOpen] = useState(true);
 
   /* On short screens tighten gutters first, so the map keeps its height. */
   const [compact, setCompact] = useState(
@@ -324,6 +310,7 @@ export function TrackPage() {
       />
 
       <section className={cn("flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-page", compact ? "gap-1 p-1" : "gap-1.5 p-1.5")}>
+        <header className="flex shrink-0 items-center justify-between px-1"><h1 className="text-sm font-semibold text-navy-900">Track / History</h1><span className="text-[10px] text-navy-500">Route playback & trip details</span></header>
         {/* Tracking toolbar */}
         <div className="flex shrink-0 flex-wrap items-center gap-2 rounded-md border border-navy-200 bg-white px-2 py-1">
           <div className="flex rounded-md border border-navy-200 p-0.5">
@@ -379,7 +366,7 @@ export function TrackPage() {
         </div>
 
         {/* Route analytics */}
-        <div className="grid shrink-0 grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
+        <div className="grid shrink-0 grid-cols-2 gap-0 rounded-md border border-navy-200 bg-white md:grid-cols-3 xl:grid-cols-6">
           {metrics.map((m) => (
             <MetricCard key={m.label} icon={m.icon} value={m.value} label={m.label} />
           ))}
@@ -412,13 +399,9 @@ export function TrackPage() {
 
             {/* Top-left: the fixed-size information overlay. One component for
                 every vehicle, so its dimensions never depend on content. */}
-            <TrackMapOverlay
-              history={history}
-              plate={vehicle.plate}
-              mode={mode}
-              showGaps={showGaps}
-              showStops={showStops}
-            />
+            {overlayOpen && <div className="absolute left-3 top-3 z-[500]">
+              <TrackMapOverlay history={history} vehicle={vehicle} mode={mode} onClose={() => setOverlayOpen(false)} />
+            </div>}
 
             {/* Top-right: total distance + map controls */}
             <div className="absolute right-3 top-3 z-[500] flex flex-col items-end gap-1.5">
@@ -577,15 +560,11 @@ export function TrackPage() {
          * the Trip Summary rows at 1366x768.
          * Anything taller than the panel scrolls inside its own tab only.
          */}
-        <div className="flex h-[clamp(118px,16vh,150px)] shrink-0 flex-col overflow-hidden rounded-md border border-navy-200 bg-white">
+        <div className="flex min-h-[118px] shrink-0 flex-1 flex-col overflow-hidden rounded-md border border-navy-200 bg-white">
           <TrackTabs history={history} />
         </div>
 
-        <p className="shrink-0 pb-0 text-xs leading-4 text-navy-400">
-          Route records are generated locally for demonstration ({history.records.length} fixes, {history.route.from.name} → {history.route.to.name}, {history.distanceKm} km) because no
-          historical GPS store is connected. Start and end markers are taken from the first and last records chronologically. Connect{" "}
-          <code className="font-mono">GET /api/v1/vehicles/{"{plate}"}/track</code> to show real history.
-        </p>
+
       </section>
     </div>
   );

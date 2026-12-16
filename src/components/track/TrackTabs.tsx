@@ -23,11 +23,11 @@ export const fmtDuration = (minutes: number) => {
 
 function Cell({ icon: Icon, label, value }: { icon: typeof MapPin; label: string; value: ReactNode }) {
   return (
-    <div className="flex min-w-0 items-center gap-1.5 border-navy-100 px-2.5 py-0">
+    <div className="flex min-w-0 items-center gap-2 border-navy-100 px-3 py-1.5">
       <Icon className="mt-px size-3.5 shrink-0 text-electric-500" />
       <div className="min-w-0">
-        <div className="text-xs font-medium uppercase leading-4 tracking-wide text-navy-500">{label}</div>
-        <div className="truncate text-sm font-semibold leading-4 tabular-nums text-navy-900">{value}</div>
+        <div className="text-[10px] font-medium uppercase leading-4 tracking-wide text-navy-500">{label}</div>
+        <div className="truncate text-sm font-semibold leading-5 tabular-nums text-navy-900">{value}</div>
       </div>
     </div>
   );
