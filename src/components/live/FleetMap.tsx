@@ -2,8 +2,6 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode
 import { MapContainer, Marker, Polyline, TileLayer, Circle, Tooltip, useMap } from "react-leaflet";
 import L from "leaflet";
 import {
-  Check,
-  ChevronDown,
   Crosshair,
   Layers,
   Maximize2,
@@ -20,7 +18,8 @@ import { fmtInt } from "@/lib/format";
 import { STATUS_META } from "@/lib/status";
 import type { Vehicle } from "@/types/fleet";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { MAP_PROVIDERS, MapProviderSelector, type MapProviderId } from "@/components/map/MapProviderSelector";
 
 export interface MapLayers {
   markers: boolean;
@@ -46,15 +45,7 @@ interface AnchorPoint {
 
 export const DEFAULT_LAYERS: MapLayers = { markers: true, labels: true, localities: true, geofences: false, history: false };
 
-type MapProviderId = "osm" | "osm-hot" | "topo" | "esri-imagery";
 type TileStatus = "loading" | "loaded" | "error";
-const MAP_PROVIDERS: { id: MapProviderId; label: string; url: string; attribution: string; maxZoom: number }[] = [
-  { id: "osm", label: "OSM", url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19 },
-  { id: "osm-hot", label: "OSM HOT", url: "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · Tiles style by <a href="https://www.hotosm.org/">Humanitarian OpenStreetMap Team</a>', maxZoom: 19 },
-  { id: "topo", label: "Topo", url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", attribution: 'Map data: &copy; OpenStreetMap contributors, SRTM · Map style: <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)', maxZoom: 17 },
-  { id: "esri-imagery", label: "Esri Imagery", url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community', maxZoom: 19 },
-];
-const GLOBAL_PROVIDERS = ["Google Road", "Google Sat", "Google Hybrid"] as const;
 
 /* ---------- Map internals ---------- */
 
@@ -306,31 +297,7 @@ export function FleetMap({
 
       {/* Map provider, layer and fullscreen controls */}
       <div className="absolute right-3 top-3 z-[500] flex items-center gap-1.5">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm" className="h-8 gap-2 bg-white shadow-sm" aria-label={`Map Provider: ${selectedProvider.label}`}>
-              <span className="text-xs text-navy-500">Map Provider</span>
-              <span className="text-xs font-semibold text-navy-900">{selectedProvider.label}</span>
-              <ChevronDown className="size-3.5 text-navy-500" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuLabel className="text-[10px] uppercase tracking-wide text-navy-500">Free Maps</DropdownMenuLabel>
-            {MAP_PROVIDERS.map((item) => (
-              <DropdownMenuItem key={item.id} onSelect={() => { setProvider(item.id); setTileStatus("loading"); }} className="flex cursor-pointer items-center justify-between gap-3 text-xs">
-                <span>{item.label}</span>{provider===item.id&&<Check className="size-3.5 text-teal-700"/>}
-              </DropdownMenuItem>
-            ))}
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel className="text-[10px] uppercase tracking-wide text-navy-500">Global Providers</DropdownMenuLabel>
-            {GLOBAL_PROVIDERS.map((label) => (
-              <DropdownMenuItem key={label} disabled className="flex items-center justify-between gap-2 text-xs opacity-60">
-                <span>{label}</span><span className="text-[10px] text-slate-500">API key required</span>
-              </DropdownMenuItem>
-            ))}
-            <p className="px-2 pb-1.5 pt-1 text-[10px] leading-4 text-slate-500">Google Maps JavaScript API key and billing are not configured. Google layers are unavailable in this demo.</p>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <MapProviderSelector value={provider} onChange={(id) => { setProvider(id); setTileStatus("loading"); }} />
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

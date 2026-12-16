@@ -16,10 +16,6 @@ import {
   Layers,
   Loader2,
   AlertTriangle,
-  Check,
-  Map as MapIcon,
-  Satellite,
-  Grid3x3,
 } from "lucide-react";
 import type { Map as LeafletMap } from "leaflet";
 import { useFleet } from "@/context/FleetContext";
@@ -31,17 +27,16 @@ import { Input, Select } from "@/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuCheckboxItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { TrackSidebar } from "@/components/track/TrackSidebar";
-import { TrackRouteMap, type MapType, routeEndpoints } from "@/components/track/TrackRouteMap";
+import { TrackRouteMap, type MapType } from "@/components/track/TrackRouteMap";
 import { PlaybackBar, type PlaybackSpeed } from "@/components/track/PlaybackBar";
 import { TrackTabs, fmtDuration } from "@/components/track/TrackTabs";
 import { TrackMapOverlay } from "@/components/track/TrackMapOverlay";
+import { MapProviderSelector } from "@/components/map/MapProviderSelector";
 
 /** Local midnight today, epoch ms. */
 const startOfToday = () => {
@@ -78,7 +73,7 @@ export function TrackPage() {
   const [plate, setPlate] = useState(selectedPlate);
   const [mode, setMode] = useState<"history" | "live">("history");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => typeof window !== "undefined" && window.innerWidth < 768);
-  const [mapType, setMapType] = useState<MapType>("map");
+  const [mapType, setMapType] = useState<MapType>("osm");
   const [follow, setFollow] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showStops, setShowStops] = useState(true);
@@ -135,7 +130,6 @@ export function TrackPage() {
 
   const vehicle = vehicles.find((v) => v.plate === plate) ?? vehicles[0];
   const cursor: GpsRecord | null = history.records[Math.min(index, history.records.length - 1)] ?? null;
-  const { start, end } = routeEndpoints(history);
 
   /**
    * Fetch and render the route for an explicit range.
@@ -313,7 +307,7 @@ export function TrackPage() {
       <section className={cn("flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-page", compact ? "gap-1 p-1" : "gap-1.5 p-1.5")}>
         <header className="flex shrink-0 items-center justify-between px-1"><h1 className="text-sm font-semibold text-navy-900">Track / History</h1><span className="text-[10px] text-navy-500">Route playback & trip details</span></header>
         {/* Tracking toolbar */}
-        <div className="flex shrink-0 flex-wrap items-center gap-2 rounded-md border border-navy-200 bg-white px-2 py-1">
+        <div className="flex shrink-0 flex-wrap items-center gap-1 rounded-md border border-navy-200 bg-white px-1.5 py-1 xl:flex-nowrap">
           <div className="flex rounded-md border border-navy-200 p-0.5">
             {(["history", "live"] as const).map((m) => (
               <button
@@ -322,7 +316,7 @@ export function TrackPage() {
                 onClick={() => switchMode(m)}
                 aria-pressed={mode === m}
                 className={cn(
-                  "h-6 rounded-sm px-2.5 text-xs font-semibold capitalize",
+                  "h-6 rounded-sm px-2 text-[11px] font-semibold capitalize",
                   mode === m ? "bg-navy-900 text-white" : "text-navy-600 hover:bg-navy-50"
                 )}
               >
@@ -331,7 +325,7 @@ export function TrackPage() {
             ))}
           </div>
 
-          <Select value={plate} onChange={(e) => handleSelectVehicle(e.target.value)} aria-label="Vehicle" className="w-44">
+          <Select value={plate} onChange={(e) => handleSelectVehicle(e.target.value)} aria-label="Vehicle" className="h-7 w-40 text-[11px]">
             {vehicles.map((v) => (
               <option key={v.plate} value={v.plate}>
                 {v.plate} · {v.company}
@@ -339,29 +333,29 @@ export function TrackPage() {
             ))}
           </Select>
 
-          <label className="flex items-center gap-1.5">
-            <span className="text-xs font-medium uppercase tracking-wide text-navy-500">From</span>
-            <Input type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} className="w-[148px]" aria-label="From date and time" />
+          <label className="flex shrink-0 items-center gap-1">
+            <span className="text-[10px] font-medium uppercase tracking-wide text-navy-500">From</span>
+            <Input type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} className="h-7 w-[148px] px-1.5 text-[11px]" aria-label="From date and time" />
           </label>
-          <label className="flex items-center gap-1.5">
-            <span className="text-xs font-medium uppercase tracking-wide text-navy-500">To</span>
-            <Input type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} className="w-[148px]" aria-label="To date and time" />
+          <label className="flex shrink-0 items-center gap-1">
+            <span className="text-[10px] font-medium uppercase tracking-wide text-navy-500">To</span>
+            <Input type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} className="h-7 w-[148px] px-1.5 text-[11px]" aria-label="To date and time" />
           </label>
 
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-0.5">
             {(["today", "yesterday", "24h", "7d"] as const).map((p) => (
               <button
                 key={p}
                 type="button"
                 onClick={() => applyPreset(p)}
-                className="h-7 rounded-md border border-navy-200 px-2 text-xs font-medium text-navy-700 hover:border-navy-300 hover:bg-navy-50"
+                className="h-6 rounded border border-navy-200 px-1.5 text-[10px] font-medium text-navy-700 hover:border-navy-300 hover:bg-navy-50"
               >
                 {p === "today" ? "Today" : p === "yesterday" ? "Yesterday" : p === "24h" ? "24h" : "7d"}
               </button>
             ))}
           </div>
 
-          <Button size="sm" onClick={onLoadRoute} disabled={loading} className="ml-auto">
+          <Button size="sm" onClick={onLoadRoute} disabled={loading} className="ml-auto h-7 shrink-0 px-2 text-[11px]">
             {loading ? <Loader2 className="animate-spin" /> : <Play />} {loading ? "Loading" : "Load Route"}
           </Button>
         </div>
@@ -400,33 +394,27 @@ export function TrackPage() {
 
             {/* Top-left: the fixed-size information overlay. One component for
                 every vehicle, so its dimensions never depend on content. */}
-            {overlayOpen && <div className="absolute left-3 top-3 z-[500]">
+            {overlayOpen && <div className="pointer-events-none absolute left-3 right-3 top-3 z-[500]">
               <TrackMapOverlay history={history} vehicle={vehicle} mode={mode} onClose={() => setOverlayOpen(false)} />
             </div>}
 
-            {/* Map provider and fullscreen controls */}
-            <div className="absolute right-3 top-3 z-[500] flex items-center gap-1 rounded-md border border-navy-200 bg-white/95 p-1 shadow-sm">
-              <span className="px-1 text-[10px] font-semibold text-navy-500">Map Provider</span>
-              <div className="flex items-center gap-1">
-                <div className="flex rounded-md border border-navy-200 bg-white p-0.5 shadow-sm">
-                  {(["map", "satellite"] as MapType[]).map((t) => (
-                    <button
-                      key={t}
-                      type="button"
-                      onClick={() => setMapType(t)}
-                      className={cn(
-                        "h-6 rounded-sm px-2 text-xs font-medium capitalize",
-                        mapType === t ? "bg-navy-900 text-white" : "text-navy-600 hover:bg-navy-50"
-                      )}
-                    >
-                      {t}
-                    </button>
-                  ))}
-                </div>
-                <Button variant="outline" size="icon" className="size-7 bg-white shadow-sm" onClick={toggleFullscreen} aria-label="Toggle fullscreen" title="Fullscreen">
-                  {isFullscreen ? <Minimize2 /> : <Maximize2 />}
-                </Button>
-              </div>
+            {/* Shared Live Fleet map-provider selector and map actions */}
+            <div className="absolute right-3 top-3 z-[500] flex max-w-[calc(100%-24px)] items-center gap-1.5">
+              <MapProviderSelector value={mapType} onChange={setMapType} compact />
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" className="h-7 bg-white px-2 shadow-sm" title="Show or hide map layers"><Layers className="size-3.5"/><span className="text-xs">Layers</span></Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuLabel>Route layers</DropdownMenuLabel>
+                  <DropdownMenuCheckboxItem checked={showStops} onCheckedChange={setShowStops} onSelect={(e) => e.preventDefault()}>Stop markers</DropdownMenuCheckboxItem>
+                  <DropdownMenuCheckboxItem checked={showGaps} onCheckedChange={setShowGaps} onSelect={(e) => e.preventDefault()}>GPS gaps</DropdownMenuCheckboxItem>
+                  <DropdownMenuCheckboxItem checked={showArrows} onCheckedChange={setShowArrows} onSelect={(e) => e.preventDefault()}>Direction arrows</DropdownMenuCheckboxItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <Button variant="outline" size="icon" className="size-7 bg-white shadow-sm" onClick={toggleFullscreen} aria-label="Toggle fullscreen" title="Fullscreen">
+                {isFullscreen ? <Minimize2 /> : <Maximize2 />}
+              </Button>
             </div>
 
             {/* Right-centre zoom */}
@@ -461,35 +449,7 @@ export function TrackPage() {
               >
                 <Crosshair /> {follow ? "Following" : "Follow"}
               </Button>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" className="bg-white shadow-sm" title="Show or hide map layers">
-                    <Layers /> Layers
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-48">
-                  <DropdownMenuLabel>Base map</DropdownMenuLabel>
-                  <DropdownMenuItem onSelect={() => setMapType("map")}>
-                    <MapIcon className="size-3.5" /> Map
-                    {mapType === "map" && <Check className="ml-auto size-3.5 text-electric-600" />}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => setMapType("satellite")}>
-                    <Satellite className="size-3.5" /> Satellite
-                    {mapType === "satellite" && <Check className="ml-auto size-3.5 text-electric-600" />}
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel>Overlays</DropdownMenuLabel>
-                  <DropdownMenuCheckboxItem checked={showStops} onCheckedChange={setShowStops} onSelect={(e) => e.preventDefault()}>
-                    <span className="mr-2 size-2 shrink-0 rounded-full bg-electric-500" /> Stop markers
-                  </DropdownMenuCheckboxItem>
-                  <DropdownMenuCheckboxItem checked={showGaps} onCheckedChange={setShowGaps} onSelect={(e) => e.preventDefault()}>
-                    <span className="mr-2 size-2 shrink-0 rounded-full bg-st-parked" /> GPS gaps
-                  </DropdownMenuCheckboxItem>
-                  <DropdownMenuCheckboxItem checked={showArrows} onCheckedChange={setShowArrows} onSelect={(e) => e.preventDefault()}>
-                    <Grid3x3 className="mr-2 size-3.5 shrink-0" /> Direction arrows
-                  </DropdownMenuCheckboxItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+
             </div>
 
             {/* Selected stop details */}
@@ -514,17 +474,7 @@ export function TrackPage() {
               </div>
             )}
 
-            {/* Bottom-right: S/E assertion readout */}
-            <div className="absolute bottom-3 right-3 z-[500] rounded-md border border-navy-200 bg-white/95 px-2.5 py-1.5 text-xs leading-4 shadow-sm">
-              <div className="flex items-center gap-1.5">
-                <span className="flex size-3.5 items-center justify-center rounded-full bg-st-online text-xs font-bold text-white">S</span>
-                <span className="tabular-nums text-navy-700">{start ? fmtDateTime(new Date(start.t).toISOString()) : "—"}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="flex size-3.5 items-center justify-center rounded-full bg-st-alarm text-xs font-bold text-white">E</span>
-                <span className="tabular-nums text-navy-700">{end ? fmtDateTime(new Date(end.t).toISOString()) : "—"}</span>
-              </div>
-            </div>
+
           </div>
 
           <PlaybackBar

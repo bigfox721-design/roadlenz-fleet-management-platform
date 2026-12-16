@@ -5,8 +5,9 @@ import { Map as LeafletMap } from "leaflet";
 import { CHENNAI_CENTER, CHENNAI_ZOOM } from "@/data/vehicles";
 import { fmtTime } from "@/lib/format";
 import { haversineKm, type GpsRecord, type TrackHistory } from "@/data/trackHistory";
+import { MAP_PROVIDERS, type MapProviderId } from "@/components/map/MapProviderSelector";
 
-export type MapType = "map" | "satellite";
+export type MapType = MapProviderId;
 
 /* ---------- Div icons ---------- */
 
@@ -214,6 +215,7 @@ export function TrackRouteMap({
   const iconStop = useMemo(() => stopIcon(), []);
   const iconGap = useMemo(() => gapIcon(), []);
   const iconVehicle = useMemo(() => vehicleIcon(), []);
+  const provider = MAP_PROVIDERS.find((item) => item.id === mapType) ?? MAP_PROVIDERS[0];
 
   return (
     <MapContainer
@@ -226,28 +228,7 @@ export function TrackRouteMap({
     >
       <MapController mapRef={mapRef} bounds={bounds} fitKey={fitKey} followTarget={followTarget} />
 
-      {mapType === "map" ? (
-        <TileLayer
-          key="osm"
-          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          maxZoom={19}
-        />
-      ) : (
-        <>
-          <TileLayer
-            key="satellite"
-            url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-            attribution="Imagery &copy; Esri, Maxar, Earthstar Geographics"
-            maxZoom={19}
-          />
-          <TileLayer
-            key="satellite-labels"
-            url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
-            maxZoom={19}
-          />
-        </>
-      )}
+      <TileLayer key={provider.id} url={provider.url} attribution={provider.attribution} maxZoom={provider.maxZoom} />
 
       {/* Single continuous travelled route */}
       {line.length > 1 && (
