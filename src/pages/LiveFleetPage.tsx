@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ChevronRight } from "lucide-react";
 import { useFleet } from "@/context/FleetContext";
 import type { MediaRow } from "@/data/vehicleDetails";
 import { DEFAULT_LAYERS, FleetMap, type MapAnchor, type MapLayers } from "@/components/live/FleetMap";
@@ -89,6 +90,7 @@ export default function LiveFleetPage() {
               ) : null
             }
           />
+          {sidebarCollapsed&&<button type="button" onClick={()=>setSidebarCollapsed(false)} aria-label="Expand vehicle sidebar" title="Show vehicle list" className="absolute left-0 top-1/2 z-[900] flex h-12 w-7 -translate-y-1/2 items-center justify-center rounded-r border border-l-0 border-navy-200 bg-white/95 text-navy-700 shadow-md hover:bg-white"><ChevronRight className="size-4"/></button>}
         </div>
 
         <VehicleInfoPanel

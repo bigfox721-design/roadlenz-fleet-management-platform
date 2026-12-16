@@ -20,10 +20,10 @@ export type VehicleTabValue = (typeof VEHICLE_TABS)[number]["value"];
 
 function KvGrid({ items }: { items: KV[] }) {
   return (
-    <dl className="grid grid-cols-4 gap-x-6 gap-y-2">
+    <dl className="grid grid-cols-2 gap-x-3 gap-y-1 xl:grid-cols-4">
       {items.map((it) => (
-        <div key={it.label} className="min-w-0 border-b border-navy-100 pb-1.5">
-          <dt className="text-xs font-semibold uppercase tracking-wide text-navy-500">{it.label}</dt>
+        <div key={it.label} className="min-w-0 max-w-[340px] border-b border-navy-100 pb-1">
+          <dt className="text-[10px] font-semibold uppercase tracking-wide text-navy-500">{it.label}</dt>
           <dd className="truncate text-xs font-medium tabular-nums text-navy-900">{it.value}</dd>
         </div>
       ))}
@@ -88,8 +88,8 @@ function SdCardTab({ vehicle }: { vehicle: Vehicle }) {
     { label: "Retention", value: `${sd.retentionDays} days loop` },
   ];
   return (
-    <div className="grid grid-cols-[1fr_1.1fr] gap-6">
-      <dl className="grid grid-cols-2 gap-x-5 gap-y-2">
+    <div className="grid grid-cols-1 gap-3 xl:grid-cols-[1fr_1.1fr]">
+      <dl className="grid grid-cols-2 gap-x-3 gap-y-1">
         {rows.map((r) => (
           <div key={r.label} className="border-b border-navy-100 pb-1.5">
             <dt className="text-xs font-semibold uppercase tracking-wide text-navy-500">{r.label}</dt>

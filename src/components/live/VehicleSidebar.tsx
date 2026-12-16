@@ -74,12 +74,12 @@ export function VehicleSidebar({ collapsed, onToggleCollapsed }: { collapsed: bo
   const isOpen = (company: CompanyName) => (isNarrowing ? true : !collapsedGroups[company]);
   const toggleGroup = (company: CompanyName) => setCollapsedGroups((c) => ({ ...c, [company]: !c[company] }));
 
-  if (collapsed) return <aside className="flex h-full w-10 shrink-0 flex-col items-center border-r border-navy-200 bg-white py-2 transition-[width] duration-200 ease-out"><button type="button" onClick={onToggleCollapsed} aria-label="Expand vehicle panel" title="Expand vehicle panel" className="flex size-8 items-center justify-center rounded text-navy-600 hover:bg-navy-50"><ChevronRight className="size-4"/></button><span className="mt-3 text-[10px] font-semibold [writing-mode:vertical-rl] text-navy-500">{counts.total} vehicles</span></aside>;
+  if (collapsed) return <aside aria-hidden="true" className="h-full w-0 min-w-0 shrink-0 overflow-hidden border-0 transition-[width] duration-200 ease-out"/>;
 
   return (
     <aside className="flex h-full w-[250px] max-w-[38vw] shrink-0 flex-col border-r border-navy-200 bg-white transition-[width] duration-200 ease-out">
       {/* Heading */}
-      <div className="border-b border-navy-100 px-3 pb-2.5 pt-3">
+      <div className="border-b border-navy-100 px-2.5 pb-1.5 pt-2">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-base font-semibold text-navy-900">Live Fleet</h2>
@@ -95,7 +95,7 @@ export function VehicleSidebar({ collapsed, onToggleCollapsed }: { collapsed: bo
         </div>
 
         {/* Search */}
-        <div className="relative mt-2.5">
+        <div className="relative mt-1.5">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-navy-400" />
           <Input
             value={query}
@@ -112,7 +112,7 @@ export function VehicleSidebar({ collapsed, onToggleCollapsed }: { collapsed: bo
         </div>
 
         {/* Status filters */}
-        <div className="mt-2.5 grid grid-cols-3 gap-1">
+        <div className="mt-1.5 grid grid-cols-3 gap-1">
           {STATUS_TILES.map((t) => {
             const active = statusFilter === t.key;
             return (
@@ -122,15 +122,15 @@ export function VehicleSidebar({ collapsed, onToggleCollapsed }: { collapsed: bo
                 onClick={() => setStatusFilter(t.key)}
                 aria-pressed={active}
                 className={cn(
-                  "flex flex-col items-start rounded border px-2 py-1 text-left transition-colors",
-                  active ? "border-electric-500 bg-electric-50" : "border-navy-200 bg-white hover:border-navy-300"
+                  "flex min-h-[30px] flex-col items-center justify-center rounded border px-1 py-0.5 text-center transition-colors",
+                  active ? "border-electric-400 bg-electric-50" : "border-slate-200 bg-white hover:bg-navy-50"
                 )}
               >
-                <span className="flex items-center gap-1 text-xs font-medium text-navy-500">
-                  <span className="size-1.5 rounded-full" style={{ backgroundColor: t.color }} />
+                <span className="flex min-w-0 items-center justify-center gap-1 whitespace-nowrap text-[10px] font-medium leading-3 text-navy-600">
+                  {t.key!=="all"&&<span className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: t.color }} />}
                   {t.label}
                 </span>
-                <span className={cn("text-sm font-semibold tabular-nums", active ? "text-electric-700" : "text-navy-900")}>{countFor(t.key)}</span>
+                <span className={cn("text-xs font-semibold leading-4 tabular-nums", active ? "text-electric-700" : "text-navy-900")}>{countFor(t.key)}</span>
               </button>
             );
           })}

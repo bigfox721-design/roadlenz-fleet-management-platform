@@ -292,7 +292,7 @@ export function FleetMap({
              * Compact popup is anchored above the selected marker and clamped
              * within the map bounds without covering the right-side controls.
              */
-            left: `clamp(12px, ${Math.round(anchorPoint.x - 190)}px, max(12px, calc(100% - 410px)))`,
+            left: `clamp(12px, ${Math.round(anchorPoint.x - 175)}px, max(12px, calc(100% - 380px)))`,
             top: `clamp(190px, ${Math.round(anchorPoint.y - 12)}px, calc(100% - 18px))`,
             transform: "translateY(-100%)",
           }}

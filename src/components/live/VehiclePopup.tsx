@@ -37,13 +37,14 @@ export interface VehiclePopupProps {
 interface DetailRowProps {
   label: string;
   children: ReactNode;
+  wide?: boolean;
 }
 
-function DetailRow({ label, children }: DetailRowProps) {
+function DetailRow({ label, children, wide = false }: DetailRowProps) {
   return (
-    <div className="flex min-w-0 items-baseline gap-1 py-[3px]">
+    <div className={cn("flex min-w-0 items-baseline gap-1 py-[2px]", wide && "col-span-2")}>
       <dt className="w-[68px] shrink-0 text-[10px] font-medium leading-4 text-navy-500">{label}</dt>
-      <dd className="min-w-0 truncate text-[11px] font-semibold leading-4 text-navy-900">{children}</dd>
+      <dd className="min-w-0 break-words text-[11px] font-semibold leading-4 text-navy-900">{children}</dd>
     </div>
   );
 }
@@ -73,7 +74,7 @@ function ActionIcon({
       )}
     >
       <Icon className="size-3.5" />
-      <span className="truncate">{label}</span>
+      <span className="max-w-full whitespace-normal text-center">{label}</span>
     </button>
   );
 }
@@ -107,7 +108,7 @@ export function VehiclePopup({
 
   return (
     <div
-      className="pointer-events-auto relative w-[min(380px,calc(100vw-56px))] overflow-hidden rounded-md border border-navy-300 bg-white shadow-[0_8px_20px_-10px_rgba(11,31,58,0.5)]"
+      className="pointer-events-auto relative w-[min(350px,calc(100vw-40px))] overflow-hidden rounded-md border border-navy-300 bg-white shadow-[0_8px_20px_-10px_rgba(11,31,58,0.5)]"
       role="dialog"
       aria-label={`Vehicle information for ${v.plate}`}
     >
@@ -130,20 +131,12 @@ export function VehiclePopup({
       {/* Information body */}
       <div className="px-2.5 py-1.5">
         <dl className="grid grid-cols-2 gap-x-2">
-          <DetailRow label="Co. Name">{v.company}</DetailRow>
-          <DetailRow label="Drive Speed">{Math.round(v.speed)} KM / H</DetailRow>
-
-          <DetailRow label="GPS Time">{fmtDateTime(v.gpsTime)}</DetailRow>
+          <DetailRow label="Company">{v.company}</DetailRow>
+          <DetailRow label="Drive Speed">{Math.round(v.speed)} km/h</DetailRow>
+          <DetailRow label="GPS Time" wide>{fmtDateTime(v.gpsTime)}</DetailRow>
+          <DetailRow label="Direction">{direction}</DetailRow>
           <DetailRow label="Device No">{deviceLabel}</DetailRow>
-
-          <DetailRow label="Driving Dirn.">{direction}</DetailRow>
-          <DetailRow label="Vehicle Status">{status.label}</DetailRow>
-
-          <DetailRow label="Vehicle Loc.">
-            {v.location}, Chennai
-          </DetailRow>
-          <DetailRow label="Last Updated">{fmtDateTime(v.lastSeen)}</DetailRow>
-
+          <DetailRow label="Location" wide>{v.location}, Chennai</DetailRow>
           <DetailRow label="Ignition">{v.ignition ? "ON" : "OFF"}</DetailRow>
           <DetailRow label="Fuel">{v.fuel}%</DetailRow>
         </dl>

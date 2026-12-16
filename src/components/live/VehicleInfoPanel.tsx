@@ -53,13 +53,13 @@ export function VehicleInfoPanel({ vehicle: v, collapsed, onToggleCollapsed, onS
   }
 
   return (
-    <div className="flex h-[188px] shrink-0 flex-col border-t border-navy-200 bg-white">
+    <div className="flex h-[172px] shrink-0 flex-col border-t border-navy-200 bg-white">
       <Tabs defaultValue="overview" className="flex min-h-0 flex-1 flex-col">
         {/* Tab row: horizontally arranged tabs with the panel collapse control */}
-        <div className="flex h-9 shrink-0 items-center justify-between border-b border-navy-100 px-3">
+        <div className="flex h-8 shrink-0 items-center justify-between border-b border-navy-100 px-2">
           <TabsList className="border-b-0">
             {VEHICLE_TABS.map((t) => (
-              <TabsTrigger key={t.value} value={t.value} className="h-9">
+              <TabsTrigger key={t.value} value={t.value} className="h-8 px-2">
                 {t.label}
               </TabsTrigger>
             ))}
