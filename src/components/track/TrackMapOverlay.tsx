@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import type { TrackHistory } from "@/data/trackHistory";
 import type { Vehicle } from "@/types/fleet";
 import { STATUS_META } from "@/lib/status";
+import { fmtDateTime } from "@/lib/format";
 
 interface TrackMapOverlayProps {
   history: TrackHistory;
@@ -17,7 +18,7 @@ function InlineField({ label, value, wide = false }: { label: string; value: str
   </div>;
 }
 
-/** Compact route card; deliberately excludes timestamps and duplicate distance. */
+/** Compact route details card with the key route fields and no demo-feed messaging. */
 export function TrackMapOverlay({ history, vehicle, mode, onClose }: TrackMapOverlayProps) {
   const state = STATUS_META[vehicle.status];
   const routeStatus = mode === "live" ? "Live" : history.incomplete ? "Incomplete" : "Completed";
@@ -34,6 +35,10 @@ export function TrackMapOverlay({ history, vehicle, mode, onClose }: TrackMapOve
       </div>
       <InlineField label="Start Location" value={history.route.from.name} wide />
       <InlineField label="End Location" value={history.route.to.name} wide />
+      <div className="grid grid-cols-2 divide-x divide-slate-100">
+        <InlineField label="GPS Date" value={fmtDateTime(new Date(history.startMs).toISOString())} />
+        <InlineField label="Route Distance" value={`${history.distanceKm} km`} />
+      </div>
       <div className="grid grid-cols-2 divide-x divide-slate-100">
         <InlineField label="GPS Points" value={String(history.records.length)} />
         <InlineField label="GPS Gaps" value={String(history.gpsGaps)} />
