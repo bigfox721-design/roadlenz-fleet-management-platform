@@ -9,20 +9,16 @@ import { VideoMap } from "@/components/video/VideoMap";
 import { SplitHandle } from "@/components/video/SplitHandle";
 import { useVideoLayout } from "@/hooks/useVideoLayout";
 import { VideoPlayerFullscreen } from "@/components/video/VideoPanel";
-import { PlaybackControls } from "@/components/video/PlaybackControls";
-import { VideoInfoPanel, type InfoTab } from "@/components/video/VideoInfoPanel";
 import { DEMO_MODE } from "@/data/videoStream";
-import { primaryPlate, scopeVehicles, type VehicleScope } from "@/data/videoSelection";
 import { clearActivePanels, publishActivePanels } from "@/lib/panelActivity";
-import type { CommandRecord } from "@/data/videoDemo";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
 /*
  * VIDEO MONITOR
  *
- * Regions: navigator | (video wall + map) | playback | information panel, with
- * the platform's own header and fixed status footer supplied by AppLayout.
+ * Regions: navigator | (video wall + optional map), with the platform's own
+ * header and fixed status footer supplied by AppLayout.
  *
  * The three viewing modes change only which regions are rendered — panel
  * assignments live in `useVideoWall`, which is not remounted on mode change, so
@@ -30,36 +26,20 @@ import { Button } from "@/components/ui/button";
  * camera the operator placed.
  */
 
-/**
- * Vertical budget, as shares of the workspace rather than fixed pixels so the
- * camera area scales with the viewport instead of shrinking on short screens:
- *
- *   toolbar   44px  (fixed — it is the control surface)
- *   playback  36px  (fixed — a slim transport)
- *   info      24% of the space below the toolbar, draggable 12–52%
- *   cameras   everything left, which is >= 55% at 1365x768
- */
-const PLAYBACK_H = 36;
-
 export default function VideoMonitorPage() {
   const { vehicles, selectVehicle, selectedPlate } = useFleet();
 
   const [picked, setPicked] = useState<SelectedCamera | null>(null);
   /**
    * THE selection. One list drives the navigator highlight, the map selection,
-   * the playback bar and all three information-panel tabs, so they cannot
-   * disagree about which vehicle is being looked at.
+   * the map selection and vehicle sidebar, so those views cannot disagree
+   * about which vehicle is being looked at.
    */
   const [selected, setSelected] = useState<string[]>([]);
   const [audioOn, setAudioOn] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [commandLog, setCommandLog] = useState<CommandRecord[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [infoTab, setInfoTab] = useState<InfoTab>("gps");
-  const [infoCollapsed, setInfoCollapsed] = useState(false);
-  const [infoExpanded, setInfoExpanded] = useState(false);
-  const [exportNotice, setExportNotice] = useState<string | null>(null);
   const monitorRef = useRef<HTMLDivElement>(null);
   const [wallFullscreen, setWallFullscreen] = useState(false);
 
@@ -77,20 +57,14 @@ export default function VideoMonitorPage() {
     return () => document.removeEventListener("fullscreenchange", syncFullscreen);
   }, []);
 
-  /** Camera/map split and workspace/information split, both draggable. */
+  /** Camera/map split remains draggable within the expanded workspace. */
   const layout = useVideoLayout();
   const splitAreaRef = useRef<HTMLDivElement>(null);
-  const verticalAreaRef = useRef<HTMLDivElement>(null);
 
   const byPlate = useMemo(() => new Map(vehicles.map((v) => [v.plate, v])), [vehicles]);
 
-  const scope: VehicleScope = useMemo(
-    () => ({ plates: selected, multi: selected.length > 1 }),
-    [selected]
-  );
-  const scopedVehicles = useMemo(() => scopeVehicles(vehicles, scope), [vehicles, scope]);
-  /** The one vehicle the single-vehicle surfaces (map card, playback) follow. */
-  const focusedPlate = primaryPlate(scope);
+  /** The one vehicle the map card follows when multiple vehicles are selected. */
+  const focusedPlate = selected[0] ?? null;
 
   /* Selection actions: replace (single pick) or toggle (multi pick). */
   const selectOne = useCallback((plate: string) => setSelected([plate]), []);
@@ -185,18 +159,7 @@ export default function VideoMonitorPage() {
     });
   }, [wall]);
 
-  const handleExport = useCallback((csv: string, rowCount: number, plate: string | null) => {
-    /* Real file download: the CSV is generated from the rows on screen. */
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `roadlenz-gps-${plate ?? "selection"}-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    setExportNotice(`Exported ${rowCount} GPS row${rowCount === 1 ? "" : "s"} for ${plate ?? `${scope.plates.length} vehicles`}.`);
-    setTimeout(() => setExportNotice(null), 4000);
-  }, []);
+
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -226,21 +189,7 @@ export default function VideoMonitorPage() {
     [layout]
   );
 
-  const dragWorkspaceInfo = useCallback(
-    (clientY: number) => {
-      const el = verticalAreaRef.current;
-      if (el) layout.setInfoFromPointer(clientY, el.getBoundingClientRect());
-    },
-    [layout]
-  );
 
-  const nudgeWorkspaceInfo = useCallback(
-    (delta: number) => {
-      const el = verticalAreaRef.current;
-      if (el) layout.nudgeInfo(delta, el.getBoundingClientRect().height);
-    },
-    [layout]
-  );
 
   /* ---------------- derived ---------------- */
 
@@ -323,14 +272,11 @@ export default function VideoMonitorPage() {
             </div>
           )}
 
-          {/* Monitoring area + information panel form one measured column so the
-              horizontal divider can translate pointer position into a share. */}
-          <div ref={verticalAreaRef} className="flex min-h-0 flex-1 flex-col">
-            {/* Workspace: video and/or map, with a draggable vertical divider */}
-            <div
-              ref={splitAreaRef}
-              className="relative flex min-h-0 min-w-0 flex-1"
-            >
+          {/* The workspace fills all remaining height beneath the toolbar. */}
+          <div
+            ref={splitAreaRef}
+            className="relative flex min-h-0 min-w-0 flex-1"
+          >
               {showVideo && (
                 <div
                   className="flex min-w-0 flex-col"
@@ -369,54 +315,6 @@ export default function VideoMonitorPage() {
                   <VideoMap vehicles={vehicles} selectedPlate={focusedPlate} onSelect={handleMapSelect} fill />
                 </div>
               )}
-            </div>
-
-            {/* Playback transport (video modes only) */}
-            {showVideo && (
-              <div style={{ height: PLAYBACK_H }} className="shrink-0">
-                <PlaybackControls
-                  plate={activeCamera?.assignment?.plate ?? null}
-                  channel={(activeCamera?.assignment?.channel as CameraId) ?? null}
-                  canFullscreen={wall.activeCount > 0}
-                  onFullscreen={() => {
-                    const first = wall.panels.find((p) => p.assignment);
-                    if (first) wall.setFullscreenPanel(first.index);
-                  }}
-                />
-              </div>
-            )}
-
-            {/* Horizontal divider: workspace height vs information panel height */}
-            {!infoExpanded && (
-              <SplitHandle
-                orientation="horizontal"
-                label="Resize camera workspace and information panel"
-                onDrag={dragWorkspaceInfo}
-                onNudge={nudgeWorkspaceInfo}
-                valueNow={Math.round(layout.infoPct)}
-                valueMin={12}
-                valueMax={Math.round(layout.infoMaxPct)}
-              />
-            )}
-
-            {/* Bottom information panel */}
-            <VideoInfoPanel
-              vehicles={scopedVehicles}
-              scope={scope}
-              commands={commandLog}
-              onCommands={setCommandLog}
-              tab={infoTab}
-              onTab={setInfoTab}
-              collapsed={infoCollapsed}
-              onToggleCollapsed={() => {
-                setInfoCollapsed((c) => !c);
-                setInfoExpanded(false);
-              }}
-              expanded={infoExpanded}
-              onToggleExpanded={() => setInfoExpanded((e) => !e)}
-              onExport={handleExport}
-              heightPct={layout.infoPct}
-            />
           </div>
         </section>
       </div>
@@ -499,9 +397,6 @@ export default function VideoMonitorPage() {
             <Row label="Microphone">
               <span className="font-semibold text-navy-500">Not available — no capture path</span>
             </Row>
-            <Row label="Selected vehicle">
-              <span className="font-semibold">{scope.plates.length === 0 ? "None" : scope.multi ? `${scope.plates.length} vehicles` : focusedPlate}</span>
-            </Row>
             <p className="rounded-md border border-navy-200 bg-navy-50 px-2 py-1.5 text-xs leading-4 text-navy-600">
               No MDVR gateway is connected, so panels show simulated placeholders rather than footage. Stream URLs are
               issued per session by the backend once RTSP/HLS/WebRTC publishing is configured.
@@ -524,18 +419,11 @@ export default function VideoMonitorPage() {
         </DialogContent>
       </Dialog>
 
-      {exportNotice && (
-        <div
-          role="status"
-          data-export-notice
-          className="pointer-events-none absolute bottom-8 right-3 z-[1000] rounded-md border border-green-200 bg-green-50 px-2.5 py-1.5 text-xs font-medium text-green-800 shadow-sm"
-        >
-          {exportNotice}
-        </div>
-      )}
+
     </div>
   );
 }
+
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
