@@ -2,6 +2,8 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode
 import { MapContainer, Marker, Polyline, TileLayer, Circle, Tooltip, useMap } from "react-leaflet";
 import L from "leaflet";
 import {
+  Check,
+  ChevronDown,
   Crosshair,
   Layers,
   Maximize2,
@@ -15,11 +17,10 @@ import { CHENNAI_CENTER, CHENNAI_ZOOM, GEOFENCES } from "@/data/vehicles";
 import { PLACES } from "@/data/roadNetwork";
 import { trailPoints } from "@/data/vehicleDetails";
 import { fmtInt } from "@/lib/format";
-import { STATUS_META, STATUS_ORDER } from "@/lib/status";
+import { STATUS_META } from "@/lib/status";
 import type { Vehicle } from "@/types/fleet";
-import { cn } from "@/utils/cn";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 export interface MapLayers {
   markers: boolean;
@@ -45,7 +46,15 @@ interface AnchorPoint {
 
 export const DEFAULT_LAYERS: MapLayers = { markers: true, labels: true, localities: true, geofences: false, history: false };
 
-type MapType = "map" | "satellite";
+type MapProviderId = "osm" | "osm-hot" | "topo" | "esri-imagery";
+type TileStatus = "loading" | "loaded" | "error";
+const MAP_PROVIDERS: { id: MapProviderId; label: string; url: string; attribution: string; maxZoom: number }[] = [
+  { id: "osm", label: "OSM", url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19 },
+  { id: "osm-hot", label: "OSM HOT", url: "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · Tiles style by <a href="https://www.hotosm.org/">Humanitarian OpenStreetMap Team</a>', maxZoom: 19 },
+  { id: "topo", label: "Topo", url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", attribution: 'Map data: &copy; OpenStreetMap contributors, SRTM · Map style: <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)', maxZoom: 17 },
+  { id: "esri-imagery", label: "Esri Imagery", url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community', maxZoom: 19 },
+];
+const GLOBAL_PROVIDERS = ["Google Road", "Google Sat", "Google Hybrid"] as const;
 
 /* ---------- Map internals ---------- */
 
@@ -178,11 +187,17 @@ export function FleetMap({
   const { flyRequest } = useFleet();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
-  const [mapType, setMapType] = useState<MapType>("map");
+  const [provider, setProvider] = useState<MapProviderId>("osm");
+  const [tileStatus, setTileStatus] = useState<TileStatus>("loading");
+  const [tileRetry, setTileRetry] = useState(0);
+  const providerRef = useRef(provider);
+  providerRef.current = provider;
+  const selectedProvider = MAP_PROVIDERS.find((item) => item.id === provider)!;
   const [isFullscreen, setIsFullscreen] = useState(false);
   /* Pixel position of the anchored marker, kept up to date by AnchorTracker. */
   const [anchorPoint, setAnchorPoint] = useState<AnchorPoint | null>(null);
   const hasAnchor = Boolean(anchor);
+  useEffect(() => { setTileStatus("loading"); }, [provider, tileRetry]);
   useEffect(() => {
     if (!hasAnchor) setAnchorPoint(null);
   }, [hasAnchor]);
@@ -211,7 +226,6 @@ export function FleetMap({
   }, [selected, recenterKey]);
 
   const trail = useMemo(() => (selected && layers.history ? trailPoints(selected) : []), [selected, layers.history]);
-  const legendCounts = STATUS_ORDER.map((s) => ({ s, n: vehicles.filter((v) => v.status === s).length }));
 
   return (
     <div ref={wrapperRef} className="relative h-full w-full overflow-hidden bg-[#e8ecf1]">
@@ -227,28 +241,17 @@ export function FleetMap({
         <MapController target={selected} flyId={flyRequest?.id ?? 0} follow={trackOn} />
         <AnchorTracker anchor={anchor} onAnchorChange={setAnchorPoint} />
 
-        {mapType === "map" ? (
-          <TileLayer
-            key="osm"
-            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            maxZoom={19}
-          />
-        ) : (
-          <>
-            <TileLayer
-              key="satellite"
-              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-              attribution="Imagery &copy; Esri, Maxar, Earthstar Geographics"
-              maxZoom={19}
-            />
-            <TileLayer
-              key="satellite-labels"
-              url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
-              maxZoom={19}
-            />
-          </>
-        )}
+        <TileLayer
+          key={`${provider}-${tileRetry}`}
+          url={selectedProvider.url}
+          attribution={selectedProvider.attribution}
+          maxZoom={selectedProvider.maxZoom}
+          eventHandlers={{
+            loading: () => { if (providerRef.current === provider) setTileStatus("loading"); },
+            load: () => { if (providerRef.current === provider) setTileStatus((current) => current === "error" ? current : "loaded"); },
+            tileerror: () => { if (providerRef.current === provider) setTileStatus("error"); },
+          }}
+        />
 
         {layers.geofences &&
           GEOFENCES.map((g) => (
@@ -301,29 +304,33 @@ export function FleetMap({
         </div>
       )}
 
-      {/* Top-left status chip */}
-      <div className="pointer-events-none absolute left-3 top-3 z-[500] flex items-center gap-2 rounded-md border border-navy-200 bg-white/95 px-2.5 py-1.5 shadow-sm">
-        <span className="rounded-sm bg-electric-500 px-1 text-xs font-bold tracking-wider text-white">SIMULATED</span>
-        <span className="text-xs font-medium text-navy-800">Chennai, Tamil Nadu · GPS feed</span>
-      </div>
-
-      {/* Top-right toolbar */}
+      {/* Map provider, layer and fullscreen controls */}
       <div className="absolute right-3 top-3 z-[500] flex items-center gap-1.5">
-        <div className="flex rounded-md border border-navy-200 bg-white p-0.5 shadow-sm" role="group" aria-label="Map type">
-          {(["map", "satellite"] as MapType[]).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setMapType(t)}
-              className={cn(
-                "h-6 rounded-sm px-2.5 text-xs font-medium capitalize",
-                mapType === t ? "bg-navy-900 text-white" : "text-navy-600 hover:bg-navy-50"
-              )}
-            >
-              {t === "map" ? "Map" : "Satellite"}
-            </button>
-          ))}
-        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="sm" className="h-8 gap-2 bg-white shadow-sm" aria-label={`Map Provider: ${selectedProvider.label}`}>
+              <span className="text-xs text-navy-500">Map Provider</span>
+              <span className="text-xs font-semibold text-navy-900">{selectedProvider.label}</span>
+              <ChevronDown className="size-3.5 text-navy-500" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuLabel className="text-[10px] uppercase tracking-wide text-navy-500">Free Maps</DropdownMenuLabel>
+            {MAP_PROVIDERS.map((item) => (
+              <DropdownMenuItem key={item.id} onSelect={() => { setProvider(item.id); setTileStatus("loading"); }} className="flex cursor-pointer items-center justify-between gap-3 text-xs">
+                <span>{item.label}</span>{provider===item.id&&<Check className="size-3.5 text-teal-700"/>}
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel className="text-[10px] uppercase tracking-wide text-navy-500">Global Providers</DropdownMenuLabel>
+            {GLOBAL_PROVIDERS.map((label) => (
+              <DropdownMenuItem key={label} disabled className="flex items-center justify-between gap-2 text-xs opacity-60">
+                <span>{label}</span><span className="text-[10px] text-slate-500">API key required</span>
+              </DropdownMenuItem>
+            ))}
+            <p className="px-2 pb-1.5 pt-1 text-[10px] leading-4 text-slate-500">Google Maps JavaScript API key and billing are not configured. Google layers are unavailable in this demo.</p>
+          </DropdownMenuContent>
+        </DropdownMenu>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -376,16 +383,10 @@ export function FleetMap({
         </button>
       </div>
 
-      {/* Bottom-left legend */}
-      <div className="absolute bottom-3 left-3 z-[500] flex items-center gap-3 rounded-md border border-navy-200 bg-white/95 px-2.5 py-1.5 shadow-sm">
-        {legendCounts.map(({ s, n }) => (
-          <span key={s} className="flex items-center gap-1.5 text-xs text-navy-700">
-            <span className="size-2.5 rounded-full border border-white shadow-[0_0_0_1px_rgba(11,31,58,0.35)]" style={{ backgroundColor: STATUS_META[s].hex }} />
-            {STATUS_META[s].label}
-            <span className="font-semibold tabular-nums text-navy-900">{n}</span>
-          </span>
-        ))}
-      </div>
+      {tileStatus!=="loaded"&&<div role="status" className={`absolute bottom-3 left-3 z-[500] flex items-center gap-2 rounded border px-2.5 py-1.5 text-xs shadow-sm ${tileStatus==="error"?"border-rose-200 bg-white text-rose-800":"border-slate-200 bg-white/95 text-slate-600"}`}>
+        <span>{tileStatus==="error"?`${selectedProvider.label} tiles failed to load.`:`Loading ${selectedProvider.label} map tiles…`}</span>
+        {tileStatus==="error"&&<button type="button" className="font-semibold text-blue-700 hover:underline" onClick={()=>setTileRetry(n=>n+1)}>Retry</button>}
+      </div>}
     </div>
   );
 }

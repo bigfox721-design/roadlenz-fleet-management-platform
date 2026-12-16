@@ -82,7 +82,7 @@ export function VehicleSidebar({ collapsed, onToggleCollapsed }: { collapsed: bo
       <div className="border-b border-navy-100 px-2.5 pb-1.5 pt-2">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold text-navy-900">Live Fleet</h2>
+            <h2 className="text-sm font-semibold text-navy-900">Live Fleet</h2>
             <p className="text-xs text-navy-500">
               {filtered.length} of {vehicles.length} vehicles shown
             </p>
@@ -180,7 +180,7 @@ export function VehicleSidebar({ collapsed, onToggleCollapsed }: { collapsed: bo
                 {open ? <ChevronDown className="size-3.5 text-navy-500" /> : <ChevronRight className="size-3.5 text-navy-500" />}
                 <Building2 className="size-3.5 text-navy-500" />
                 <span className="flex-1 text-xs font-semibold text-navy-900">{company}</span>
-                <span className="rounded-sm bg-navy-100 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-navy-700">
+                <span className="rounded-sm bg-navy-100 px-1 py-0.5 text-[10px] font-semibold leading-3 tabular-nums text-navy-700">
                   {isNarrowing ? `${list.length}/${total}` : total}
                 </span>
               </button>
@@ -200,9 +200,6 @@ export function VehicleSidebar({ collapsed, onToggleCollapsed }: { collapsed: bo
         })}
       </div>
 
-      <div className="border-t border-navy-100 px-3 py-2 text-xs leading-snug text-navy-500">
-        Simulated GPS feed · {counts.total} units · demo data
-      </div>
     </aside>
   );
 }

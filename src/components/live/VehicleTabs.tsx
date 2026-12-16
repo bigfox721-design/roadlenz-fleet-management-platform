@@ -33,7 +33,7 @@ function KvGrid({ items }: { items: KV[] }) {
 
 function DataTable({ head, rows, empty }: { head: string[]; rows: ReactNode[][]; empty: string }) {
   if (rows.length === 0) {
-    return <p className="py-6 text-center text-xs text-navy-500">{empty}</p>;
+    return <p className="py-2 text-center text-xs text-navy-500">{empty}</p>;
   }
   return (
     <div className="w-full overflow-x-auto"><table className="w-full min-w-[780px] text-sm">
