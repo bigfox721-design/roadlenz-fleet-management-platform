@@ -22,6 +22,7 @@ export default function LiveFleetPage() {
   const [layers, setLayers] = useState<MapLayers>(DEFAULT_LAYERS);
   const [trackOn, setTrackOn] = useState(false);
   const [panelCollapsed, setPanelCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [popupOpen, setPopupOpen] = useState(true);
   const [recenterKey, setRecenterKey] = useState(0);
   const [video, setVideo] = useState<VideoState>({ open: false, mode: "live" });
@@ -59,7 +60,7 @@ export default function LiveFleetPage() {
 
   return (
     <div className="flex h-full min-h-0">
-      <VehicleSidebar />
+      <VehicleSidebar collapsed={sidebarCollapsed} onToggleCollapsed={() => setSidebarCollapsed((value) => !value)} />
 
       <section className="flex min-w-0 flex-1 flex-col">
         <div className="relative min-h-0 flex-1">

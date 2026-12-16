@@ -36,7 +36,7 @@ function DataTable({ head, rows, empty }: { head: string[]; rows: ReactNode[][];
     return <p className="py-6 text-center text-xs text-navy-500">{empty}</p>;
   }
   return (
-    <table className="w-full text-sm">
+    <div className="w-full overflow-x-auto"><table className="w-full min-w-[780px] text-sm">
       <thead>
         <tr className="text-left text-xs font-semibold uppercase tracking-wide text-navy-500">
           {head.map((h) => (
@@ -57,7 +57,7 @@ function DataTable({ head, rows, empty }: { head: string[]; rows: ReactNode[][];
           </tr>
         ))}
       </tbody>
-    </table>
+    </table></div>
   );
 }
 

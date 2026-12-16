@@ -1,9 +1,7 @@
 import { useMemo, type ReactNode } from "react";
 import {
-  CircleX,
-  Crosshair,
+  X,
   History,
-  MapPin,
   Navigation,
   PlayCircle,
   Send,
@@ -43,9 +41,9 @@ interface DetailRowProps {
 
 function DetailRow({ label, children }: DetailRowProps) {
   return (
-    <div className="flex min-w-0 items-baseline gap-2 py-[4px]">
-      <dt className="w-[86px] shrink-0 text-xs font-medium leading-4 text-electric-600">{label}</dt>
-      <dd className="min-w-0 truncate text-xs font-semibold leading-4 text-navy-900">{children}</dd>
+    <div className="flex min-w-0 items-baseline gap-1 py-[3px]">
+      <dt className="w-[68px] shrink-0 text-[10px] font-medium leading-4 text-navy-500">{label}</dt>
+      <dd className="min-w-0 truncate text-[11px] font-semibold leading-4 text-navy-900">{children}</dd>
     </div>
   );
 }
@@ -70,13 +68,12 @@ function ActionIcon({
       aria-label={label}
       aria-pressed={active}
       className={cn(
-        "flex size-7 shrink-0 items-center justify-center rounded-sm border transition-colors",
-        active
-          ? "border-electric-500 bg-electric-500 text-white"
-          : "border-navy-200 bg-white text-electric-600 hover:border-electric-300 hover:bg-electric-50"
+        "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded px-1 py-1 text-[10px] leading-3 transition-colors",
+        active ? "bg-electric-50 text-electric-700" : "text-navy-600 hover:bg-navy-50 hover:text-electric-700"
       )}
     >
-      <Icon className="size-4" />
+      <Icon className="size-3.5" />
+      <span className="truncate">{label}</span>
     </button>
   );
 }
@@ -110,7 +107,7 @@ export function VehiclePopup({
 
   return (
     <div
-      className="pointer-events-auto relative w-[492px] overflow-hidden rounded-md border border-navy-300 shadow-[0_10px_26px_-10px_rgba(11,31,58,0.55)]"
+      className="pointer-events-auto relative w-[min(380px,calc(100vw-56px))] overflow-hidden rounded-md border border-navy-300 bg-white shadow-[0_8px_20px_-10px_rgba(11,31,58,0.5)]"
       role="dialog"
       aria-label={`Vehicle information for ${v.plate}`}
     >
@@ -121,40 +118,18 @@ export function VehiclePopup({
           <span className="size-1.5 rounded-full" style={{ backgroundColor: status.hex }} />
           {status.label}
         </span>
-        <span className="ml-auto flex shrink-0 items-center gap-0.5">
-          <button
-            type="button"
-            onClick={onLiveVideo}
-            title="Live video"
-            aria-label="Live video"
-            className="flex size-6 items-center justify-center rounded-sm text-white/85 hover:bg-white/15 hover:text-white"
-          >
-            <Video className="size-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={onSendCommand}
-            title="Send command"
-            aria-label="Send command"
-            className="flex size-6 items-center justify-center rounded-sm text-white/85 hover:bg-white/15 hover:text-white"
-          >
-            <Send className="size-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            title="Close"
-            aria-label="Close vehicle information"
-            className="flex size-6 items-center justify-center rounded-sm text-white/85 hover:bg-white/15 hover:text-white"
-          >
-            <CircleX className="size-4" />
-          </button>
-        </span>
+        <button
+          type="button"
+          onClick={onClose}
+          title="Close"
+          aria-label="Close vehicle information"
+          className="ml-auto flex size-7 shrink-0 items-center justify-center rounded text-white/85 hover:bg-white/15 hover:text-white"
+        ><X className="size-4" /></button>
       </div>
 
       {/* Information body */}
-      <div className="bg-white/86 px-3 py-2 backdrop-blur-[1px]">
-        <dl className="grid grid-cols-2 gap-x-4">
+      <div className="px-2.5 py-1.5">
+        <dl className="grid grid-cols-2 gap-x-2">
           <DetailRow label="Co. Name">{v.company}</DetailRow>
           <DetailRow label="Drive Speed">{Math.round(v.speed)} KM / H</DetailRow>
 
@@ -175,17 +150,12 @@ export function VehiclePopup({
       </div>
 
       {/* Action icons */}
-      <div className="flex items-center gap-1.5 border-t border-navy-200 bg-white/92 px-3 py-2">
+      <div className="flex items-stretch gap-0.5 border-t border-navy-200 bg-white px-1.5 py-1">
         <ActionIcon icon={Video} label="Live Video" onClick={onLiveVideo} />
         <ActionIcon icon={PlayCircle} label="Playback" onClick={onPlayback} />
         <ActionIcon icon={Navigation} label="Track Vehicle" active={trackOn} onClick={onToggleTrack} />
         <ActionIcon icon={History} label="Location History" active={historyOn} onClick={onToggleHistory} />
         <ActionIcon icon={Send} label="Send Command" onClick={onSendCommand} />
-        <span className="ml-auto flex items-center gap-1 pr-0.5 text-xs text-navy-500">
-          <MapPin className="size-3" />
-          <Crosshair className="size-3" />
-          <span className="tabular-nums">{v.satellites} sats</span>
-        </span>
       </div>
     </div>
   );

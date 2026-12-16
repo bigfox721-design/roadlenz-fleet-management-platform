@@ -149,8 +149,9 @@
 
 .rl-marker {
   position: relative;
-  width: 14px;
-  height: 14px;
+  width: 10px;
+  height: 10px;
+  cursor: pointer;
 }
 
 .rl-dot {
@@ -158,14 +159,14 @@
   inset: 0;
   border-radius: 9999px;
   background: var(--c);
-  border: 2px solid #fff;
+  border: 1.5px solid #fff;
   box-shadow: 0 0 0 1px rgba(11, 31, 58, 0.45), 0 1px 3px rgba(11, 31, 58, 0.35);
   transition: transform 0.15s ease;
 }
 
 .rl-marker.is-selected .rl-dot {
-  transform: scale(1.35);
-  box-shadow: 0 0 0 4px rgba(31, 111, 235, 0.28), 0 0 0 1px #0b1f3a;
+  transform: scale(1.25);
+  box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.24), 0 0 0 1px #0b1f3a;
 }
 
 .rl-label {

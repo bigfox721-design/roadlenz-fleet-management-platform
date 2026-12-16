@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Building2, ChevronDown, ChevronRight, RefreshCw, Search, Truck, X } from "lucide-react";
+import { Building2, ChevronDown, ChevronLeft, ChevronRight, RefreshCw, Search, Truck, X } from "lucide-react";
 import { useFleet } from "@/context/FleetContext";
 import { COMPANIES } from "@/data/vehicles";
 import { filterVehicles } from "@/lib/fleet";
@@ -52,10 +52,10 @@ function VehicleRow({ vehicle, selected, onSelect }: { vehicle: Vehicle; selecte
   );
 }
 
-export function VehicleSidebar() {
+export function VehicleSidebar({ collapsed, onToggleCollapsed }: { collapsed: boolean; onToggleCollapsed: () => void }) {
   const { vehicles, counts, selectedPlate, selectVehicle, statusFilter, setStatusFilter, companyFilter, setCompanyFilter, lastUpdated } = useFleet();
   const [query, setQuery] = useState("");
-  const [collapsed, setCollapsed] = useState<Partial<Record<CompanyName, boolean>>>({});
+  const [collapsedGroups, setCollapsedGroups] = useState<Partial<Record<CompanyName, boolean>>>({});
 
   const countFor = (key: StatusFilter) => (key === "all" ? counts.total : counts[key]);
   const filtered = useMemo(
@@ -71,11 +71,13 @@ export function VehicleSidebar() {
   });
 
   const visibleGroups = groups.filter((g) => !isNarrowing || g.list.length > 0);
-  const isOpen = (company: CompanyName) => (isNarrowing ? true : !collapsed[company]);
-  const toggleGroup = (company: CompanyName) => setCollapsed((c) => ({ ...c, [company]: !c[company] }));
+  const isOpen = (company: CompanyName) => (isNarrowing ? true : !collapsedGroups[company]);
+  const toggleGroup = (company: CompanyName) => setCollapsedGroups((c) => ({ ...c, [company]: !c[company] }));
+
+  if (collapsed) return <aside className="flex h-full w-10 shrink-0 flex-col items-center border-r border-navy-200 bg-white py-2 transition-[width] duration-200 ease-out"><button type="button" onClick={onToggleCollapsed} aria-label="Expand vehicle panel" title="Expand vehicle panel" className="flex size-8 items-center justify-center rounded text-navy-600 hover:bg-navy-50"><ChevronRight className="size-4"/></button><span className="mt-3 text-[10px] font-semibold [writing-mode:vertical-rl] text-navy-500">{counts.total} vehicles</span></aside>;
 
   return (
-    <aside className="flex h-full w-[210px] shrink-0 flex-col border-r border-navy-200 bg-white sm:w-[250px]">
+    <aside className="flex h-full w-[250px] max-w-[38vw] shrink-0 flex-col border-r border-navy-200 bg-white transition-[width] duration-200 ease-out">
       {/* Heading */}
       <div className="border-b border-navy-100 px-3 pb-2.5 pt-3">
         <div className="flex items-center justify-between">
@@ -87,8 +89,9 @@ export function VehicleSidebar() {
           </div>
           <div className="flex items-center gap-1.5 text-xs font-medium text-navy-500" title={`Feed updated ${lastUpdated.toLocaleTimeString()}`}>
             <RefreshCw className="size-3 text-st-online" />
-            <span className="tabular-nums">{lastUpdated.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>
+            <span className="tabular-nums">{lastUpdated.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span>
           </div>
+          <button type="button" onClick={onToggleCollapsed} aria-label="Collapse vehicle panel" title="Collapse vehicle panel" className="flex size-6 shrink-0 items-center justify-center rounded text-navy-500 hover:bg-navy-50"><ChevronLeft className="size-4"/></button>
         </div>
 
         {/* Search */}

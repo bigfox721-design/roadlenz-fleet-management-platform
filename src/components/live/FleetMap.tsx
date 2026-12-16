@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { MapContainer, Marker, Polyline, TileLayer, Circle, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, Marker, Polyline, TileLayer, Circle, Tooltip, useMap } from "react-leaflet";
 import L from "leaflet";
 import {
   Crosshair,
@@ -47,8 +47,6 @@ export const DEFAULT_LAYERS: MapLayers = { markers: true, labels: true, localiti
 
 type MapType = "map" | "satellite";
 
-const LABEL_MIN_ZOOM = 13;
-
 /* ---------- Map internals ---------- */
 
 function MapController({ target, flyId, follow }: { target: Vehicle | null; flyId: number; follow: boolean }) {
@@ -77,11 +75,6 @@ function MapController({ target, flyId, follow }: { target: Vehicle | null; flyI
   return null;
 }
 
-function ZoomTracker({ onZoom }: { onZoom: (z: number) => void }) {
-  useMapEvents({ zoomend: (e) => onZoom(e.target.getZoom()) });
-  return null;
-}
-
 const localityIcon = (name: string) =>
   L.divIcon({ className: "rl-icon", iconSize: [0, 0], iconAnchor: [0, 0], html: `<div class="rl-locality">${name}</div>` });
 
@@ -98,11 +91,11 @@ interface VehicleMarkerProps {
 
 const VehicleMarker = memo(function VehicleMarker({ vehicle, selected, showLabel, onSelect }: VehicleMarkerProps) {
   const icon = useMemo(() => {
-    const label = showLabel || selected ? `<span class="rl-label">${vehicle.plate}</span>` : "";
+    const label = selected && showLabel ? `<span class="rl-label">${vehicle.plate}</span>` : "";
     return L.divIcon({
       className: "rl-icon",
-      iconSize: [14, 14],
-      iconAnchor: [7, 7],
+      iconSize: [10, 10],
+      iconAnchor: [5, 5],
       html: `<div class="rl-marker${selected ? " is-selected" : ""}" style="--c:${STATUS_META[vehicle.status].hex}"><span class="rl-dot"></span>${label}</div>`,
     });
   }, [vehicle.plate, vehicle.status, selected, showLabel]);
@@ -113,7 +106,7 @@ const VehicleMarker = memo(function VehicleMarker({ vehicle, selected, showLabel
       icon={icon}
       zIndexOffset={selected ? 1000 : 0}
       eventHandlers={{ click: () => onSelect(vehicle.plate) }}
-    />
+    ><Tooltip direction="top" offset={[0,-6]}>{vehicle.plate}</Tooltip></Marker>
   );
 });
 
@@ -186,7 +179,6 @@ export function FleetMap({
   const wrapperRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const [mapType, setMapType] = useState<MapType>("map");
-  const [zoom, setZoom] = useState(CHENNAI_ZOOM);
   const [isFullscreen, setIsFullscreen] = useState(false);
   /* Pixel position of the anchored marker, kept up to date by AnchorTracker. */
   const [anchorPoint, setAnchorPoint] = useState<AnchorPoint | null>(null);
@@ -219,7 +211,6 @@ export function FleetMap({
   }, [selected, recenterKey]);
 
   const trail = useMemo(() => (selected && layers.history ? trailPoints(selected) : []), [selected, layers.history]);
-  const showLabels = layers.labels && zoom >= LABEL_MIN_ZOOM;
   const legendCounts = STATUS_ORDER.map((s) => ({ s, n: vehicles.filter((v) => v.status === s).length }));
 
   return (
@@ -233,7 +224,6 @@ export function FleetMap({
         className="h-full w-full"
         attributionControl
       >
-        <ZoomTracker onZoom={setZoom} />
         <MapController target={selected} flyId={flyRequest?.id ?? 0} follow={trackOn} />
         <AnchorTracker anchor={anchor} onAnchorChange={setAnchorPoint} />
 
@@ -281,7 +271,7 @@ export function FleetMap({
               key={v.plate}
               vehicle={v}
               selected={selected?.plate === v.plate}
-              showLabel={showLabels}
+              showLabel={layers.labels}
               onSelect={onSelect}
             />
           ))}
@@ -299,14 +289,11 @@ export function FleetMap({
           className="pointer-events-none absolute z-[750]"
           style={{
             /*
-             * The card is ~215px tall / 492px wide and is anchored by its
-             * bottom-centre point, so it sits just above the selected marker.
-             * Every edge is clamped so the card always stays fully inside the
-             * map and clear of the right-hand control column (48px) and the
-             * bottom-left legend (12px).
+             * Compact popup is anchored above the selected marker and clamped
+             * within the map bounds without covering the right-side controls.
              */
-            left: `clamp(12px, ${Math.round(anchorPoint.x - 246)}px, max(12px, calc(100% - 540px)))`,
-            top: `clamp(228px, ${Math.round(anchorPoint.y - 14)}px, calc(100% - 24px))`,
+            left: `clamp(12px, ${Math.round(anchorPoint.x - 190)}px, max(12px, calc(100% - 410px)))`,
+            top: `clamp(190px, ${Math.round(anchorPoint.y - 12)}px, calc(100% - 18px))`,
             transform: "translateY(-100%)",
           }}
         >
@@ -358,7 +345,7 @@ export function FleetMap({
             ))}
             <DropdownMenuSeparator />
             <p className="px-2 pb-1.5 text-xs leading-snug text-navy-500">
-              Registration labels appear from zoom {LABEL_MIN_ZOOM}. Geofences are simulated boundaries.
+              Hover markers to view registrations. Geofences are simulated boundaries.
             </p>
           </DropdownMenuContent>
         </DropdownMenu>
