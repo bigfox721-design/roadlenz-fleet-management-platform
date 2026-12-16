@@ -16,7 +16,7 @@ import { requestStream, releaseStream, type StreamQuality, type StreamSession, t
  *     their sessions.
  */
 
-export const LAYOUTS = [1, 4, 6, 9, 16] as const;
+export const LAYOUTS = [1, 2, 4, 6, 12, 15, 16, 24, 35, 40, 48, 64] as const;
 
 /** The three monitoring modes required by the module. */
 export type ViewingMode = "camera" | "both" | "map";
@@ -25,10 +25,17 @@ export type LayoutCount = (typeof LAYOUTS)[number];
 /** Grid geometry per layout (columns x rows). 6 panels render as 3 x 2. */
 export const LAYOUT_GEOMETRY: Record<LayoutCount, { cols: number; rows: number; label: string }> = {
   1: { cols: 1, rows: 1, label: "1 × 1" },
+  2: { cols: 2, rows: 1, label: "2 × 1" },
   4: { cols: 2, rows: 2, label: "2 × 2" },
-  6: { cols: 3, rows: 2, label: "3 × 2" },
-  9: { cols: 3, rows: 3, label: "3 × 3" },
+  6: { cols: 3, rows: 2, label: "2 × 3" },
+  12: { cols: 4, rows: 3, label: "3 × 4" },
+  15: { cols: 5, rows: 3, label: "3 × 5" },
   16: { cols: 4, rows: 4, label: "4 × 4" },
+  24: { cols: 6, rows: 4, label: "4 × 6" },
+  35: { cols: 7, rows: 5, label: "5 × 7" },
+  40: { cols: 8, rows: 5, label: "5 × 8" },
+  48: { cols: 8, rows: 6, label: "6 × 8" },
+  64: { cols: 8, rows: 8, label: "8 × 8" },
 };
 
 export interface PanelAssignment {

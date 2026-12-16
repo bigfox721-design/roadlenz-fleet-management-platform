@@ -41,12 +41,12 @@ export function VideoGrid({
   onFullscreen,
 }: Props) {
   const { cols, rows } = LAYOUT_GEOMETRY[layout];
-  const dense = layout >= 9;
+  const dense = layout >= 12;
 
   return (
     <div className="min-h-0 flex-1 overflow-hidden bg-page p-1.5">
       <div
-        className="grid h-full w-full gap-2"
+        className="grid h-full w-full gap-1.5 sm:gap-2"
         style={{
           gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,

@@ -60,6 +60,22 @@ export default function VideoMonitorPage() {
   const [infoCollapsed, setInfoCollapsed] = useState(false);
   const [infoExpanded, setInfoExpanded] = useState(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
+  const monitorRef = useRef<HTMLDivElement>(null);
+  const [wallFullscreen, setWallFullscreen] = useState(false);
+
+  const toggleWallFullscreen = useCallback(async () => {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+      return;
+    }
+    await monitorRef.current?.requestFullscreen();
+  }, []);
+
+  useEffect(() => {
+    const syncFullscreen = () => setWallFullscreen(document.fullscreenElement === monitorRef.current);
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
 
   /** Camera/map split and workspace/information split, both draggable. */
   const layout = useVideoLayout();
@@ -242,7 +258,7 @@ export default function VideoMonitorPage() {
   const showMap = mode !== "camera";
 
   return (
-    <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-page">
+    <div ref={monitorRef} className={`relative flex ${wallFullscreen ? "h-screen w-screen" : "h-full w-full"} min-h-0 flex-col overflow-hidden bg-page`}>
       {/* ---------------- Top: navigator + monitoring ---------------- */}
       <div className="flex min-h-0 flex-1">
         <VehicleChannelSidebar
@@ -281,10 +297,8 @@ export default function VideoMonitorPage() {
             }}
             onResetLayout={layout.reset}
             onSettings={() => setSettingsOpen(true)}
-            onFullscreen={() => {
-              const first = wall.panels.find((p) => p.assignment);
-              if (first) wall.setFullscreenPanel(first.index);
-            }}
+            onFullscreen={toggleWallFullscreen}
+            fullscreen={wallFullscreen}
           />
 
           {/* Picked-camera hint */}

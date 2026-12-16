@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, Eraser, Maximize2, MoreHorizontal, RefreshCw, RotateCcw, Settings, Volume2, VolumeX } from "lucide-react";
+import { Camera, Eraser, Maximize2, Minimize2, MoreHorizontal, RefreshCw, RotateCcw, Settings, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { type LayoutCount, type ViewingMode } from "@/hooks/useVideoWall";
 import { DEMO_MODE, QUALITY_META, type StreamQuality } from "@/data/videoStream";
@@ -37,6 +37,7 @@ interface Props {
   onClearAll: () => void;
   onSettings: () => void;
   onFullscreen: () => void;
+  fullscreen?: boolean;
   onResetLayout: () => void;
 }
 
@@ -57,6 +58,7 @@ export function VideoToolbar({
   onClearAll,
   onSettings,
   onFullscreen,
+  fullscreen = false,
   onResetLayout,
 }: Props) {
   const videoVisible = mode !== "map";
@@ -142,12 +144,11 @@ export function VideoToolbar({
           <Settings />
         </ToolButton>
         <ToolButton
-          label={hasPanels ? "Open the first assigned camera full screen" : "Assign a camera to enable fullscreen"}
+          label={fullscreen ? "Exit fullscreen video wall" : "Enter fullscreen video wall"}
           onClick={onFullscreen}
-          disabled={!hasPanels}
           className="hidden md:flex"
         >
-          <Maximize2 />
+          {fullscreen ? <Minimize2 /> : <Maximize2 />}
         </ToolButton>
 
         {videoVisible && (

@@ -10,8 +10,8 @@ import type { SelectedCamera } from "./VehicleChannelSidebar";
  * VEHICLE TREE
  *
  * Company → vehicle → channel. Companies are derived from the data (never
- * hardcoded) and each header shows the filtered/total count plus online and
- * offline tallies. The per-vehicle checkbox only marks the vehicle for bulk
+ * hardcoded) and each header shows the total vehicle count only. The per-vehicle
+ * checkbox only marks the vehicle for bulk
  * actions — ticking it never starts a stream.
  */
 
@@ -19,8 +19,6 @@ export interface CompanyGroup {
   company: CompanyName;
   list: Vehicle[];
   total: number;
-  online: number;
-  offline: number;
 }
 
 interface Props {
@@ -61,7 +59,7 @@ export function VehicleTree({
     {groups.length === 0 && (
       <p className="px-3 py-6 text-center text-xs text-navy-500">No vehicles match this filter.</p>
     )}
-    {groups.map(({ company, list, total, online, offline }) => {
+    {groups.map(({ company, list, total }) => {
       const open = narrowing ? true : !collapsedCompanies[company];
       return (
         <div key={company}>
@@ -78,19 +76,15 @@ export function VehicleTree({
               ) : (
                 <ChevronRight className="size-3.5 shrink-0 text-navy-500" />
               )}
-              <span className="min-w-0 shrink-0 truncate text-xs font-semibold text-navy-800">{company}</span>
-              <span className="ml-auto shrink-0 pl-1 text-xs tabular-nums text-navy-500" title="Online / offline in this company">
-                <span className="text-green-700">{online} on</span>
-                <span className="mx-0.5 text-navy-300">·</span>
-                <span className="text-slate-500">{offline} off</span>
+              <span className="min-w-0 flex-1 truncate text-xs font-semibold text-navy-800">{company}</span>
+              <span
+                className="shrink-0 rounded-sm bg-navy-100 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-navy-600"
+                title="Total vehicles in this company"
+              >
+                {total}
               </span>
             </button>
-            <span
-              className="shrink-0 rounded-sm bg-navy-100 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-navy-600"
-              title="Filtered / total vehicles"
-            >
-              {list.length}/{total}
-            </span>
+
             <button
               type="button"
               onClick={() => onSetChecked(list.map((v) => v.plate), !list.every((v) => checked.has(v.plate)))}
