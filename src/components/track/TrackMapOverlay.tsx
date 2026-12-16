@@ -2,7 +2,6 @@ import { X } from "lucide-react";
 import type { TrackHistory } from "@/data/trackHistory";
 import type { Vehicle } from "@/types/fleet";
 import { STATUS_META } from "@/lib/status";
-import { fmtDateTime } from "@/lib/format";
 
 interface TrackMapOverlayProps {
   history: TrackHistory;
@@ -22,7 +21,7 @@ function InlineField({ label, value, wide = false }: { label: string; value: str
 export function TrackMapOverlay({ history, vehicle, mode, onClose }: TrackMapOverlayProps) {
   const state = STATUS_META[vehicle.status];
   const routeStatus = mode === "live" ? "Live" : history.incomplete ? "Incomplete" : "Completed";
-  return <section className="pointer-events-auto w-[360px] max-w-full overflow-hidden rounded-md border border-navy-200 bg-white/95 shadow-lg backdrop-blur-sm" aria-label={`Route details for ${vehicle.plate}`}>
+  return <section className="pointer-events-auto w-[350px] max-w-full overflow-hidden rounded-md border border-navy-200 bg-white/95 shadow-lg backdrop-blur-sm" aria-label={`Route details for ${vehicle.plate}`}>
     <header className="flex min-h-9 items-center gap-2 border-b border-slate-200 bg-white px-3 py-1">
       <span className="min-w-0 flex-1 break-all text-xs font-bold tracking-wide text-navy-900">{vehicle.plate}</span>
       <span className="flex shrink-0 items-center gap-1 text-[10px] font-semibold" style={{ color: state.hex }}><i className="size-1.5 rounded-full" style={{ backgroundColor: state.hex }} />{state.label}</span>
@@ -35,10 +34,6 @@ export function TrackMapOverlay({ history, vehicle, mode, onClose }: TrackMapOve
       </div>
       <InlineField label="Start Location" value={history.route.from.name} wide />
       <InlineField label="End Location" value={history.route.to.name} wide />
-      <div className="grid grid-cols-2 divide-x divide-slate-100">
-        <InlineField label="GPS Date" value={fmtDateTime(new Date(history.startMs).toISOString())} />
-        <InlineField label="Route Distance" value={`${history.distanceKm} km`} />
-      </div>
       <div className="grid grid-cols-2 divide-x divide-slate-100">
         <InlineField label="GPS Points" value={String(history.records.length)} />
         <InlineField label="GPS Gaps" value={String(history.gpsGaps)} />

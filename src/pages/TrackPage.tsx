@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Clock,
-  Expand,
   Gauge,
   MapPin,
   Maximize2,
@@ -29,6 +28,8 @@ import {
   DropdownMenuContent,
   DropdownMenuCheckboxItem,
   DropdownMenuLabel,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { TrackSidebar } from "@/components/track/TrackSidebar";
@@ -81,6 +82,7 @@ export function TrackPage() {
   const [showArrows, setShowArrows] = useState(true);
   const [selectedStop, setSelectedStop] = useState<number | null>(null);
   const [overlayOpen, setOverlayOpen] = useState(true);
+  const [popupPosition, setPopupPosition] = useState<{ left: number; top: number } | null>(null);
 
   /* On short screens tighten gutters first, so the map keeps its height. */
   const [compact, setCompact] = useState(
@@ -130,6 +132,35 @@ export function TrackPage() {
 
   const vehicle = vehicles.find((v) => v.plate === plate) ?? vehicles[0];
   const cursor: GpsRecord | null = history.records[Math.min(index, history.records.length - 1)] ?? null;
+
+  /* Keep the vehicle card beside the route's midpoint, clamped inside the map. */
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const syncPosition = () => {
+      const mid = history.records[Math.floor((history.records.length - 1) / 2)];
+      if (!mid) return;
+      const size = map.getSize();
+      const point = map.latLngToContainerPoint([mid.lat, mid.lng]);
+      const cardWidth = Math.min(350, Math.max(180, size.x - 80));
+      const cardHeight = 168;
+      const safeRight = size.x - 58;
+      let left = point.x + 16;
+      if (left + cardWidth > safeRight) left = point.x - cardWidth - 16;
+      left = Math.max(12, Math.min(left, safeRight - cardWidth));
+      const top = Math.max(44, Math.min(point.y - cardHeight / 2, size.y - cardHeight - 12));
+      setPopupPosition({ left, top });
+    };
+    const frame = window.requestAnimationFrame(syncPosition);
+    map.on("moveend zoomend resize", syncPosition);
+    const resizeObserver = new ResizeObserver(syncPosition);
+    resizeObserver.observe(map.getContainer());
+    return () => {
+      window.cancelAnimationFrame(frame);
+      map.off("moveend zoomend resize", syncPosition);
+      resizeObserver.disconnect();
+    };
+  }, [history, fitKey]);
 
   /**
    * Fetch and render the route for an explicit range.
@@ -394,7 +425,7 @@ export function TrackPage() {
 
             {/* Top-left: the fixed-size information overlay. One component for
                 every vehicle, so its dimensions never depend on content. */}
-            {overlayOpen && <div className="pointer-events-none absolute left-3 right-3 top-3 z-[500]">
+            {overlayOpen && popupPosition && <div className="pointer-events-none absolute z-[500]" style={{ left: popupPosition.left, top: popupPosition.top }}>
               <TrackMapOverlay history={history} vehicle={vehicle} mode={mode} onClose={() => setOverlayOpen(false)} />
             </div>}
 
@@ -406,6 +437,9 @@ export function TrackPage() {
                   <Button variant="outline" size="sm" className="h-7 bg-white px-2 shadow-sm" title="Show or hide map layers"><Layers className="size-3.5"/><span className="text-xs">Layers</span></Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuLabel>Map controls</DropdownMenuLabel>
+                  <DropdownMenuItem onSelect={() => setFitKey((k) => k + 1)}>Fit route to view</DropdownMenuItem>
+                  <DropdownMenuSeparator />
                   <DropdownMenuLabel>Route layers</DropdownMenuLabel>
                   <DropdownMenuCheckboxItem checked={showStops} onCheckedChange={setShowStops} onSelect={(e) => e.preventDefault()}>Stop markers</DropdownMenuCheckboxItem>
                   <DropdownMenuCheckboxItem checked={showGaps} onCheckedChange={setShowGaps} onSelect={(e) => e.preventDefault()}>GPS gaps</DropdownMenuCheckboxItem>
@@ -426,30 +460,10 @@ export function TrackPage() {
               <button type="button" onClick={() => mapRef.current?.zoomOut()} className="flex size-8 items-center justify-center text-navy-700 hover:bg-navy-50" aria-label="Zoom out" title="Zoom out">
                 <Minus className="size-4" />
               </button>
-            </div>
-
-            {/* Bottom-left: fit / follow / layers */}
-            <div className="absolute bottom-3 left-3 z-[500] flex items-center gap-1.5">
-              <Button
-                variant="outline"
-                size="sm"
-                className="bg-white shadow-sm"
-                onClick={() => setFitKey((k) => k + 1)}
-                title="Fit the whole route in view"
-              >
-                <Expand /> Fit Route
-              </Button>
-              <Button
-                variant={follow ? "default" : "outline"}
-                size="sm"
-                className={cn("shadow-sm", !follow && "bg-white")}
-                onClick={() => setFollow((f) => !f)}
-                aria-pressed={follow}
-                title="Keep the map centred on the playback position"
-              >
-                <Crosshair /> {follow ? "Following" : "Follow"}
-              </Button>
-
+              <div className="h-px bg-navy-200" />
+              <button type="button" onClick={() => setFollow((current) => !current)} aria-pressed={follow} className={cn("flex size-8 items-center justify-center hover:bg-navy-50", follow ? "bg-electric-50 text-electric-700" : "text-navy-700")} aria-label={follow ? "Stop following route playback" : "Follow route playback"} title={follow ? "Following route playback" : "Follow route playback"}>
+                <Crosshair className="size-4" />
+              </button>
             </div>
 
             {/* Selected stop details */}
@@ -506,7 +520,7 @@ export function TrackPage() {
          * the Trip Summary rows at 1366x768.
          * Anything taller than the panel scrolls inside its own tab only.
          */}
-        <div className="flex h-[clamp(116px,15vh,132px)] shrink-0 flex-col overflow-hidden rounded-md border border-navy-200 bg-white">
+        <div className="flex h-[clamp(116px,15vh,148px)] shrink-0 flex-col overflow-hidden rounded-md border border-navy-200 bg-white">
           <TrackTabs history={history} vehicle={vehicle} />
         </div>
 

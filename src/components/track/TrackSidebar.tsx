@@ -84,7 +84,7 @@ export function TrackSidebar({ vehicles, selectedPlate, onSelect, collapsed, onT
   }
 
   return (
-    <aside className="flex w-[268px] shrink-0 flex-col border-r border-navy-200 bg-white">
+    <aside className="flex w-[clamp(240px,17.25vw,288px)] shrink-0 flex-col border-r border-navy-200 bg-white">
       <div className="shrink-0 border-b border-navy-100 px-3 pb-2 pt-2.5">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold text-navy-900">Vehicle Selection</h2>
