@@ -304,7 +304,7 @@ export function TrackPage() {
         onToggleCollapsed={() => setSidebarCollapsed((c) => !c)}
       />
 
-      <section className={cn("flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-page", compact ? "gap-1 p-1" : "gap-1.5 p-1.5")}>
+      <section className={cn("flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-page", compact ? "gap-1 p-1" : "gap-1 p-1.5")}>
         <header className="flex shrink-0 items-center justify-between px-1"><h1 className="text-sm font-semibold text-navy-900">Track / History</h1><span className="text-[10px] text-navy-500">Route playback & trip details</span></header>
         {/* Tracking toolbar */}
         <div className="flex shrink-0 flex-wrap items-center gap-1 rounded-md border border-navy-200 bg-white px-1.5 py-1 xl:flex-nowrap">
