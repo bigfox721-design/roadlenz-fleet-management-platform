@@ -1,40 +1,22 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, CameraOff, Maximize2, Minimize2, Pause, Play, Video, Volume2, VolumeX } from "lucide-react";
+import { Camera, Circle, Pause, Play, Square, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { QUALITY_META, type StreamQuality } from "@/data/videoStream";
 import { VideoPlayer } from "./VideoPlayer";
 import type { PanelState } from "@/hooks/useVideoWall";
 import type { CameraChannel } from "@/data/videoCameras";
 
-/*
- * ONE VIDEO PANEL
- *
- * Renders the four states the wall can be in for a slot: empty, loading,
- * no-signal and live(simulated). Every panel is the same size by grid geometry,
- * so the wall reads as a uniform monitoring surface.
- *
- * There is no <video> element because no media source exists: the panel shows an
- * explicit SIMULATED placeholder rather than an unrelated clip. When the gateway
- * starts returning a manifest URL, `StreamSurface` is the one place that gains a
- * real player.
- */
-
 interface Props {
   panel: PanelState;
-  /** 1-based number shown in the empty state ("Panel 1"). */
   slot: number;
   quality: StreamQuality;
-  /** The channel descriptor for the assigned camera, for label + health. */
   channel: CameraChannel | null;
   isActive: boolean;
-  /** Compact rendering for 9/16-up layouts. */
   dense: boolean;
   onActivate: () => void;
-  onClear: () => void;
   onTogglePlay: () => void;
   onToggleMute: () => void;
   onSnapshot: () => void;
-  onFullscreen: () => void;
 }
 
 export function VideoPanel({
@@ -45,14 +27,101 @@ export function VideoPanel({
   isActive,
   dense,
   onActivate,
-  onClear,
   onTogglePlay,
   onToggleMute,
   onSnapshot,
-  onFullscreen,
 }: Props) {
   const assigned = panel.assignment;
   const hasSignal = panel.status === "playing" || panel.status === "paused";
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const [hasFrame, setHasFrame] = useState(false);
+  const [recording, setRecording] = useState(false);
+
+  useEffect(() => {
+    const activeRecorder = recorderRef.current;
+    if (activeRecorder && activeRecorder.state !== "inactive") activeRecorder.stop();
+    setHasFrame(false);
+    setRecording(false);
+    recorderRef.current = null;
+    chunksRef.current = [];
+  }, [panel.assignment?.plate, panel.assignment?.channel, panel.session?.url]);
+
+  useEffect(() => () => {
+    const recorder = recorderRef.current;
+    if (recorder && recorder.state !== "inactive") recorder.stop();
+  }, []);
+
+  const video = videoRef.current;
+  const canRecord = Boolean(
+    hasFrame && video && typeof video.captureStream === "function" && typeof MediaRecorder !== "undefined"
+  );
+  const unavailableReason = panel.session?.url
+    ? "Waiting for a decoded video frame"
+    : "Unavailable — no live video stream is connected";
+
+  const captureFrame = () => {
+    const media = videoRef.current;
+    if (!media || !hasFrame || !media.videoWidth || !media.videoHeight) return;
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = media.videoWidth;
+      canvas.height = media.videoHeight;
+      const context = canvas.getContext("2d");
+      if (!context) return;
+      context.drawImage(media, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = `roadlenz-${assigned?.plate ?? "camera"}-${new Date().toISOString().replace(/[:.]/g, "-")}.png`;
+        anchor.click();
+        URL.revokeObjectURL(url);
+        onSnapshot();
+      }, "image/png");
+    } catch {
+      // Cross-origin media without CORS permission cannot be captured by design.
+    }
+  };
+
+  const toggleRecording = () => {
+    const current = recorderRef.current;
+    if (current && current.state !== "inactive") {
+      current.stop();
+      return;
+    }
+    const media = videoRef.current;
+    if (!media || !canRecord) return;
+    try {
+      const stream = media.captureStream();
+      const recorder = new MediaRecorder(stream);
+      chunksRef.current = [];
+      recorder.ondataavailable = (event) => {
+        if (event.data.size) chunksRef.current.push(event.data);
+      };
+      recorder.onstop = () => {
+        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "video/webm" });
+        if (blob.size) {
+          const url = URL.createObjectURL(blob);
+          const anchor = document.createElement("a");
+          anchor.href = url;
+          anchor.download = `roadlenz-${assigned?.plate ?? "camera"}-${new Date().toISOString().replace(/[:.]/g, "-")}.webm`;
+          anchor.click();
+          URL.revokeObjectURL(url);
+        }
+        stream.getTracks().forEach((track) => track.stop());
+        recorderRef.current = null;
+        setRecording(false);
+      };
+      recorder.start();
+      recorderRef.current = recorder;
+      setRecording(true);
+    } catch {
+      setRecording(false);
+    }
+  };
 
   return (
     <div
@@ -68,130 +137,99 @@ export function VideoPanel({
         isActive ? "border-electric-400 ring-1 ring-electric-400/50" : "border-[#2a4a72]"
       )}
     >
-      {/* ---------- Header bar: plate · channel · state · fullscreen ---------- */}
-      <div
-        className={cn(
-          "flex shrink-0 items-center gap-1.5 border-b border-white/10 bg-[#122744] px-2",
-          dense ? "h-[17px]" : "h-[24px]"
-        )}
-      >
+      <div className={cn("flex shrink-0 items-center gap-1.5 border-b border-white/10 bg-[#122744] px-2", dense ? "h-[17px]" : "h-[24px]")}>
         {assigned ? (
           <>
-            <span className={cn("truncate font-semibold text-white", dense ? "text-xs" : "text-xs")}>
-              {assigned.plate}
-            </span>
+            <span className="truncate text-xs font-semibold text-white">{assigned.plate}</span>
             {!dense && <span className="text-xs text-navy-300">•</span>}
             <span className={cn("truncate", dense ? "text-xs text-navy-300" : "text-xs text-navy-200")}>
-              {assigned.channel}
-              {!dense && channel ? ` – ${channel.label}` : ""}
+              {assigned.channel}{!dense && channel ? ` – ${channel.label}` : ""}
             </span>
             <span
               className={cn(
                 "ml-auto flex shrink-0 items-center gap-1 text-xs font-medium",
-                panel.status === "playing"
-                  ? "text-green-400"
-                  : panel.status === "paused"
-                    ? "text-navy-300"
-                    : panel.status === "connecting" || panel.status === "buffering"
-                      ? "text-navy-300"
-                      : "text-orange-400"
+                panel.status === "playing" ? "text-green-400" : panel.status === "paused" ? "text-navy-300" : "text-orange-400"
               )}
               title={panel.status === "no-signal" ? panel.reason ?? "No signal" : panel.status}
             >
-              <span
-                className={cn(
-                  "size-1.5 rounded-full",
-                  panel.status === "playing"
-                    ? "bg-green-400"
-                    : panel.status === "paused"
-                      ? "bg-navy-400"
-                      : panel.status === "connecting" || panel.status === "buffering"
-                        ? "bg-navy-400"
-                        : "bg-orange-400"
-                )}
-              />
-              {panel.status === "playing"
-                ? "Live"
-                : panel.status === "paused"
-                  ? "Paused"
-                  : panel.status === "connecting" || panel.status === "buffering"
-                    ? "Connecting..."
-                    : panel.status === "no-signal"
-                      ? "Offline"
-                      : "Waiting"}
+              <span className={cn("size-1.5 rounded-full", panel.status === "playing" ? "bg-green-400" : panel.status === "paused" ? "bg-navy-400" : "bg-orange-400")} />
+              {panel.status === "playing" ? "Live" : panel.status === "paused" ? "Paused" : panel.status === "connecting" || panel.status === "buffering" ? "Connecting" : panel.status === "no-signal" || panel.status === "error" ? "Offline" : "Waiting"}
             </span>
-            <button
-              type="button"
-              aria-label={`Open ${assigned.plate} ${assigned.channel} fullscreen`}
-              title="Fullscreen"
-              onClick={(e) => {
-                e.stopPropagation();
-                onFullscreen();
-              }}
-              className="flex size-4 shrink-0 items-center justify-center text-navy-300 hover:text-white [&_svg]:size-3"
-            >
-              <Maximize2 />
-            </button>
           </>
         ) : (
-          <span className={cn("truncate text-navy-400", dense ? "text-xs" : "text-xs")}>
-            Panel {slot} · empty
-          </span>
+          <span className="truncate text-xs text-navy-400">Panel {slot} · empty</span>
         )}
       </div>
 
-      {/* ---------- Video surface ---------- */}
       <div className="relative min-h-0 flex-1">
         {!assigned ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-center">
             <Camera className={cn("text-navy-600", dense ? "size-4" : "size-7")} />
-            {!dense && (
-              <>
-                <span className="text-xs font-semibold text-navy-400">Panel {slot}</span>
-                <span className="text-xs text-navy-500">Choose a channel</span>
-              </>
-            )}
+            {!dense && <><span className="text-xs font-semibold text-navy-400">Panel {slot}</span><span className="text-xs text-navy-500">Choose a channel</span></>}
           </div>
         ) : (
-          <VideoPlayer panel={panel} dense={dense} />
+          <VideoPlayer
+            panel={panel}
+            dense={dense}
+            videoRef={videoRef}
+            onFrameReady={() => setHasFrame(true)}
+            onStreamError={() => setHasFrame(false)}
+          />
         )}
 
-        {/* FHD chip, bottom-left, exactly as in the reference */}
         {assigned && hasSignal && !dense && (
           <span className="absolute bottom-1.5 left-1.5 rounded-sm bg-black/55 px-1.5 py-[1px] text-xs font-bold tracking-wide text-white">
             {QUALITY_META[panel.session?.quality ?? quality].short === "SUB" ? "SD" : "FHD"}
           </span>
         )}
 
-        {/* Audio indicator shown on the panel like the reference */}
-        {assigned && !panel.muted && !dense && (
-          <span className="absolute bottom-1.5 right-1.5 flex size-5 items-center justify-center rounded-full bg-black/55 text-white">
-            <Volume2 className="size-3" />
-          </span>
-        )}
+        {panel.snapshotTaken && <span className="absolute inset-0 flex items-center justify-center bg-white/85 text-xs font-bold tracking-wider text-navy-900">SNAPSHOT SAVED</span>}
 
-        {/* Snapshot flash */}
-        {panel.snapshotTaken && (
-          <span className="absolute inset-0 flex items-center justify-center bg-white/85 text-xs font-bold tracking-wider text-navy-900">
-            SNAPSHOT SAVED
-          </span>
-        )}
-
-        {/* Per-panel controls, shown on hover/focus */}
         {assigned && (
-          <div className="absolute right-1 top-1 flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-            <PanelBtn label={panel.status === "playing" ? "Pause" : "Play"} onClick={onTogglePlay}>
+          <div
+            role="toolbar"
+            aria-label={`Panel ${slot} camera actions`}
+            className={cn(
+              "absolute bottom-1 right-1 flex items-center gap-0.5 rounded border border-white/15 bg-navy-950/85 p-0.5 shadow-sm transition-opacity",
+              isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
+            )}
+          >
+            <PanelAction
+              label={panel.status === "playing" ? "Pause video" : "Play video"}
+              disabled={!hasFrame}
+              disabledReason={unavailableReason}
+              onClick={() => {
+                const media = videoRef.current;
+                if (!media || !hasFrame) return;
+                if (media.paused) void media.play().then(onTogglePlay).catch(() => undefined);
+                else {
+                  media.pause();
+                  onTogglePlay();
+                }
+              }}
+            >
               {panel.status === "playing" ? <Pause /> : <Play />}
-            </PanelBtn>
-            <PanelBtn label={panel.muted ? "Unmute" : "Mute"} onClick={onToggleMute}>
+            </PanelAction>
+            <PanelAction
+              label={panel.muted ? "Unmute audio" : "Mute audio"}
+              disabled={!hasFrame}
+              disabledReason={unavailableReason}
+              onClick={onToggleMute}
+            >
               {panel.muted ? <VolumeX /> : <Volume2 />}
-            </PanelBtn>
-            <PanelBtn label="Snapshot" onClick={onSnapshot}>
+            </PanelAction>
+            <PanelAction label="Take screenshot" disabled={!hasFrame} disabledReason={unavailableReason} onClick={captureFrame}>
               <Camera />
-            </PanelBtn>
-            <PanelBtn label="Remove from panel" onClick={onClear} danger>
-              <CameraOff />
-            </PanelBtn>
+            </PanelAction>
+            <PanelAction
+              label={recording ? "Stop recording" : "Start recording"}
+              disabled={!canRecord && !recording}
+              disabledReason={typeof MediaRecorder === "undefined" ? "Recording is not supported in this browser" : unavailableReason}
+              onClick={toggleRecording}
+              recording={recording}
+            >
+              {recording ? <Square /> : <Circle />}
+            </PanelAction>
           </div>
         )}
       </div>
@@ -199,128 +237,40 @@ export function VideoPanel({
   );
 }
 
-function PanelBtn({
+function PanelAction({
   children,
   label,
+  disabled,
+  disabledReason,
   onClick,
-  danger,
+  recording = false,
 }: {
   children: React.ReactNode;
   label: string;
+  disabled: boolean;
+  disabledReason: string;
   onClick: () => void;
-  danger?: boolean;
+  recording?: boolean;
 }) {
   return (
     <button
       type="button"
       aria-label={label}
-      title={label}
-      onClick={(e) => {
-        e.stopPropagation();
+      aria-pressed={recording}
+      title={disabled ? `${label} — ${disabledReason}` : label}
+      disabled={disabled}
+      onClick={(event) => {
+        event.stopPropagation();
         onClick();
       }}
       className={cn(
-        "flex size-5 items-center justify-center rounded-sm border bg-navy-900/90 text-navy-200 transition-colors [&_svg]:size-3",
-        danger ? "border-red-500/40 hover:bg-red-600 hover:text-white" : "border-navy-700 hover:bg-navy-700 hover:text-white"
+        "relative flex size-4 items-center justify-center rounded-sm text-navy-200 transition-colors [&_svg]:size-2.5",
+        disabled ? "cursor-not-allowed text-navy-600" : "hover:bg-navy-700 hover:text-white",
+        recording && "text-red-400 hover:text-red-300"
       )}
     >
       {children}
+      {recording && <span className="absolute right-0 top-0 size-1.5 rounded-full bg-red-500 ring-1 ring-navy-950" aria-label="Recording active" />}
     </button>
-  );
-}
-
-/* ---------- Expanded (fullscreen) player ---------- */
-
-export function VideoPlayerFullscreen({
-  panel,
-  channel,
-  quality,
-  onClose,
-  onTogglePlay,
-  onToggleMute,
-  onSnapshot,
-}: {
-  panel: PanelState;
-  channel: CameraChannel | null;
-  quality: StreamQuality;
-  onClose: () => void;
-  onTogglePlay: () => void;
-  onToggleMute: () => void;
-  onSnapshot: () => void;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [nativeFs, setNativeFs] = useState(false);
-
-  /* Real browser fullscreen on open; Esc closes it. */
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    void el.requestFullscreen?.().then(() => setNativeFs(true)).catch(() => setNativeFs(false));
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      if (document.fullscreenElement) void document.exitFullscreen?.().catch(() => undefined);
-    };
-  }, [onClose]);
-
-  const q = QUALITY_META[panel.session?.quality ?? quality];
-
-  return (
-    <div ref={ref} className="fixed inset-0 z-[1400] flex flex-col bg-navy-950">
-      <div className="flex h-10 shrink-0 items-center gap-2 border-b border-navy-800 px-3">
-        <Video className="size-4 text-electric-400" />
-        <span className="text-xs font-semibold tracking-wide text-white">{panel.assignment?.plate}</span>
-        <span className="rounded-sm bg-navy-800 px-1.5 py-px text-xs font-bold text-navy-200">{panel.assignment?.channel}</span>
-        <span className="truncate text-xs text-navy-400">{channel?.label}</span>
-        <span className="rounded-sm border border-orange-400/40 px-1.5 py-px text-xs font-bold text-orange-300">SIMULATED</span>
-        <span className="ml-auto text-xs tabular-nums text-navy-400">
-          {q.label} · {q.resolution} · {q.bitrate}
-        </span>
-        <button
-          type="button"
-          onClick={onToggleMute}
-          className="flex size-6 items-center justify-center rounded-sm border border-navy-700 text-navy-200 hover:bg-navy-800 [&_svg]:size-3.5"
-          aria-label={panel.muted ? "Unmute" : "Mute"}
-        >
-          {panel.muted ? <VolumeX /> : <Volume2 />}
-        </button>
-        <button
-          type="button"
-          onClick={onSnapshot}
-          className="flex size-6 items-center justify-center rounded-sm border border-navy-700 text-navy-200 hover:bg-navy-800 [&_svg]:size-3.5"
-          aria-label="Snapshot"
-        >
-          <Camera />
-        </button>
-        <button
-          type="button"
-          onClick={onClose}
-          className="flex size-6 items-center justify-center rounded-sm border border-navy-700 text-navy-200 hover:bg-navy-800 [&_svg]:size-3.5"
-          aria-label="Exit fullscreen"
-        >
-          {nativeFs ? <Minimize2 /> : <Maximize2 />}
-        </button>
-      </div>
-
-      <div className="relative min-h-0 flex-1">
-        <VideoPlayer panel={panel} dense={false} />
-        <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-md border border-navy-700 bg-navy-900/90 px-1.5 py-1">
-          <button
-            type="button"
-            onClick={onTogglePlay}
-            aria-label={panel.status === "playing" ? "Pause" : "Play"}
-            className="flex size-6 items-center justify-center rounded-sm text-white hover:bg-navy-700 [&_svg]:size-3.5"
-          >
-            {panel.status === "playing" ? <Pause /> : <Play />}
-          </button>
-          <span className="px-1 text-xs tabular-nums text-navy-300">
-            {panel.status === "playing" ? "Live · simulated" : panel.status === "paused" ? "Paused" : panel.status}
-          </span>
-        </div>
-      </div>
-    </div>
   );
 }

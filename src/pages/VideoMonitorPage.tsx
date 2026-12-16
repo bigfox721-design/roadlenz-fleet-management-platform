@@ -8,7 +8,6 @@ import { VideoToolbar } from "@/components/video/VideoToolbar";
 import { VideoMap } from "@/components/video/VideoMap";
 import { SplitHandle } from "@/components/video/SplitHandle";
 import { useVideoLayout } from "@/hooks/useVideoLayout";
-import { VideoPlayerFullscreen } from "@/components/video/VideoPanel";
 import { DEMO_MODE } from "@/data/videoStream";
 import { clearActivePanels, publishActivePanels } from "@/lib/panelActivity";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -161,14 +160,6 @@ export default function VideoMonitorPage() {
 
 
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && wall.fullscreenPanel !== null) wall.setFullscreenPanel(null);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [wall.fullscreenPanel]); // eslint-disable-line react-hooks/exhaustive-deps
-
   /* ---------------- draggable split ---------------- */
 
   /* ---------------- resizable splits ---------------- */
@@ -194,9 +185,6 @@ export default function VideoMonitorPage() {
   /* ---------------- derived ---------------- */
 
   const activeCamera = wall.panels[wall.activePanel];
-  const fullscreen = wall.fullscreenPanel !== null ? wall.panels[wall.fullscreenPanel] : null;
-  const fullscreenVehicle = fullscreen?.assignment ? byPlate.get(fullscreen.assignment.plate) ?? null : null;
-
   /* Keep the global footer's "Active Panels" figure truthful. */
   useEffect(() => {
     publishActivePanels(wall.activeCount);
@@ -289,11 +277,9 @@ export default function VideoMonitorPage() {
                     vehiclesByPlate={byPlate}
                     activePanel={wall.activePanel}
                     onActivate={wall.setActivePanel}
-                    onClear={wall.clearPanel}
                     onTogglePlay={wall.togglePlay}
                     onToggleMute={wall.toggleMute}
                     onSnapshot={wall.takeSnapshot}
-                    onFullscreen={wall.setFullscreenPanel}
                   />
                 </div>
               )}
@@ -318,19 +304,6 @@ export default function VideoMonitorPage() {
           </div>
         </section>
       </div>
-
-      {/* ---------------- Expanded player ---------------- */}
-      {fullscreen && fullscreen.assignment && fullscreenVehicle && (
-        <VideoPlayerFullscreen
-          panel={fullscreen}
-          channel={videoProfile(fullscreenVehicle).channels.find((c) => c.id === fullscreen.assignment!.channel) ?? null}
-          quality={wall.quality}
-          onClose={() => wall.setFullscreenPanel(null)}
-          onTogglePlay={() => wall.togglePlay(fullscreen.index)}
-          onToggleMute={() => wall.toggleMute(fullscreen.index)}
-          onSnapshot={() => wall.takeSnapshot(fullscreen.index)}
-        />
-      )}
 
       {/* ---------------- Grid shrink confirmation ---------------- */}
       <Dialog open={wall.pendingLayout !== null} onOpenChange={(o) => !o && wall.cancelLayout()}>

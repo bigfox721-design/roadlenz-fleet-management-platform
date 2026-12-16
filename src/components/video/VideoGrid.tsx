@@ -18,11 +18,9 @@ interface Props {
   vehiclesByPlate: Map<string, Vehicle>;
   activePanel: number;
   onActivate: (index: number) => void;
-  onClear: (index: number) => void;
   onTogglePlay: (index: number) => void;
   onToggleMute: (index: number) => void;
   onSnapshot: (index: number) => void;
-  onFullscreen: (index: number) => void;
 }
 
 export function VideoGrid({
@@ -32,11 +30,9 @@ export function VideoGrid({
   vehiclesByPlate,
   activePanel,
   onActivate,
-  onClear,
   onTogglePlay,
   onToggleMute,
   onSnapshot,
-  onFullscreen,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [area, setArea] = useState({ width: 0, height: 0 });
@@ -89,11 +85,9 @@ export function VideoGrid({
               isActive={activePanel === panel.index}
               dense={dense}
               onActivate={() => onActivate(panel.index)}
-              onClear={() => onClear(panel.index)}
               onTogglePlay={() => onTogglePlay(panel.index)}
               onToggleMute={() => onToggleMute(panel.index)}
               onSnapshot={() => onSnapshot(panel.index)}
-              onFullscreen={() => onFullscreen(panel.index)}
             />
           );
         })}

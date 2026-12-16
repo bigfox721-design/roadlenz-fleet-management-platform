@@ -73,7 +73,6 @@ export function useVideoWall({ channelHealth }: UseVideoWallOptions) {
   const [panels, setPanels] = useState<PanelState[]>(() => Array.from({ length: 4 }, (_, i) => emptyPanel(i)));
   /** Panel the operator last touched, used as the default assignment target. */
   const [activePanel, setActivePanel] = useState(0);
-  const [fullscreenPanel, setFullscreenPanel] = useState<number | null>(null);
   /**
    * Set when shrinking the grid would discard occupied panels. The UI asks the
    * operator to confirm before those assignments are lost.
@@ -171,7 +170,6 @@ export function useVideoWall({ channelHealth }: UseVideoWallOptions) {
     controllers.current.forEach((c) => c.abort());
     controllers.current.clear();
     setPanels((prev) => prev.map((p) => emptyPanel(p.index)));
-    setFullscreenPanel(null);
   }, []);
 
   /**
@@ -208,7 +206,6 @@ export function useVideoWall({ channelHealth }: UseVideoWallOptions) {
         return wanted;
       });
       setActivePanel((a) => (a >= next ? 0 : a));
-      setFullscreenPanel((f) => (f !== null && f >= next ? null : f));
     },
     []
   );
@@ -294,8 +291,6 @@ export function useVideoWall({ channelHealth }: UseVideoWallOptions) {
     assigned,
     activeCount,
     playingCount,
-    fullscreenPanel,
-    setFullscreenPanel,
   };
 }
 
