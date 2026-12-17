@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, Circle, Pause, Play, Square, Volume2, VolumeX } from "lucide-react";
+import { Camera, Pause, Play, Video, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { QUALITY_META, type StreamQuality } from "@/data/videoStream";
 import { VideoPlayer } from "./VideoPlayer";
@@ -193,47 +193,46 @@ export function VideoPanel({
         role="toolbar"
         aria-label={`Panel ${slot} camera actions`}
         data-panel-actions
-        className="flex h-7 w-full shrink-0 items-center justify-end border-t border-white/15 bg-black px-1"
+        className="relative z-10 box-border flex h-10 min-h-10 w-full shrink-0 items-center justify-start gap-[10px] overflow-visible bg-black py-1 pl-3 pr-1"
       >
-          <PanelAction
-            label={panel.status === "playing" ? "Pause video" : "Play video"}
-            disabled={!assigned || !hasFrame}
-            disabledReason={unavailableReason}
-            onClick={() => {
-              const media = videoRef.current;
-              if (!media || !hasFrame) return;
-              if (media.paused) void media.play().then(onTogglePlay).catch(() => undefined);
-              else {
-                media.pause();
-                onTogglePlay();
-              }
-            }}
-          >
-            {panel.status === "playing" ? <Pause /> : <Play />}
-          </PanelAction>
-          <div className="mx-1 h-3 border-l border-white/25" aria-hidden="true" />
-          <PanelAction
-            label={panel.muted ? "Unmute audio" : "Mute audio"}
-            disabled={!assigned || !hasFrame}
-            disabledReason={unavailableReason}
-            onClick={onToggleMute}
-          >
-            {panel.muted ? <VolumeX /> : <Volume2 />}
-          </PanelAction>
-          <div className="mx-1 h-3 border-l border-white/25" aria-hidden="true" />
-          <PanelAction label="Take screenshot" disabled={!assigned || !hasFrame} disabledReason={unavailableReason} onClick={captureFrame}>
-            <Camera />
-          </PanelAction>
-          <div className="mx-1 h-3 border-l border-white/25" aria-hidden="true" />
-          <PanelAction
-            label={recording ? "Stop recording" : "Start recording"}
-            disabled={!assigned || (!canRecord && !recording)}
-            disabledReason={typeof MediaRecorder === "undefined" ? "Recording is not supported in this browser" : unavailableReason}
-            onClick={toggleRecording}
-            recording={recording}
-          >
-            {recording ? <Square /> : <Circle />}
-          </PanelAction>
+        <PanelAction
+          label={panel.status === "playing" ? "Pause" : "Play"}
+          disabled={!assigned || !hasFrame}
+          disabledReason={unavailableReason}
+          onClick={() => {
+            const media = videoRef.current;
+            if (!media || !hasFrame) return;
+            if (media.paused) void media.play().then(onTogglePlay).catch(() => undefined);
+            else {
+              media.pause();
+              onTogglePlay();
+            }
+          }}
+        >
+          {panel.status === "playing" ? <Pause strokeWidth={2} /> : <Play strokeWidth={2} />}
+        </PanelAction>
+        <PanelAction
+          separator
+          label={panel.muted ? "Unmute" : "Mute"}
+          disabled={!assigned || !hasFrame}
+          disabledReason={unavailableReason}
+          onClick={onToggleMute}
+        >
+          {panel.muted ? <VolumeX strokeWidth={2} /> : <Volume2 strokeWidth={2} />}
+        </PanelAction>
+        <PanelAction separator label="Take Screenshot" disabled={!assigned || !hasFrame} disabledReason={unavailableReason} onClick={captureFrame}>
+          <Camera strokeWidth={2} />
+        </PanelAction>
+        <PanelAction
+          separator
+          label={recording ? "Stop Recording" : "Start Recording"}
+          disabled={!assigned || (!canRecord && !recording)}
+          disabledReason={typeof MediaRecorder === "undefined" ? "Recording is not supported in this browser" : unavailableReason}
+          onClick={toggleRecording}
+          recording={recording}
+        >
+          <Video strokeWidth={2} />
+        </PanelAction>
       </div>
     </div>
   );
@@ -244,6 +243,7 @@ function PanelAction({
   label,
   disabled,
   disabledReason,
+  separator = false,
   onClick,
   recording = false,
 }: {
@@ -251,6 +251,7 @@ function PanelAction({
   label: string;
   disabled: boolean;
   disabledReason: string;
+  separator?: boolean;
   onClick: () => void;
   recording?: boolean;
 }) {
@@ -266,13 +267,14 @@ function PanelAction({
         onClick();
       }}
       className={cn(
-        "relative flex size-5 items-center justify-center rounded-sm text-white transition-colors [&_svg]:size-5",
-        disabled ? "cursor-not-allowed opacity-40" : "hover:bg-white/15 hover:text-white",
-        recording && "text-red-400 hover:text-red-300"
+        "relative box-border flex h-[34px] min-h-[34px] w-[34px] min-w-[34px] shrink-0 items-center justify-center rounded-sm bg-transparent text-white transition-colors [&_svg]:h-[22px] [&_svg]:w-[22px]",
+        separator && "before:absolute before:-left-[6px] before:top-1/2 before:h-[22px] before:-translate-y-1/2 before:border-l before:border-white/35 before:content-['']",
+        disabled ? "cursor-not-allowed opacity-55" : "hover:bg-white/15 hover:text-white",
+        recording && "text-red-500 hover:text-red-400"
       )}
     >
       {children}
-      {recording && <span className="absolute right-0 top-0 size-1.5 rounded-full bg-red-500 ring-1 ring-navy-950" aria-label="Recording active" />}
+      {recording && <span className="absolute right-1 top-1 size-2 rounded-full bg-red-500 ring-1 ring-black" aria-label="Recording active" />}
     </button>
   );
 }
