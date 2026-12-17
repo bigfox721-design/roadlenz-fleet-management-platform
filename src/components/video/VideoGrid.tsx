@@ -5,12 +5,6 @@ import { videoProfile, type CameraId } from "@/data/videoCameras";
 import type { Vehicle } from "@/types/fleet";
 import type { StreamQuality } from "@/data/videoStream";
 
-/*
- * The panel wall measures its available area and sizes equal landscape cells
- * against both width and height. This keeps panels at 16:9 when possible while
- * retaining their requested row/column counts, including 8×8. The scroll region
- * is a safety valve for unusually constrained viewports.
- */
 interface Props {
   panels: PanelState[];
   layout: LayoutCount;
@@ -39,6 +33,7 @@ export function VideoGrid({
   const { cols, rows } = LAYOUT_GEOMETRY[layout];
   const dense = layout >= 12;
   const gap = 8;
+  const fillsWorkspace = layout === 6;
 
   useEffect(() => {
     const el = containerRef.current;
@@ -59,14 +54,17 @@ export function VideoGrid({
   const panelHeight = Math.floor(panelWidth * 9 / 16);
 
   return (
-    <div ref={containerRef} className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-page p-1.5">
+    <div ref={containerRef} className={`flex min-h-0 flex-1 overflow-auto bg-page p-1.5 ${fillsWorkspace ? "items-stretch justify-stretch" : "items-center justify-center"}`}>
       <div
-        className="grid shrink-0 gap-2"
+        className={`grid min-h-0 min-w-0 gap-2 ${fillsWorkspace ? "h-full w-full" : "shrink-0"}`}
         data-grid-columns={cols}
         data-grid-rows={rows}
-        data-panel-width={panelWidth}
-        data-panel-height={panelHeight}
-        style={{
+        data-panel-width={fillsWorkspace ? undefined : panelWidth}
+        data-panel-height={fillsWorkspace ? undefined : panelHeight}
+        style={fillsWorkspace ? {
+          gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+          gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
+        } : {
           gridTemplateColumns: `repeat(${cols}, ${panelWidth}px)`,
           gridTemplateRows: `repeat(${rows}, ${panelHeight}px)`,
         }}

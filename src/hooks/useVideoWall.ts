@@ -68,9 +68,9 @@ export interface UseVideoWallOptions {
 }
 
 export function useVideoWall({ channelHealth }: UseVideoWallOptions) {
-  const [layout, setLayoutState] = useState<LayoutCount>(4);
+  const [layout, setLayoutState] = useState<LayoutCount>(6);
   const [quality, setQuality] = useState<StreamQuality>("sub");
-  const [panels, setPanels] = useState<PanelState[]>(() => Array.from({ length: 4 }, (_, i) => emptyPanel(i)));
+  const [panels, setPanels] = useState<PanelState[]>(() => Array.from({ length: 6 }, (_, i) => emptyPanel(i)));
   /** Panel the operator last touched, used as the default assignment target. */
   const [activePanel, setActivePanel] = useState(0);
   /**

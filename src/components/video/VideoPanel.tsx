@@ -185,54 +185,58 @@ export function VideoPanel({
 
         {panel.snapshotTaken && <span className="absolute inset-0 flex items-center justify-center bg-white/85 text-xs font-bold tracking-wider text-navy-900">SNAPSHOT SAVED</span>}
 
-        {assigned && (
-          <div
-            role="toolbar"
-            aria-label={`Panel ${slot} camera actions`}
-            className={cn(
-              "absolute bottom-1 right-1 flex items-center gap-0.5 rounded border border-white/15 bg-navy-950/85 p-0.5 shadow-sm transition-opacity",
-              isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
-            )}
-          >
-            <PanelAction
-              label={panel.status === "playing" ? "Pause video" : "Play video"}
-              disabled={!hasFrame}
-              disabledReason={unavailableReason}
-              onClick={() => {
-                const media = videoRef.current;
-                if (!media || !hasFrame) return;
-                if (media.paused) void media.play().then(onTogglePlay).catch(() => undefined);
-                else {
-                  media.pause();
-                  onTogglePlay();
-                }
-              }}
-            >
-              {panel.status === "playing" ? <Pause /> : <Play />}
-            </PanelAction>
-            <PanelAction
-              label={panel.muted ? "Unmute audio" : "Mute audio"}
-              disabled={!hasFrame}
-              disabledReason={unavailableReason}
-              onClick={onToggleMute}
-            >
-              {panel.muted ? <VolumeX /> : <Volume2 />}
-            </PanelAction>
-            <PanelAction label="Take screenshot" disabled={!hasFrame} disabledReason={unavailableReason} onClick={captureFrame}>
-              <Camera />
-            </PanelAction>
-            <PanelAction
-              label={recording ? "Stop recording" : "Start recording"}
-              disabled={!canRecord && !recording}
-              disabledReason={typeof MediaRecorder === "undefined" ? "Recording is not supported in this browser" : unavailableReason}
-              onClick={toggleRecording}
-              recording={recording}
-            >
-              {recording ? <Square /> : <Circle />}
-            </PanelAction>
-          </div>
-        )}
       </div>
+
+      {assigned && (
+        <div
+          role="toolbar"
+          aria-label={`Panel ${slot} camera actions`}
+          className={cn(
+            "flex h-6 shrink-0 items-center justify-end bg-black px-1 transition-opacity",
+            isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
+          )}
+        >
+          <PanelAction
+            label={panel.status === "playing" ? "Pause video" : "Play video"}
+            disabled={!hasFrame}
+            disabledReason={unavailableReason}
+            onClick={() => {
+              const media = videoRef.current;
+              if (!media || !hasFrame) return;
+              if (media.paused) void media.play().then(onTogglePlay).catch(() => undefined);
+              else {
+                media.pause();
+                onTogglePlay();
+              }
+            }}
+          >
+            {panel.status === "playing" ? <Pause /> : <Play />}
+          </PanelAction>
+          <div className="mx-1 h-3 border-l border-white/25" aria-hidden="true" />
+          <PanelAction
+            label={panel.muted ? "Unmute audio" : "Mute audio"}
+            disabled={!hasFrame}
+            disabledReason={unavailableReason}
+            onClick={onToggleMute}
+          >
+            {panel.muted ? <VolumeX /> : <Volume2 />}
+          </PanelAction>
+          <div className="mx-1 h-3 border-l border-white/25" aria-hidden="true" />
+          <PanelAction label="Take screenshot" disabled={!hasFrame} disabledReason={unavailableReason} onClick={captureFrame}>
+            <Camera />
+          </PanelAction>
+          <div className="mx-1 h-3 border-l border-white/25" aria-hidden="true" />
+          <PanelAction
+            label={recording ? "Stop recording" : "Start recording"}
+            disabled={!canRecord && !recording}
+            disabledReason={typeof MediaRecorder === "undefined" ? "Recording is not supported in this browser" : unavailableReason}
+            onClick={toggleRecording}
+            recording={recording}
+          >
+            {recording ? <Square /> : <Circle />}
+          </PanelAction>
+        </div>
+      )}
     </div>
   );
 }
@@ -264,8 +268,8 @@ function PanelAction({
         onClick();
       }}
       className={cn(
-        "relative flex size-4 items-center justify-center rounded-sm text-navy-200 transition-colors [&_svg]:size-2.5",
-        disabled ? "cursor-not-allowed text-navy-600" : "hover:bg-navy-700 hover:text-white",
+        "relative flex size-4 items-center justify-center rounded-sm text-white transition-colors [&_svg]:size-2.5",
+        disabled ? "cursor-not-allowed opacity-40" : "hover:bg-white/15 hover:text-white",
         recording && "text-red-400 hover:text-red-300"
       )}
     >
