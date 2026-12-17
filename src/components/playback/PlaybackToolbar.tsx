@@ -40,11 +40,9 @@ export const DISPLAY_MODES: { key: DisplayMode; label: string; icon: typeof Came
 ];
 
 export const GRID_OPTIONS: { value: LayoutCount; label: string }[] = [
-  { value: 1, label: "1 Camera (1 × 1)" },
-  { value: 4, label: "4 Cameras (2 × 2)" },
-  { value: 6, label: "6 Cameras (3 × 2)" },
-  { value: 9, label: "9 Cameras (3 × 3)" },
-  { value: 16, label: "16 Cameras (4 × 4)" },
+  { value: 1, label: "1 Camera" },
+  { value: 2, label: "2 Cameras" },
+  { value: 4, label: "4 Cameras" },
 ];
 
 interface Props {

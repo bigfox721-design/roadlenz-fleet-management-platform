@@ -58,8 +58,8 @@ import {
  * here rather than inside the components that switch.
  */
 
-const DEFAULT_SPLIT = 70; // camera : map
-const DEFAULT_INFO = 32; // timeline share of the region under the toolbar
+const DEFAULT_SPLIT = 62; // camera : map; keep the route map prominent
+const DEFAULT_INFO = 38; // timeline share of the region under the toolbar
 
 export default function PlaybackPage() {
   const { vehicles, selectedPlate, selectVehicle } = useFleet();

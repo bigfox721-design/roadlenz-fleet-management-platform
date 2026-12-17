@@ -137,17 +137,13 @@ export function RecordingSearchSidebar({ vehicles, form, onChange, onSearch, sea
                 onPick={(plate) => patch({ plate })}
               />
 
-              {/* Selection summary, as in the reference */}
-              <div className="flex items-start gap-2 rounded-md border border-electric-100 bg-electric-50 px-2 py-1.5">
-                <Truck className="mt-px size-3.5 shrink-0 text-electric-600" />
-                <div className="min-w-0">
-                  <div className="text-xs font-semibold text-electric-800">
-                    1 Vehicle{form.plate ? " Selected" : ""}
-                  </div>
-                  <div className="truncate text-xs text-electric-700/80">
-                    {vehicle ? vehicle.company : "Choose a vehicle to search"}
-                  </div>
+              {/* Compact selected-vehicle details */}
+              <div className="rounded-md border border-electric-100 bg-electric-50 px-2 py-1.5">
+                <div className="mb-0.5 flex items-center gap-1.5 text-xs font-semibold text-electric-800">
+                  <Truck className="size-3.5 text-electric-600" /> Vehicle Details
                 </div>
+                <div className="truncate pl-5 text-xs font-semibold text-navy-900">{vehicle?.plate ?? "Choose a vehicle"} · {vehicle?.company ?? ""}</div>
+                {vehicle && <div className="mt-0.5 flex items-center gap-1.5 pl-5 text-xs text-navy-600"><span className={cn("size-1.5 rounded-full", vehicle.status === "offline" ? "bg-slate-400" : "bg-green-500")} />{vehicle.status === "offline" ? "Offline" : "Online"}</div>}
               </div>
             </>
           ) : (
