@@ -212,7 +212,7 @@ export default function VideoMonitorPage() {
           onToggleCollapsed={() => setSidebarCollapsed((c) => !c)}
         />
 
-        <section className="flex min-w-0 flex-1 flex-col">
+        <section className="flex min-h-0 min-w-0 flex-1 flex-col">
           <VideoToolbar
             mode={wall.viewMode}
             onMode={wall.setViewMode}
@@ -267,7 +267,7 @@ export default function VideoMonitorPage() {
           >
               {showVideo && (
                 <div
-                  className="flex min-w-0 flex-col"
+                  className="flex h-full min-h-0 min-w-0 flex-col"
                   style={showMap ? { width: `${layout.splitPct}%`, flex: "0 0 auto" } : { flex: "1 1 0%" }}
                 >
                   <VideoGrid

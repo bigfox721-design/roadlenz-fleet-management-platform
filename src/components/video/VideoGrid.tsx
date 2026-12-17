@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from "react";
 import { VideoPanel } from "./VideoPanel";
 import { LAYOUT_GEOMETRY, type LayoutCount, type PanelState } from "@/hooks/useVideoWall";
 import { videoProfile, type CameraId } from "@/data/videoCameras";
@@ -17,6 +16,7 @@ interface Props {
   onSnapshot: (index: number) => void;
 }
 
+/** Fill the Video Monitor's assigned camera workspace with equal grid tracks. */
 export function VideoGrid({
   panels,
   layout,
@@ -28,45 +28,20 @@ export function VideoGrid({
   onToggleMute,
   onSnapshot,
 }: Props) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [area, setArea] = useState({ width: 0, height: 0 });
   const { cols, rows } = LAYOUT_GEOMETRY[layout];
   const dense = layout >= 12;
-  const gap = 8;
-  const fillsWorkspace = layout === 6;
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const measure = () => {
-      const rect = el.getBoundingClientRect();
-      setArea({ width: Math.max(0, rect.width - 12), height: Math.max(0, rect.height - 12) });
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  const widthLimit = Math.max(0, (area.width - gap * (cols - 1)) / cols);
-  const heightLimit = Math.max(0, ((area.height - gap * (rows - 1)) / rows) * (16 / 9));
-  const panelWidth = Math.max(1, Math.floor(Math.min(widthLimit || 240, heightLimit || 135)));
-  const panelHeight = Math.floor(panelWidth * 9 / 16);
 
   return (
-    <div ref={containerRef} className={`flex min-h-0 flex-1 overflow-auto bg-page p-1.5 ${fillsWorkspace ? "items-stretch justify-stretch" : "items-center justify-center"}`}>
+    <div className="flex h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden bg-page">
       <div
-        className={`grid min-h-0 min-w-0 gap-2 ${fillsWorkspace ? "h-full w-full" : "shrink-0"}`}
+        className="grid h-full min-h-0 w-full min-w-0 flex-1 grid-flow-row gap-1.5"
         data-grid-columns={cols}
         data-grid-rows={rows}
-        data-panel-width={fillsWorkspace ? undefined : panelWidth}
-        data-panel-height={fillsWorkspace ? undefined : panelHeight}
-        style={fillsWorkspace ? {
+        style={{
           gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
-        } : {
-          gridTemplateColumns: `repeat(${cols}, ${panelWidth}px)`,
-          gridTemplateRows: `repeat(${rows}, ${panelHeight}px)`,
+          alignContent: "stretch",
+          alignItems: "stretch",
         }}
       >
         {panels.map((panel) => {
