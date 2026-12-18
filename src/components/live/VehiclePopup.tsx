@@ -14,6 +14,7 @@ import {
   Send,
   Signal,
   Video,
+  Truck,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -43,12 +44,12 @@ export interface VehiclePopupProps {
 
 function MetaCell({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
   return (
-    <div className="grid min-w-0 grid-cols-[82px_minmax(0,1fr)] items-start gap-x-2 py-1 text-xs leading-4">
-      <span className="flex min-w-0 items-center gap-1.5 text-navy-500">
-        <Icon className="size-3.5 shrink-0" />
+    <div className="grid min-w-0 grid-cols-[6.25rem_minmax(0,1fr)] items-start gap-x-3 py-1 text-xs leading-[1.25rem]">
+      <span className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-navy-500">
+        <Icon aria-hidden="true" className="size-3.5 shrink-0" />
         <span>{label}</span>
       </span>
-      <span className="min-w-0 whitespace-normal break-words font-medium tabular-nums text-navy-800">{children}</span>
+      <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] font-medium tabular-nums text-navy-800">{children}</span>
     </div>
   );
 }
@@ -110,9 +111,11 @@ export function VehiclePopup({
 
       {/* Location · GPS time · speed · heading */}
       <div className="grid grid-cols-1 gap-x-4 px-3 pb-2">
+        <MetaCell icon={Truck} label="Type">{v.type}</MetaCell>
         <MetaCell icon={MapPin} label="Location">{v.location}, Chennai</MetaCell>
+        <MetaCell icon={Clock} label="Fix Time">{fmtDateTime(v.gpsTime)}</MetaCell>
         <MetaCell icon={Gauge} label="Speed">{Math.round(v.speed)} km/h</MetaCell>
-        <MetaCell icon={Clock} label="Fix Time"><span className="whitespace-nowrap">{fmtDateTime(v.gpsTime)}</span></MetaCell>
+        <MetaCell icon={Signal} label="Status"><StatusBadge status={v.status} /></MetaCell>
         <MetaCell icon={Compass} label="Heading">{v.heading}° {compass(v.heading)}</MetaCell>
       </div>
 
