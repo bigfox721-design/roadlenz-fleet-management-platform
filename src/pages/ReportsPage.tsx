@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { jsPDF } from "jspdf";
 import { Activity, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock3, Eye, FileBarChart2, FileSpreadsheet, Filter, MapPin, Plus, RefreshCw, Search, Shield, Star, Trash2, Truck, X, Pencil } from "lucide-react";
 import { useFleet } from "@/context/FleetContext";
 import { ALARM_EVENTS, REPORTS as LEGACY_REPORTS } from "@/data/fleetData";
 import { SIM_NOW_MS } from "@/data/vehicles";
 import { tripRows, overviewFacts } from "@/data/vehicleDetails";
+import { DEMO_REPORT_RECORDS, DEMO_REPORT_VEHICLES } from "@/data/reportDemo";
 import { STATUS_META } from "@/lib/status";
 import { fmtDateTime, fmtDec } from "@/lib/format";
 import type { Vehicle } from "@/types/fleet";
@@ -26,35 +28,35 @@ type Report = { id: string; name: string; category: CategoryId; description: str
 const REQUESTED: Report[] = [
   ["trip-summary", "Trip Summary", "gps", "Movement segments derived from ordered GPS data.", "trip"],
   ["gps-distance", "GPS Distance Report", "gps", "Period distance calculated from accepted GPS data.", "vehicle"],
-  ["ignition-idle", "Ignition Idle Report", "gps", "Historical ignition-idle intervals are unavailable in the demo dataset.", "snapshot"],
-  ["stop-report", "Stop Report", "gps", "Historical stop intervals are unavailable in the demo dataset.", "snapshot"],
+  ["ignition-idle", "Ignition Idle Report", "gps", "Sample ignition-on idle events for frontend testing.", "snapshot"],
+  ["stop-report", "Stop Report", "gps", "Sample stop arrivals, departures and durations.", "snapshot"],
   ["daily-activity", "Daily Vehicle Activity", "gps", "Company-local daily totals from observed GPS.", "vehicle"],
-  ["gps-gaps", "GPS Observation Gaps", "gps", "Historical GPS fix intervals are unavailable in the demo dataset.", "snapshot"],
-  ["online-sessions", "Online & Offline Session Detail", "gps", "Historical online/offline sessions are unavailable in the demo dataset.", "snapshot"],
+  ["gps-gaps", "GPS Observation Gaps", "gps", "Sample GPS observation-gap records for UI testing.", "snapshot"],
+  ["online-sessions", "Online & Offline Session Detail", "gps", "Sample connectivity sessions and durations.", "snapshot"],
   ["online-rate", "Fleet Online Rate", "gps", "Current fleet connectivity snapshot.", "vehicle"],
-  ["duty-compliance", "Duty Online Compliance", "gps", "Duty windows and historical connectivity are unavailable in the demo dataset.", "snapshot"],
-  ["geofence", "Geofence Entry & Exit", "gps", "Historical geofence crossings are unavailable in the demo dataset.", "snapshot"],
+  ["duty-compliance", "Duty Online Compliance", "gps", "Sample duty-window compliance records.", "snapshot"],
+  ["geofence", "Geofence Entry & Exit", "gps", "Sample geofence entry and exit events.", "snapshot"],
   ["overspeed", "Overspeed Report", "gps", "Speed readings above the configured threshold.", "vehicle"],
   ["harsh-braking", "Harsh Braking Report", "gps", "Safety events from the available alarm feed.", "alarm"],
   ["gps-alarm", "GPS Alarm Report", "gps", "GPS and vehicle alarms in the selected window.", "alarm"],
   ["media-files", "Media Files Report", "dashcam", "Camera channels and recording availability.", "vehicle"],
   ["camera-status", "Camera & Channel Status", "dashcam", "Installed camera channels on selected vehicles.", "vehicle"],
-  ["camera-inspection", "Camera & Channel Inspection History", "dashcam", "Inspection history is not present in the demo dataset.", "snapshot"],
+  ["camera-inspection", "Camera & Channel Inspection History", "dashcam", "Sample camera inspection records for frontend testing.", "snapshot"],
   ["safety-history", "Safety Risk History", "safety", "Available vehicle safety events by vehicle.", "alarm"],
   ["risk-portrait", "Risk Portraits", "safety", "Risk indicators from current vehicle and event data.", "snapshot"],
-  ["tpms", "TPMS Safety Report", "safety", "Tyre pressure telemetry is not present in the demo dataset.", "snapshot"],
-  ["blind-spot", "Blind Spot Safety Report", "safety", "Blind-spot telemetry is not present in the demo dataset.", "snapshot"],
-  ["fuel-ledger", "Fuel Expense Ledger", "fuel", "Fuel level snapshot; expense transactions are not connected.", "snapshot"],
-  ["school-summary", "School Route Summary", "school", "Route history is not present in the demo dataset.", "snapshot"],
-  ["attendance", "Student Attendance Events", "school", "Student attendance data is not connected.", "snapshot"],
-  ["school-exceptions", "School Route Exceptions", "school", "School route history is not connected.", "snapshot"],
+  ["tpms", "TPMS Safety Report", "safety", "Sample TPMS readings for UI testing only.", "snapshot"],
+  ["blind-spot", "Blind Spot Safety Report", "safety", "Sample blind-spot events for UI testing only.", "snapshot"],
+  ["fuel-ledger", "Fuel Expense Ledger", "fuel", "Sample fuel quantity, expense and refuelling records.", "snapshot"],
+  ["school-summary", "School Route Summary", "school", "Sample school route totals for frontend testing.", "snapshot"],
+  ["attendance", "Student Attendance Events", "school", "Sample student attendance events for UI testing.", "snapshot"],
+  ["school-exceptions", "School Route Exceptions", "school", "Sample school-route exceptions for UI testing.", "snapshot"],
   ["vehicle-inventory", "Vehicle Inventory", "admin", "Registered fleet vehicle and device details.", "vehicle"],
-  ["device-inspection", "Device Inspection History", "admin", "Device inspection records are not present in the demo dataset.", "snapshot"],
-  ["device-monitoring", "3-Day Device Monitoring", "admin", "Historical device monitoring is unavailable in the demo dataset.", "snapshot"],
-  ["maintenance-register", "Maintenance Register", "admin", "Maintenance records are not present in the demo dataset.", "snapshot"],
-  ["user-action-log", "User Action Log", "admin", "User audit events are not present in the demo dataset.", "snapshot"],
-  ["subscription-revenue", "Subscription Revenue Summary", "admin", "Billing data is not present in the demo dataset.", "snapshot"],
-  ["subscription-register", "Subscription Register", "admin", "Subscription data is not present in the demo dataset.", "snapshot"],
+  ["device-inspection", "Device Inspection History", "admin", "Sample device inspection history for frontend testing.", "snapshot"],
+  ["device-monitoring", "3-Day Device Monitoring", "admin", "Sample three-day device monitoring records.", "snapshot"],
+  ["maintenance-register", "Maintenance Register", "admin", "Sample maintenance task and due-date records.", "snapshot"],
+  ["user-action-log", "User Action Log", "admin", "Sample user action records for UI testing.", "snapshot"],
+  ["subscription-revenue", "Subscription Revenue Summary", "admin", "Sample subscription revenue records for UI testing.", "snapshot"],
+  ["subscription-register", "Subscription Register", "admin", "Sample subscription register entries for UI testing.", "snapshot"],
 ].map(([id, name, category, description, basis]) => ({ id, name, category, description, basis })) as Report[];
 
 const LEGACY: Report[] = LEGACY_REPORTS.map((r) => ({
@@ -63,7 +65,8 @@ const LEGACY: Report[] = LEGACY_REPORTS.map((r) => ({
 }));
 const CATALOG = [...REQUESTED, ...LEGACY];
 type RowSet = { headers: string[]; rows: string[][] };
-interface Generated { id: string; reportId: string; reportName: string; created: string; scope: string; rows: number; format: string; }
+interface Generated { id: string; reportId: string; reportName: string; created: string; scope: string; rows: number; format: string; status: "Processing" | "Ready" | "Failed"; failure?: string; }
+interface ReportSchedule { reportId: string; cadence: string; scope: string; }
 
 function dateInput(d: Date) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
 function rangeDates(period: string) {
@@ -74,9 +77,20 @@ function rangeDates(period: string) {
   if (period === "Yesterday") { from.setDate(from.getDate() - 1); end.setDate(end.getDate() - 1); }
   return [dateInput(from), dateInput(end)] as const;
 }
-function reportRows(report: Report, vehicles: Vehicle[], start: string, end: string, threshold: number, startTime="00:00", endTime="23:59"): RowSet {
+function reportRows(report: Report, vehicles: Vehicle[], start: string, end: string, threshold: number, startTime="00:00", endTime="23:59", selectedPlates: string[]=[]): RowSet {
   const periodStart = new Date(`${start}T00:00:00`).getTime();
   const periodEnd = new Date(`${end}T23:59:59`).getTime();
+  const demoReportExists=DEMO_REPORT_RECORDS.some(r=>r.reportId===report.id);
+  const demoRecords=DEMO_REPORT_RECORDS.filter(r=>r.reportId===report.id&&(selectedPlates.length===0||selectedPlates.includes(r.plate))&&r.date>=start&&r.date<=end);
+  const timeInRange=(value:string)=>value>=startTime&&value<=endTime;
+  let filteredDemoRecords=report.basis==="trip"?demoRecords.filter(r=>timeInRange(r.fields["Start Time"]??"00:00")):demoRecords;
+  if(report.id==="overspeed") filteredDemoRecords=filteredDemoRecords.filter(r=>Number.parseFloat(r.fields.Speed??"0")>threshold);
+  if(demoReportExists){
+    const fields=Object.keys(filteredDemoRecords[0]?.fields??DEMO_REPORT_RECORDS.find(r=>r.reportId===report.id)?.fields??{});
+    const headers=["Vehicle Registration","Company","Report Date",...fields];
+    const rows=filteredDemoRecords.map(r=>{const vehicle=DEMO_REPORT_VEHICLES.find(v=>v.plate===r.plate)!;return [r.plate,vehicle.company,r.date,...fields.map(k=>r.fields[k]??"—")];});
+    return {headers,rows};
+  }
   const inWindow = (v: Vehicle) => { const t = new Date(v.gpsTime).getTime(); return Number.isNaN(periodStart) || (t >= periodStart && t <= periodEnd); };
   const list = vehicles.filter(inWindow);
   if (report.basis === "trip") {
@@ -103,14 +117,37 @@ function reportRows(report: Report, vehicles: Vehicle[], start: string, end: str
   });
   return { headers, rows };
 }
-function exportCsv(name: string, data: RowSet, summary: { scope: string; period: string; generatedAt: string; rows: number }) {
+type ExportSummary = { scope: string; period: string; generatedAt: string; rows: number };
+const safeFilename=(name:string)=>name.toLowerCase().replace(/[^a-z0-9]+/g,"-");
+function saveBlob(filename:string,blob:Blob){const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=filename;a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function exportCsv(name: string, data: RowSet, summary: ExportSummary) {
   const escape=(s:string)=>`"${s.replace(/"/g,'""')}"`;
-  const content=[
-    ["Report",name], ["Vehicle scope",summary.scope], ["Reporting period",summary.period], ["Generated at",summary.generatedAt], ["Rows generated",String(summary.rows)], [],
-    data.headers, ...data.rows,
-  ].map(r=>r.map(escape).join(",")).join("\n");
-  const blob=new Blob([content],{type:"text/csv;charset=utf-8"});
-  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`${name.toLowerCase().replace(/[^a-z0-9]+/g,"-")}.csv`; a.click(); window.setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  const content=[["Report",name],["Vehicle scope",summary.scope],["Reporting period",summary.period],["Generated at",summary.generatedAt],["Rows generated",String(summary.rows)],[],data.headers,...data.rows].map(r=>r.map(escape).join(",")).join("\n");
+  saveBlob(`${safeFilename(name)}.csv`,new Blob([content],{type:"text/csv;charset=utf-8"}));
+}
+function exportExcel(name:string,data:RowSet,summary:ExportSummary){
+  const rows=[["Report",name],["Vehicle scope",summary.scope],["Reporting period",summary.period],["Generated at",summary.generatedAt],["Rows generated",String(summary.rows)],[],data.headers,...data.rows];
+  const esc=(v:string)=>v.replace(/[&<>\"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]!));
+  const html=`<html><head><meta charset="utf-8"></head><body><table>${rows.map((row,i)=>`<tr>${row.map(cell=>i===6?`<th>${esc(cell)}</th>`:`<td>${esc(cell)}</td>`).join("")}</tr>`).join("")}</table></body></html>`;
+  saveBlob(`${safeFilename(name)}.xls`,new Blob([html],{type:"application/vnd.ms-excel;charset=utf-8"}));
+}
+function exportPdf(name:string,data:RowSet,summary:ExportSummary){
+  const doc=new jsPDF({orientation:data.headers.length>5?"landscape":"portrait",unit:"mm",format:"a4"});
+  const margin=10,pageWidth=doc.internal.pageSize.getWidth(),pageHeight=doc.internal.pageSize.getHeight(),columnWidth=(pageWidth-margin*2)/data.headers.length;
+  let y=12;
+  doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text(name,margin,y);y+=7;
+  doc.setFont("helvetica","normal");doc.setFontSize(8);doc.text(`Scope: ${summary.scope}  |  Period: ${summary.period}`,margin,y);y+=4;doc.text(`Generated: ${summary.generatedAt}  |  Sample rows: ${summary.rows}`,margin,y);y+=7;
+  const drawRow=(values:string[],bold=false)=>{
+    doc.setFont("helvetica",bold?"bold":"normal");doc.setFontSize(data.headers.length>8?5:6);
+    const lines=values.map(v=>doc.splitTextToSize(v||"—",columnWidth-2));
+    const rowHeight=Math.max(6,...lines.map(x=>x.length*2.6+2));
+    if(y+rowHeight>pageHeight-margin){doc.addPage();y=margin;}
+    let x=margin;
+    values.forEach((_,i)=>{doc.rect(x,y,columnWidth,rowHeight);doc.text(lines[i],x+1,y+3);x+=columnWidth;});
+    y+=rowHeight;
+  };
+  drawRow(data.headers,true);data.rows.forEach(row=>drawRow(row));
+  saveBlob(`${safeFilename(name)}.pdf`,doc.output("blob"));
 }
 
 export default function ReportsPage() {
@@ -134,6 +171,8 @@ export default function ReportsPage() {
   const [advanced,setAdvanced]=useState(false);
   const [fav,setFav]=useState<string[]>([]);
   const [generated,setGenerated]=useState<Generated[]>([]);
+  const [schedules,setSchedules]=useState<ReportSchedule[]>([]);
+  const [scheduleEditor,setScheduleEditor]=useState<{report:Report;cadence:string}|null>(null);
   const [modal,setModal]=useState<Report|null>(null);
   const [viewing,setViewing]=useState<Report|null>(null);
   const [output,setOutput]=useState("CSV");
@@ -141,38 +180,66 @@ export default function ReportsPage() {
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
-  const availableVehicles=useMemo(()=>vehicles,[vehicles]);
-  const chosen=selectedVehicles.length===0?availableVehicles:availableVehicles.filter(v=>selectedVehicles.includes(v.plate));
+  const availableVehicles=DEMO_REPORT_VEHICLES;
+  const chosen=selectedVehicles.length===0?vehicles:vehicles.filter(v=>selectedVehicles.includes(v.plate));
   const visibleCatalog=useMemo(()=>CATALOG.filter(r=>(category==="all"||r.category===category)&&(linkedFilter? r.id===linkedReport?.id : r.name.toLowerCase().includes(query.toLowerCase())||r.description.toLowerCase().includes(query.toLowerCase()))),[category,query,linkedFilter,linkedReport?.id]);
   const shown=useMemo(()=>{
     if(tab==="mine") return generated.map(g=>({kind:"generated" as const,report:CATALOG.find(r=>r.id===g.reportId)!,generated:g}));
-    if(tab==="scheduled") return CATALOG.filter(r=>r.scheduled).map(report=>({kind:"catalog" as const,report}));
+    if(tab==="scheduled") return schedules.map(s=>({kind:"catalog" as const,report:CATALOG.find(r=>r.id===s.reportId)!}));
     if(tab==="favourites") return CATALOG.filter(r=>fav.includes(r.id)).map(report=>({kind:"catalog" as const,report}));
     return visibleCatalog.map(report=>({kind:"catalog" as const,report}));
-  },[tab,generated,visibleCatalog,fav]);
+  },[tab,generated,visibleCatalog,fav,schedules]);
   const pageCount=Math.max(1,Math.ceil(shown.length/5));
   const pageRows=shown.slice((page-1)*5,page*5);
   const pageNumbers=Array.from({length:Math.min(pageCount,5)},(_,i)=>Math.max(1,Math.min(pageCount-4,page-2))+i);
-  const chosenScope=selectedVehicles.length===0?"All available fleet vehicles":`${selectedVehicles.length} vehicle${selectedVehicles.length===1?"":"s"} selected`;
+  const chosenScope=selectedVehicles.length===0?"All five demo vehicles":`${selectedVehicles.length} demo vehicle${selectedVehicles.length===1?"":"s"} selected`;
   const changePeriod=(next:string)=>{setPeriod(next);if(next!=="Custom"){const [from,to]=rangeDates(next);setStart(from);setEnd(to);}};
   const openGenerator=(report:Report)=>{setVehicleMenu(false);setError("");setMessage("");setModal(report);};
+  const toggleSchedule=(report:Report)=>{
+    if(schedules.some(s=>s.reportId===report.id)){
+      setSchedules(curr=>curr.filter(s=>s.reportId!==report.id));
+      setMessage(`${report.name} removed from Scheduled Reports.`);
+    }else{
+      setSchedules(curr=>[...curr,{reportId:report.id,cadence:"Weekly",scope:chosenScope}]);
+      setMessage(`${report.name} scheduled to run weekly for ${chosenScope}.`);
+    }
+  };
+  const saveSchedule=()=>{
+    if(!scheduleEditor)return;
+    setSchedules(curr=>curr.map(s=>s.reportId===scheduleEditor.report.id?{...s,cadence:scheduleEditor.cadence,scope:chosenScope}:s));
+    setMessage(`${scheduleEditor.report.name} schedule updated.`);setScheduleEditor(null);
+  };
 
   const toggleVehicle=(plate:string)=>setSelectedVehicles(curr=>curr.includes(plate)?curr.filter(p=>p!==plate):[...curr,plate]);
   const runGeneration=async()=>{
     if(!modal)return;
-    if(!chosen.length){setError("Choose at least one fleet vehicle.");return;}
-    setBusy(true);setError("");setMessage("");
-    await new Promise(resolve=>setTimeout(resolve,350));
-    if(new Date(`${start}T00:00:00`)>new Date(`${end}T23:59:59`)){setBusy(false);setError("The end date must be the same as or later than the start date.");return;}
-    const data=reportRows(modal,chosen,start,end,threshold,startTime,endTime);
-    if(output!=="CSV") { setBusy(false); setError(`${output} output is not available in this preview. CSV export is available; no unsupported file has been created.`); return; }
+    if(new Date(`${start}T00:00:00`)>new Date(`${end}T23:59:59`)){setError("The end date must be the same as or later than the start date.");return;}
+    const report=modal;
+    const id=`${Date.now()}`;
     const createdAt=new Date().toLocaleString();
-    exportCsv(modal.name,data,{scope:chosenScope,period:`${start} – ${end}`,generatedAt:createdAt,rows:data.rows.length});
-    setGenerated(curr=>[{id:`${Date.now()}`,reportId:modal.id,reportName:modal.name,created:createdAt,scope:chosenScope,rows:data.rows.length,format:output},...curr]);
-    setBusy(false);setMessage(`${modal.name} generated for ${chosenScope}. ${data.rows.length} vehicle-wise row${data.rows.length===1?"":"s"} included.`);
-    setModal(null);setTab("mine");
+    setBusy(true);setError("");setMessage("");setTab("mine");setPage(1);
+    setGenerated(curr=>[{id,reportId:report.id,reportName:report.name,created:createdAt,scope:chosenScope,rows:0,format:output,status:"Processing"},...curr]);
+    await new Promise(resolve=>setTimeout(resolve,650));
+    const data=reportRows(report,chosen,start,end,threshold,startTime,endTime,selectedVehicles);
+    if(!data.rows.length){
+      const failure="No demo records match the selected vehicles and reporting period.";
+      setGenerated(curr=>curr.map(g=>g.id===id?{...g,status:"Failed",failure}:g));
+      setBusy(false);setError(failure);setModal(null);setTab("mine");setPage(1);return;
+    }
+    const summary={scope:chosenScope,period:`${start} – ${end}`,generatedAt:createdAt,rows:data.rows.length};
+    try{
+      if(output==="CSV")exportCsv(report.name,data,summary);
+      else if(output==="Excel")exportExcel(report.name,data,summary);
+      else exportPdf(report.name,data,summary);
+    }catch(e){
+      const failure=`Could not create the ${output} sample file: ${e instanceof Error?e.message:"unknown export error"}`;
+      setGenerated(curr=>curr.map(g=>g.id===id?{...g,status:"Failed",failure}:g));setBusy(false);setError(failure);return;
+    }
+    setGenerated(curr=>curr.map(g=>g.id===id?{...g,rows:data.rows.length,status:"Ready"}:g));
+    setBusy(false);setMessage(`${report.name} generated for ${chosenScope}. ${data.rows.length} sample row${data.rows.length===1?"":"s"} included.`);
+    setModal(null);setTab("mine");setPage(1);
   };
-  const viewReport=(r:Report)=>setViewing(r);
+  const viewReport=(r:Report)=>{setVehicleMenu(false);setViewing(r);};
 
   return <div className="flex h-full min-h-0 bg-[#f7f9fc] text-navy-900">
     <aside className="flex w-[200px] shrink-0 flex-col border-r border-[#233b5a] bg-[#0b1f3a] text-white">
@@ -190,31 +257,32 @@ export default function ReportsPage() {
         </header>
         <section className="grid grid-cols-2 gap-2.5 xl:grid-cols-4">{[
           {name:"Total Reports",value:CATALOG.length,icon:Truck,tone:"text-blue-600 bg-blue-50"},
-          {name:"Generated Reports",value:generated.length,icon:FileSpreadsheet,tone:"text-emerald-600 bg-emerald-50"},
-          {name:"Scheduled Reports",value:CATALOG.filter(r=>r.scheduled).length,icon:Clock3,tone:"text-violet-600 bg-violet-50"},
+          {name:"Generated Reports",value:generated.filter(g=>g.status==="Ready").length,icon:FileSpreadsheet,tone:"text-emerald-600 bg-emerald-50"},
+          {name:"Scheduled Reports",value:schedules.length,icon:Clock3,tone:"text-violet-600 bg-violet-50"},
           {name:"Favourite Reports",value:fav.length,icon:Star,tone:"text-amber-600 bg-amber-50"},
         ].map(k=>{const Icon=k.icon;return <div key={k.name} className="flex h-[78px] items-center gap-3 rounded-md border border-navy-200 bg-white px-4"><span className={cn("flex size-12 items-center justify-center rounded-full",k.tone)}><Icon className="size-6"/></span><div><div className="text-xl font-bold leading-6 tabular-nums">{k.value}</div><div className="text-xs text-navy-700">{k.name}</div></div></div>;})}</section>
         <div className="flex h-9 items-end gap-6 border-b border-navy-200">{([ ["all","All Reports"],["mine","My Reports"],["scheduled","Scheduled Reports"],["favourites","Favourites"] ] as [TabId,string][]).map(([key,label])=><button key={key} onClick={()=>{setTab(key);setPage(1);}} className={cn("h-9 border-b-2 px-1 text-xs font-semibold",tab===key?"border-electric-500 text-navy-900":"border-transparent text-navy-600 hover:text-navy-900")}>{label}</button>)}</div>
         {message&&<div role="status" className="flex items-center justify-between rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">{message}<button aria-label="Dismiss" onClick={()=>setMessage("")}><X className="size-3.5"/></button></div>}
         <section className="overflow-hidden rounded-md border border-navy-200 bg-white">
           <div className="flex min-h-[68px] items-center justify-between gap-3 border-b border-navy-100 bg-[#f6f8fc] px-4 py-2.5">
-            <div className="flex min-w-0 items-center gap-3"><span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600"><MapPin className="size-5"/></span><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h2 className="text-base font-bold">{category==="all"?"All Reports":CATEGORIES.find(c=>c.id===category)?.name=== "GPS & Trips"?"GPS & Trip Reports":`${CATEGORIES.find(c=>c.id===category)?.name} Reports`}</h2><span className="text-xs font-semibold">{category==="all"?CATALOG.length:CATALOG.filter(r=>r.category===category).length} Reports</span></div><p className="text-xs text-navy-600">{category==="gps"?"Trip details, distance, stops, GPS events and more.":category==="all"?"Browse available vehicle and operational reports.":"Vehicle and operational reporting workspace."}</p></div></div>
+            <div className="flex min-w-0 items-center gap-3"><span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600"><MapPin className="size-5"/></span><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h2 className="text-base font-bold">{tab==="mine"?"My Reports":tab==="scheduled"?"Scheduled Reports":tab==="favourites"?"Favourite Reports":category==="all"?"All Reports":CATEGORIES.find(c=>c.id===category)?.name==="GPS & Trips"?"GPS & Trip Reports":`${CATEGORIES.find(c=>c.id===category)?.name} Reports`}</h2><span className="text-xs font-semibold">{tab==="mine"?generated.length:tab==="scheduled"?schedules.length:tab==="favourites"?fav.length:category==="all"?CATALOG.length:CATALOG.filter(r=>r.category===category).length} Reports</span></div><p className="text-xs text-navy-600">{tab==="mine"?"Reports generated in this browser session.":tab==="scheduled"?"Locally scheduled reports for UI testing.":tab==="favourites"?"Reports saved to your favourites.":category==="gps"?"Trip details, distance, stops, GPS events and more.":category==="all"?"Browse available vehicle and operational reports.":"Vehicle and operational reporting workspace."}</p></div></div>
             {category!=="all"&&<button className="flex items-center gap-1 text-xs font-semibold text-navy-600" onClick={()=>setCategory("all")}><ChevronLeft className="size-4"/>All reports</button>}
           </div>
           <div className="flex flex-wrap items-center gap-2 border-b border-navy-100 px-3 py-2">
             <label className="relative min-w-[200px] flex-1"><Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-navy-400"/><input value={query} onChange={e=>{setQuery(e.target.value);setPage(1);setLinkedFilter(false);}} placeholder="Search reports..." className="h-9 w-full rounded-md border border-navy-200 bg-white pl-8 pr-2 text-xs outline-none focus:border-electric-400"/></label>
-            <div className="relative"><button onClick={()=>setVehicleMenu(o=>!o)} className="flex h-9 min-w-[178px] items-center justify-between gap-3 rounded-md border border-navy-200 bg-white px-3 text-xs font-semibold"><span>{selectedVehicles.length?`${selectedVehicles.length} vehicle${selectedVehicles.length===1?"":"s"} selected`:"All Vehicles"}</span><ChevronDown className="size-3.5"/></button>{vehicleMenu&&<div className="absolute right-0 top-10 z-30 max-h-64 w-64 overflow-y-auto rounded-md border border-navy-200 bg-white p-2 shadow-xl"><button onClick={()=>setSelectedVehicles([])} className="mb-1 w-full rounded px-2 py-1.5 text-left text-xs font-semibold text-electric-700 hover:bg-navy-50">All available fleet vehicles</button>{availableVehicles.map(v=><label key={v.plate} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-xs hover:bg-navy-50"><input type="checkbox" checked={selectedVehicles.includes(v.plate)} onChange={()=>toggleVehicle(v.plate)} className="accent-blue-600"/><span>{v.plate}</span><span className="ml-auto max-w-24 truncate text-navy-500">{v.company}</span></label>)}</div>}</div>
+            <div className="relative"><button onClick={()=>setVehicleMenu(o=>!o)} className="flex h-9 min-w-[178px] items-center justify-between gap-3 rounded-md border border-navy-200 bg-white px-3 text-xs font-semibold"><span>{selectedVehicles.length?`${selectedVehicles.length} vehicle${selectedVehicles.length===1?"":"s"} selected`:"All Vehicles"}</span><ChevronDown className="size-3.5"/></button>{vehicleMenu&&<div className="absolute right-0 top-10 z-30 max-h-64 w-64 overflow-y-auto rounded-md border border-navy-200 bg-white p-2 shadow-xl"><button onClick={()=>setSelectedVehicles([])} className="mb-1 w-full rounded px-2 py-1.5 text-left text-xs font-semibold text-electric-700 hover:bg-navy-50">All five demo vehicles</button>{availableVehicles.map(v=><label key={v.plate} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-xs hover:bg-navy-50"><input type="checkbox" checked={selectedVehicles.includes(v.plate)} onChange={()=>toggleVehicle(v.plate)} className="accent-blue-600"/><span>{v.plate}</span><span className="ml-auto max-w-24 truncate text-navy-500">{v.company}</span></label>)}</div>}</div>
             <select value={period} onChange={e=>changePeriod(e.target.value)} className="h-9 rounded-md border border-navy-200 bg-white px-3 text-xs font-semibold"><option>Last 30 Days</option><option>Last 7 Days</option><option>Today</option><option>Custom</option></select>
             <button onClick={()=>setAdvanced(o=>!o)} aria-expanded={advanced} className={cn("flex h-9 items-center gap-2 rounded-md border border-navy-200 bg-white px-3 text-xs font-semibold",advanced&&"border-electric-400 bg-electric-50")}><Filter className="size-3.5"/>Advanced Filters<ChevronDown className="size-3"/></button>
           </div>
           {advanced&&<div className="flex flex-wrap items-center gap-3 border-b border-navy-100 bg-navy-50/50 px-3 py-2"><label className="flex items-center gap-2 text-xs text-navy-700">Start date<input type="date" value={start} onChange={e=>setStart(e.target.value)} className="h-8 rounded border border-navy-200 bg-white px-2"/></label><label className="flex items-center gap-2 text-xs text-navy-700">End date<input type="date" value={end} onChange={e=>setEnd(e.target.value)} className="h-8 rounded border border-navy-200 bg-white px-2"/></label><label className="flex items-center gap-2 text-xs text-navy-700">Overspeed threshold<input type="number" min="1" max="200" value={threshold} onChange={e=>setThreshold(Number(e.target.value))} className="h-8 w-20 rounded border border-navy-200 bg-white px-2"/>km/h</label></div>}
-          {tab==="mine"||tab==="scheduled"||tab==="favourites"?<div className="overflow-x-auto">{shown.length===0?<div className="px-4 py-12 text-center text-xs text-navy-500">{tab==="mine"?"No reports generated in this session yet.":tab==="scheduled"?"No reports are scheduled in the current dataset.":"No favourites yet. Use the star beside a report to save it."}</div>:<table className="w-full min-w-[720px] text-xs"><thead className="bg-[#f0f4fa] text-left text-[11px]"><tr>{["Report Name","Scope","Created","Rows","Status","Actions"].map(x=><th key={x} className="px-3 py-2.5 font-semibold">{x}</th>)}</tr></thead><tbody className="divide-y divide-navy-100">{pageRows.map((item)=>{const r=item.report;const g=item.kind==="generated"?item.generated:null;return <tr key={g?.id??r.id} className="hover:bg-navy-50"><td className="px-3 py-2 font-semibold">{g?.reportName??r.name}</td><td className="px-3 py-2">{g?.scope??"—"}</td><td className="px-3 py-2">{g?.created??"—"}</td><td className="px-3 py-2 tabular-nums">{g?.rows??"—"}</td><td className="px-3 py-2"><span className="rounded-full bg-emerald-50 px-2 py-1 text-[11px] text-emerald-700">{g?"Generated":r.scheduled?"Scheduled":"Ready"}</span></td><td className="px-3 py-2"><button onClick={()=>openGenerator(r)} className="rounded border border-navy-200 px-2 py-1 text-[11px]">Generate</button></td></tr>;})}</tbody></table>}</div>:<div className="overflow-x-auto"><table className="w-full min-w-[760px] table-fixed text-xs"><thead className="bg-[#f0f4fa]"><tr className="text-left text-[11px] font-semibold text-navy-800">{[["Report Name","w-[16%]"],["Description","w-[34%]"],["Last Generated","w-[16%]"],["Status","w-[13%]"],["Actions","w-[21%]"]].map(([h,w])=><th key={h} className={cn("px-3 py-2.5",w)}>{h}</th>)}</tr></thead><tbody className="divide-y divide-navy-100">{pageRows.map(({report:r})=>{const f=fav.includes(r.id);return <tr key={r.id} className="hover:bg-[#f7faff]"><td className="px-3 py-2 font-semibold text-navy-900">{r.name}</td><td className="px-3 py-2 text-navy-700">{r.description}</td><td className="px-3 py-2 tabular-nums text-navy-700">{generated.find(g=>g.reportId===r.id)?.created??"—"}</td><td className="px-3 py-2"><span className={cn("rounded-full px-2 py-1 text-[11px] font-medium",r.scheduled?"bg-blue-50 text-blue-700":r.basis==="snapshot"?"bg-amber-50 text-amber-700":"bg-emerald-50 text-emerald-700")}><span className="mr-1">●</span>{r.scheduled?"Scheduled":r.basis==="snapshot"?"No source":"Demo data"}</span></td><td className="px-3 py-2"><div className="flex items-center gap-1"><button aria-label={`View ${r.name}`} title="View report data" onClick={()=>viewReport(r)} className="inline-flex items-center gap-1 rounded border border-navy-200 px-2 py-1.5 text-[11px] font-medium hover:bg-navy-50"><Eye className="size-3.5"/><span className="hidden xl:inline">View</span></button><button aria-label={`Generate ${r.name}`} title="Generate report" onClick={()=>openGenerator(r)} className="inline-flex items-center gap-1 rounded border border-electric-200 px-2 py-1.5 text-[11px] font-semibold text-electric-700 hover:bg-electric-50"><span className="text-blue-600">▶</span><span className="hidden xl:inline">Generate</span></button><button aria-label={f?"Remove favourite":"Add favourite"} onClick={()=>setFav(curr=>f?curr.filter(id=>id!==r.id):[...curr,r.id])} className={cn("rounded p-1.5",f?"text-amber-500":"text-navy-400 hover:text-amber-500")}><Star className={cn("size-4",f&&"fill-current")}/></button>{r.scheduled&&<><button title="Edit schedule" className="rounded p-1.5 text-navy-500"><Pencil className="size-3.5"/></button><button title="Delete schedule" onClick={()=>setGenerated(curr=>curr.filter(g=>g.reportId!==r.id))} className="rounded p-1.5 text-navy-500"><Trash2 className="size-3.5"/></button></>}</div></td></tr>;})}</tbody></table>{shown.length===0&&<div className="px-4 py-10 text-center text-xs text-navy-500">No matching reports in this category.</div>}</div>}
+          {tab==="mine"||tab==="scheduled"||tab==="favourites"?<div className="overflow-x-auto">{shown.length===0?<div className="px-4 py-12 text-center text-xs text-navy-500">{tab==="mine"?"No reports generated in this session yet.":tab==="scheduled"?"No reports are scheduled in the current dataset.":"No favourites yet. Use the star beside a report to save it."}</div>:<table className="w-full min-w-[720px] text-xs"><thead className="bg-[#f0f4fa] text-left text-[11px]"><tr>{["Report Name","Scope","Created","Rows","Status","Actions"].map(x=><th key={x} className="px-3 py-2.5 font-semibold">{x}</th>)}</tr></thead><tbody className="divide-y divide-navy-100">{pageRows.map((item)=>{const r=item.report;const g=item.kind==="generated"?item.generated:null;const schedule=schedules.find(s=>s.reportId===r.id);const status=g?.status??(schedule?"Scheduled":"Demo data");return <tr key={g?.id??r.id} className="hover:bg-navy-50"><td className="px-3 py-2 font-semibold">{g?.reportName??r.name}</td><td className="px-3 py-2">{g?.scope??schedule?.scope??"—"}</td><td className="px-3 py-2">{g?.created??schedule?.cadence??"—"}</td><td className="px-3 py-2 tabular-nums">{g?.rows??"—"}</td><td className="px-3 py-2"><span className={cn("rounded-full px-2 py-1 text-[11px]",status==="Ready"||status==="Demo data"?"bg-emerald-50 text-emerald-700":status==="Processing"?"bg-blue-50 text-blue-700":status==="Failed"?"bg-amber-50 text-amber-700":"bg-violet-50 text-violet-700")} title={g?.failure}>{status}</span></td><td className="px-3 py-2">{tab==="scheduled"?<div className="flex gap-1"><button onClick={()=>setScheduleEditor({report:r,cadence:schedule?.cadence??"Weekly"})} className="rounded border border-navy-200 px-2 py-1 text-[11px]">Edit</button><button onClick={()=>setSchedules(curr=>curr.filter(s=>s.reportId!==r.id))} className="rounded border border-navy-200 px-2 py-1 text-[11px]">Delete</button></div>:<button onClick={()=>openGenerator(r)} className="rounded border border-navy-200 px-2 py-1 text-[11px]">Generate</button>}</td></tr>;})}</tbody></table>}</div>:<div className="overflow-x-auto"><table className="w-full min-w-[760px] table-fixed text-xs"><thead className="bg-[#f0f4fa]"><tr className="text-left text-[11px] font-semibold text-navy-800">{[["Report Name","w-[16%]"],["Description","w-[34%]"],["Last Generated","w-[16%]"],["Status","w-[13%]"],["Actions","w-[21%]"]].map(([h,w])=><th key={h} className={cn("px-3 py-2.5",w)}>{h}</th>)}</tr></thead><tbody className="divide-y divide-navy-100">{pageRows.map(({report:r})=>{const f=fav.includes(r.id);const schedule=schedules.find(s=>s.reportId===r.id);return <tr key={r.id} className="hover:bg-[#f7faff]"><td className="px-3 py-2 font-semibold text-navy-900">{r.name}</td><td className="px-3 py-2 text-navy-700">{r.description}</td><td className="px-3 py-2 tabular-nums text-navy-700">{generated.find(g=>g.reportId===r.id&&g.status==="Ready")?.created??"—"}</td><td className="px-3 py-2"><span className={cn("rounded-full px-2 py-1 text-[11px] font-medium",schedule?"bg-violet-50 text-violet-700":"bg-emerald-50 text-emerald-700")}><span className="mr-1">●</span>{schedule?"Scheduled":"Demo data"}</span></td><td className="px-3 py-2"><div className="flex items-center gap-1"><button aria-label={`View ${r.name}`} title="View report data" onClick={()=>viewReport(r)} className="inline-flex items-center gap-1 rounded border border-navy-200 px-2 py-1.5 text-[11px] font-medium hover:bg-navy-50"><Eye className="size-3.5"/><span className="hidden xl:inline">View</span></button><button aria-label={`Generate ${r.name}`} title="Generate report" onClick={()=>openGenerator(r)} className="inline-flex items-center gap-1 rounded border border-electric-200 px-2 py-1.5 text-[11px] font-semibold text-electric-700 hover:bg-electric-50"><span className="text-blue-600">▶</span><span className="hidden xl:inline">Generate</span></button><button aria-label={f?"Remove favourite":"Add favourite"} onClick={()=>setFav(curr=>f?curr.filter(id=>id!==r.id):[...curr,r.id])} className={cn("rounded p-1.5",f?"text-amber-500":"text-navy-400 hover:text-amber-500")}><Star className={cn("size-4",f&&"fill-current")}/></button>{schedule?<><button title="Edit schedule" aria-label={`Edit schedule for ${r.name}`} onClick={()=>setScheduleEditor({report:r,cadence:schedule.cadence})} className="rounded p-1.5 text-navy-500"><Pencil className="size-3.5"/></button><button title="Delete schedule" aria-label={`Delete schedule for ${r.name}`} onClick={()=>setSchedules(curr=>curr.filter(x=>x.reportId!==r.id))} className="rounded p-1.5 text-navy-500"><Trash2 className="size-3.5"/></button></>:<button title="Schedule report" aria-label={`Schedule ${r.name}`} onClick={()=>toggleSchedule(r)} className="rounded p-1.5 text-navy-400 hover:text-electric-600"><CalendarDays className="size-3.5"/></button>}</div></td></tr>;})}</tbody></table>{shown.length===0&&<div className="px-4 py-10 text-center text-xs text-navy-500">No matching reports in this category.</div>}</div>}
           <div className="flex items-center justify-between border-t border-navy-100 px-4 py-2.5 text-xs text-navy-600"><span>Showing {shown.length?(page-1)*5+1:0}–{Math.min(page*5,shown.length)} of {shown.length} reports</span><div className="flex items-center gap-1"><button disabled={page<=1} onClick={()=>setPage(p=>Math.max(1,p-1))} className="rounded border border-navy-200 p-1 disabled:opacity-40" aria-label="Previous page"><ChevronLeft className="size-4"/></button>{pageNumbers.map(n=><button key={n} onClick={()=>setPage(n)} aria-current={page===n?"page":undefined} className={cn("rounded border px-2 py-1",page===n?"border-electric-500 bg-electric-500 font-semibold text-white":"border-navy-200")}>{n}</button>)}{pageCount>5&&pageNumbers[pageNumbers.length-1]<pageCount&&<span className="px-1">…</span>}<button disabled={page>=pageCount} onClick={()=>setPage(p=>Math.min(pageCount,p+1))} className="rounded border border-navy-200 p-1 disabled:opacity-40" aria-label="Next page"><ChevronRight className="size-4"/></button></div></div>
         </section>
       </div>
     </main>
-    {modal&&<div className="fixed inset-0 z-[2000] flex items-center justify-center bg-navy-950/40 p-4" role="presentation"><section role="dialog" aria-modal="true" aria-label="Generate report" className="max-h-[90vh] w-full max-w-[600px] overflow-y-auto rounded-lg border border-navy-200 bg-white shadow-xl"><header className="flex items-center justify-between border-b border-navy-200 px-5 py-4"><div><h2 className="text-lg font-bold">Generate Report</h2><p className="mt-0.5 text-xs text-navy-600">Configure scope and reporting period.</p></div><button onClick={()=>setModal(null)} aria-label="Close" className="rounded p-1 text-navy-500 hover:bg-navy-100"><X className="size-4"/></button></header><div className="space-y-4 p-5"><div className="rounded-md border border-navy-200 bg-navy-50/60 p-3"><div className="text-[10px] font-bold uppercase tracking-wide text-navy-500">Selected report</div><div className="mt-1 text-sm font-semibold">{modal.name}</div><p className="mt-1 text-xs text-navy-600">{modal.description}</p></div><label className="block space-y-1.5"><span className="text-xs font-semibold">Vehicles</span><button type="button" onClick={()=>setVehicleMenu(v=>!v)} className="flex h-10 w-full items-center justify-between rounded border border-navy-200 px-3 text-left text-xs">{chosenScope}<ChevronDown className="size-4"/></button>{vehicleMenu&&<div className="max-h-44 overflow-y-auto rounded border border-navy-200 p-2">{availableVehicles.map(v=><label key={v.plate} className="flex items-center gap-2 px-2 py-1 text-xs"><input type="checkbox" checked={selectedVehicles.includes(v.plate)} onChange={()=>toggleVehicle(v.plate)}/>{v.plate} · {v.company}</label>)}<button onClick={()=>setSelectedVehicles([])} className="p-2 text-xs text-electric-700">All available fleet vehicles</button></div>}</label><div className="grid grid-cols-2 gap-3"><label className="space-y-1.5"><span className="block text-xs font-semibold">Start date</span><input type="date" value={start} onChange={e=>setStart(e.target.value)} className="h-10 w-full rounded border border-navy-200 px-3 text-xs"/></label><label className="space-y-1.5"><span className="block text-xs font-semibold">End date</span><input type="date" value={end} onChange={e=>setEnd(e.target.value)} className="h-10 w-full rounded border border-navy-200 px-3 text-xs"/></label></div>{modal.basis==="trip"&&<div className="grid grid-cols-2 gap-3"><label className="space-y-1.5 text-xs font-semibold">Start time<input type="time" value={startTime} onChange={e=>setStartTime(e.target.value)} className="mt-1 h-9 w-full rounded border border-navy-200 px-2"/></label><label className="space-y-1.5 text-xs font-semibold">End time<input type="time" value={endTime} onChange={e=>setEndTime(e.target.value)} className="mt-1 h-9 w-full rounded border border-navy-200 px-2"/></label></div>}{modal.id==="overspeed"&&<label className="block space-y-1.5 text-xs font-semibold">Overspeed threshold (km/h)<input type="number" value={threshold} onChange={e=>setThreshold(Number(e.target.value))} className="h-9 w-full rounded border border-navy-200 px-3"/></label>}<fieldset><legend className="mb-2 text-xs font-semibold">Output format</legend><div className="flex gap-2">{["PDF","Excel","CSV"].map(f=><label key={f} className={cn("flex cursor-pointer items-center gap-2 rounded border px-3 py-2 text-xs",output===f?"border-electric-500 bg-electric-50":"border-navy-200")}><input type="radio" name="format" value={f} checked={output===f} onChange={()=>setOutput(f)}/>{f}</label>)}</div></fieldset><p className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-4 text-amber-800">Demo data only: current fleet snapshots and the locally available trip/event data are used. Historical vehicle telemetry and external report-service operations are unavailable.</p>{error&&<p role="alert" className="text-xs text-red-700">{error}</p>}</div><footer className="flex justify-end gap-2 border-t border-navy-200 px-5 py-3"><Button variant="outline" onClick={()=>setModal(null)}>Cancel</Button><Button onClick={runGeneration} disabled={busy}>{busy?"Generating…":"Generate"}</Button></footer></section></div>}
-    {viewing&&<div className="fixed inset-0 z-[2000] flex items-center justify-center bg-navy-950/40 p-4"><section role="dialog" aria-modal="true" className="max-h-[85vh] w-full max-w-3xl overflow-auto rounded-lg bg-white shadow-xl"><header className="flex items-center justify-between border-b px-4 py-3"><div><h2 className="text-sm font-bold">{viewing.name}</h2><p className="text-xs text-navy-500">{viewing.description} · Current demo dataset</p></div><button onClick={()=>setViewing(null)} aria-label="Close view"><X className="size-4"/></button></header><PreviewTable data={reportRows(viewing,chosen,start,end,threshold,startTime,endTime)}/><footer className="flex justify-end gap-2 border-t p-3"><Button variant="outline" onClick={()=>setViewing(null)}>Close</Button><Button onClick={()=>{exportCsv(viewing.name,reportRows(viewing,chosen,start,end,threshold,startTime,endTime),{scope:chosenScope,period:`${start} – ${end}`,generatedAt:new Date().toLocaleString(),rows:reportRows(viewing,chosen,start,end,threshold,startTime,endTime).rows.length});setViewing(null);}}>Export CSV</Button></footer></section></div>}
+    {modal&&<div className="fixed inset-0 z-[2000] flex items-center justify-center bg-navy-950/40 p-4" role="presentation"><section role="dialog" aria-modal="true" aria-label="Generate report" className="max-h-[90vh] w-full max-w-[600px] overflow-y-auto rounded-lg border border-navy-200 bg-white shadow-xl"><header className="flex items-center justify-between border-b border-navy-200 px-5 py-4"><div><h2 className="text-lg font-bold">Generate Report</h2><p className="mt-0.5 text-xs text-navy-600">Configure scope and reporting period.</p></div><button onClick={()=>setModal(null)} aria-label="Close" className="rounded p-1 text-navy-500 hover:bg-navy-100"><X className="size-4"/></button></header><div className="space-y-4 p-5"><div className="rounded-md border border-navy-200 bg-navy-50/60 p-3"><div className="text-[10px] font-bold uppercase tracking-wide text-navy-500">Selected report</div><div className="mt-1 text-sm font-semibold">{modal.name}</div><p className="mt-1 text-xs text-navy-600">{modal.description}</p></div><label className="block space-y-1.5"><span className="text-xs font-semibold">Vehicles</span><button type="button" onClick={()=>setVehicleMenu(v=>!v)} className="flex h-10 w-full items-center justify-between rounded border border-navy-200 px-3 text-left text-xs">{chosenScope}<ChevronDown className="size-4"/></button>{vehicleMenu&&<div className="max-h-44 overflow-y-auto rounded border border-navy-200 p-2">{availableVehicles.map(v=><label key={v.plate} className="flex items-center gap-2 px-2 py-1 text-xs"><input type="checkbox" checked={selectedVehicles.includes(v.plate)} onChange={()=>toggleVehicle(v.plate)}/>{v.plate} · {v.company}</label>)}<button onClick={()=>setSelectedVehicles([])} className="p-2 text-xs text-electric-700">All five demo vehicles</button></div>}</label><div className="grid grid-cols-2 gap-3"><label className="space-y-1.5"><span className="block text-xs font-semibold">Start date</span><input type="date" value={start} onChange={e=>setStart(e.target.value)} className="h-10 w-full rounded border border-navy-200 px-3 text-xs"/></label><label className="space-y-1.5"><span className="block text-xs font-semibold">End date</span><input type="date" value={end} onChange={e=>setEnd(e.target.value)} className="h-10 w-full rounded border border-navy-200 px-3 text-xs"/></label></div>{modal.basis==="trip"&&<div className="grid grid-cols-2 gap-3"><label className="space-y-1.5 text-xs font-semibold">Start time<input type="time" value={startTime} onChange={e=>setStartTime(e.target.value)} className="mt-1 h-9 w-full rounded border border-navy-200 px-2"/></label><label className="space-y-1.5 text-xs font-semibold">End time<input type="time" value={endTime} onChange={e=>setEndTime(e.target.value)} className="mt-1 h-9 w-full rounded border border-navy-200 px-2"/></label></div>}{modal.id==="overspeed"&&<label className="block space-y-1.5 text-xs font-semibold">Overspeed threshold (km/h)<input type="number" value={threshold} onChange={e=>setThreshold(Number(e.target.value))} className="h-9 w-full rounded border border-navy-200 px-3"/></label>}<fieldset><legend className="mb-2 text-xs font-semibold">Output format</legend><div className="flex gap-2">{["PDF","Excel","CSV"].map(f=><label key={f} className={cn("flex cursor-pointer items-center gap-2 rounded border px-3 py-2 text-xs",output===f?"border-electric-500 bg-electric-50":"border-navy-200")}><input type="radio" name="format" value={f} checked={output===f} onChange={()=>setOutput(f)}/>{f}</label>)}</div></fieldset><p className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-4 text-amber-800">Simulated UI-test records only. They are not live GPS, camera, fuel, safety, school or billing data and are not connected to a report backend.</p>{error&&<p role="alert" className="text-xs text-red-700">{error}</p>}</div><footer className="flex justify-end gap-2 border-t border-navy-200 px-5 py-3"><Button variant="outline" onClick={()=>setModal(null)}>Cancel</Button><Button onClick={runGeneration} disabled={busy}>{busy?"Generating…":"Generate"}</Button></footer></section></div>}
+    {scheduleEditor&&<div className="fixed inset-0 z-[2100] flex items-center justify-center bg-navy-950/40 p-4"><section role="dialog" aria-modal="true" aria-label="Edit report schedule" className="w-full max-w-md rounded-lg border border-navy-200 bg-white shadow-xl"><header className="flex items-center justify-between border-b border-navy-200 px-4 py-3"><div><h2 className="text-sm font-bold">Schedule Report</h2><p className="mt-0.5 text-xs text-navy-500">{scheduleEditor.report.name}</p></div><button onClick={()=>setScheduleEditor(null)} aria-label="Close schedule editor"><X className="size-4"/></button></header><div className="space-y-3 p-4"><label className="block space-y-1.5 text-xs font-semibold">Run frequency<select value={scheduleEditor.cadence} onChange={e=>setScheduleEditor(curr=>curr?{...curr,cadence:e.target.value}:curr)} className="h-9 w-full rounded border border-navy-200 bg-white px-2 font-normal"><option>Daily</option><option>Weekly</option><option>Monthly</option></select></label><div className="rounded bg-navy-50 px-3 py-2 text-xs text-navy-600">Vehicle scope: {chosenScope}<br/>Schedule is simulated locally for interface testing.</div></div><footer className="flex justify-between border-t border-navy-200 px-4 py-3"><button onClick={()=>{setSchedules(curr=>curr.filter(s=>s.reportId!==scheduleEditor.report.id));setMessage(`${scheduleEditor.report.name} schedule deleted.`);setScheduleEditor(null);}} className="text-xs font-semibold text-red-700">Delete schedule</button><div className="flex gap-2"><Button variant="outline" onClick={()=>setScheduleEditor(null)}>Cancel</Button><Button onClick={saveSchedule}>Save Schedule</Button></div></footer></section></div>}
+    {viewing&&<div className="fixed inset-0 z-[2000] flex items-center justify-center bg-navy-950/40 p-4"><section role="dialog" aria-modal="true" className="max-h-[85vh] w-full max-w-3xl overflow-auto rounded-lg bg-white shadow-xl"><header className="flex items-center justify-between border-b px-4 py-3"><div><h2 className="text-sm font-bold">{viewing.name}</h2><p className="text-xs text-navy-500">{viewing.description} · Current demo dataset</p></div><button onClick={()=>setViewing(null)} aria-label="Close view"><X className="size-4"/></button></header><PreviewTable data={reportRows(viewing,chosen,start,end,threshold,startTime,endTime,selectedVehicles)}/><footer className="flex justify-end gap-2 border-t p-3"><Button variant="outline" onClick={()=>setViewing(null)}>Close</Button><Button onClick={()=>{exportCsv(viewing.name,reportRows(viewing,chosen,start,end,threshold,startTime,endTime,selectedVehicles),{scope:chosenScope,period:`${start} – ${end}`,generatedAt:new Date().toLocaleString(),rows:reportRows(viewing,chosen,start,end,threshold,startTime,endTime,selectedVehicles).rows.length});setViewing(null);}}>Export CSV</Button></footer></section></div>}
   </div>;
 }
 function PreviewTable({data}:{data:RowSet}){return <div className="max-h-[55vh] overflow-auto"><table className="w-full min-w-[650px] text-xs"><thead className="sticky top-0 bg-navy-50"><tr>{data.headers.map(h=><th key={h} className="px-3 py-2 text-left font-semibold">{h}</th>)}</tr></thead><tbody className="divide-y divide-navy-100">{data.rows.map((row,i)=><tr key={i}>{row.map((cell,j)=><td key={j} className="px-3 py-2">{cell}</td>)}</tr>)}</tbody></table>{!data.rows.length&&<p className="p-8 text-center text-xs text-navy-500">No matching records are present in the selected demo data.</p>}</div>}
