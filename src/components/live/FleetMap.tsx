@@ -220,7 +220,7 @@ export function FleetMap({
   const legendCounts = STATUS_ORDER.map((s) => ({ s, n: vehicles.filter((v) => v.status === s).length }));
 
   return (
-    <div ref={wrapperRef} className="relative h-full w-full overflow-hidden bg-[#e8ecf1]">
+    <div ref={wrapperRef} className="relative h-full w-full overflow-hidden bg-[#e8ecf1] [container-type:inline-size]">
       <MapContainer
         ref={mapRef}
         center={CHENNAI_CENTER}
@@ -293,7 +293,7 @@ export function FleetMap({
         <div
           /* Above Leaflet's marker (600) and popup (700) panes, below its
              control containers (800) and the app's dialogs. */
-          className="pointer-events-none absolute z-[750]"
+          className="pointer-events-none absolute z-[850] max-w-[calc(100%-24px)]"
           style={{
             /*
              * The card is ~262px tall / 420px wide and is anchored by its

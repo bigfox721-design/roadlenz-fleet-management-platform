@@ -14,6 +14,7 @@ import {
   Send,
   Signal,
   Video,
+  Truck,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -41,12 +42,15 @@ export interface VehiclePopupProps {
   onSendCommand: () => void;
 }
 
-function MetaCell({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
+function MetaCell({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
   return (
-    <span className="flex min-w-0 items-center gap-2 text-xs text-navy-800">
-      <Icon className="size-3.5 shrink-0 text-navy-500" />
-      <span className="truncate tabular-nums">{children}</span>
-    </span>
+    <div className="grid min-w-0 grid-cols-[6.25rem_minmax(0,1fr)] items-start gap-x-3 py-1 text-xs leading-[1.25rem]">
+      <span className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-navy-500">
+        <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+        <span>{label}</span>
+      </span>
+      <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] font-medium tabular-nums text-navy-800">{children}</span>
+    </div>
   );
 }
 
@@ -75,7 +79,7 @@ export function VehiclePopup({
 }: VehiclePopupProps) {
   return (
     <div
-      className="pointer-events-auto relative flex w-[420px] flex-col rounded-md border border-navy-200 bg-white shadow-[0_12px_28px_-12px_rgba(11,31,58,0.45)]"
+      className="pointer-events-auto relative flex w-[min(420px,calc(100cqw-24px))] min-w-0 max-h-[calc(100dvh-32px)] flex-col overflow-y-auto rounded-md border border-navy-200 bg-white shadow-[0_12px_28px_-12px_rgba(11,31,58,0.45)]"
       role="dialog"
       aria-label={`Vehicle information for ${v.plate}`}
     >
@@ -86,7 +90,7 @@ export function VehiclePopup({
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="truncate text-lg font-bold leading-6 tracking-tight text-navy-900">{v.plate}</span>
+            <span className="min-w-0 break-words text-base font-bold leading-5 tracking-tight text-navy-900">{v.plate}</span>
             <StatusBadge status={v.status} />
           </div>
           <p className="mt-0.5 truncate text-xs text-navy-800">
@@ -106,15 +110,13 @@ export function VehiclePopup({
       </div>
 
       {/* Location · GPS time · speed · heading */}
-      <div className="grid grid-cols-2 gap-x-3 gap-y-1 px-3 pb-2">
-        <MetaCell icon={MapPin}>
-          {v.location}, Chennai
-        </MetaCell>
-        <MetaCell icon={Gauge}>{Math.round(v.speed)} km/h</MetaCell>
-        <MetaCell icon={Clock}>{fmtDateTime(v.gpsTime)}</MetaCell>
-        <MetaCell icon={Compass}>
-          {v.heading}° {compass(v.heading)}
-        </MetaCell>
+      <div className="grid grid-cols-1 gap-x-4 px-3 pb-2">
+        <MetaCell icon={Truck} label="Type">{v.type}</MetaCell>
+        <MetaCell icon={MapPin} label="Location">{v.location}, Chennai</MetaCell>
+        <MetaCell icon={Clock} label="Fix Time">{fmtDateTime(v.gpsTime)}</MetaCell>
+        <MetaCell icon={Gauge} label="Speed">{Math.round(v.speed)} km/h</MetaCell>
+        <MetaCell icon={Signal} label="Status"><StatusBadge status={v.status} /></MetaCell>
+        <MetaCell icon={Compass} label="Heading">{v.heading}° {compass(v.heading)}</MetaCell>
       </div>
 
       {/* Ignition · satellites · GSM · fuel */}

@@ -27,10 +27,10 @@ export default defineConfig({
    */
   server: {
     host: true,
-    allowedHosts: ["5173-izigo7gdmv6q1cfw4u7bn.e2b.app"],
+    allowedHosts: [".e2b.app"],
   },
   preview: {
     host: true,
-    allowedHosts: ["5173-izigo7gdmv6q1cfw4u7bn.e2b.app"],
+    allowedHosts: [".e2b.app"],
   },
 });
