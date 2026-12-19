@@ -75,3 +75,25 @@ export const DEMO_REPORT_RECORDS: DemoReportRecord[] = [
   ...make("legacy-alarm", i => ({ Alarm: ["Overspeed", "Geofence Exit", "Harsh Braking", "Ignition Alert", "GPS Signal Lost"][i], Location: places[i], Priority: i > 2 ? "High" : "Medium", "Event Time": `${dates[i]} 10:21` })),
   ...make("legacy-utilisation", i => ({ "Driving Time": `${6 + i % 3} h ${12 + i * 6} min`, "Parked Time": `${2 + i % 2} h ${15 + i * 5} min`, "Offline Time": `${i * 8} min`, Utilisation: `${72 + i * 4}%` })),
 ];
+
+/** Deterministic, frontend-only fallback rows for the 58-report demo catalogue. */
+export function createDemoReportRecords(reportId: string, category: string): DemoReportRecord[] {
+  const dates = ["2026-11-23", "2026-11-22", "2026-11-21", "2026-11-20", "2026-11-19"];
+  const locations = ["T. Nagar", "Tambaram", "OMR", "Velachery", "Anna Nagar"];
+  const drivers = ["R. Kumar", "S. Arun", "M. Selvam", "P. Raja", "K. Murugan"];
+  const fieldsFor = (i: number): Record<string, string> => {
+    const common = { Report: reportId, Location: locations[i], "Sample Date": dates[i] };
+    switch (category) {
+      case "gps": return { ...common, "Trip Count": `${3 + i}`, Distance: `${68 + i * 13} km`, Duration: `${5 + i} h ${18 + i * 4} min`, "Start Time": `${String(6 + i).padStart(2, "0")}:15`, Destination: ["Perungalathur", "Guindy", "Sholinganallur", "Chromepet", "Madhavaram"][i] };
+      case "driving": return { ...common, Driver: drivers[i], Event: ["Overspeed", "Harsh braking", "Acceleration", "Cornering", "Safe driving"][i], Speed: `${68 + i * 7} km/h`, Severity: i > 2 ? "High" : "Moderate", "Safety Score": `${94 - i * 5}/100` };
+      case "alarms": return { ...common, Alarm: ["Overspeed", "Ignition", "Geofence", "Device fault", "Emergency SOS"][i], Priority: i > 2 ? "High" : "Medium", "Event Time": `${dates[i]} ${String(9 + i).padStart(2, "0")}:26`, Status: i % 2 ? "Reviewed" : "Open" };
+      case "video": return { ...common, Channel: ["Front CH1", "Rear CH2", "Driver CH3", "Cargo CH4", "Front CH1"][i], "Event Type": ["Lane departure", "Harsh braking", "Distraction", "Overspeed", "Manual clip"][i], "Clip Duration": `${18 + i * 7} sec`, Availability: i === 3 ? "Review" : "Available" };
+      case "ai": return { ...common, Driver: drivers[i], "ADAS Event": ["Forward collision", "Lane departure", "Distraction", "Fatigue", "Unsafe distance"][i], Risk: i > 2 ? "High" : "Moderate", Score: `${88 - i * 6}/100`, "Event Time": `${dates[i]} 12:04` };
+      case "fuel": return { ...common, "Fuel Quantity": `${42 + i * 7} L`, Expense: `₹${3_780 + i * 630}`, Station: ["IndianOil Guindy", "HP Tambaram", "Shell OMR", "Bharat Petroleum", "IndianOil Perungalathur"][i], "Odometer (km)": `${72_450 + i * 1_360}`, "Fuel Economy": `${5.8 + i * 0.2} km/L` };
+      case "passenger": return { ...common, Route: `R-${210 + i}`, Boarded: `${18 + i * 3}`, Alighted: `${16 + i * 2}`, "Passenger Count": `${22 + i * 2}`, "Event Time": `${dates[i]} 08:12` };
+      case "school": return { ...common, Route: `SR-${String(i + 1).padStart(2, "0")}`, Driver: drivers[i], "Students Boarded": `${26 + i}`, "Stops Completed": `${11 + (i % 2)}`, Exceptions: `${i % 3}`, Status: i === 2 ? "Review" : "Complete" };
+      default: return { ...common, Device: `RL-MDVR-${2401 + i}`, Task: ["Inspection", "Oil service", "Brake check", "Tyre rotation", "Device health"][i], "Due Date": `2026-12-${String(4 + i * 4).padStart(2, "0")}`, Status: i === 1 ? "Due soon" : "Scheduled", Notes: i === 3 ? "Follow-up required" : "Sample record" };
+    }
+  };
+  return DEMO_REPORT_VEHICLES.map((vehicle, i) => ({ reportId, plate: vehicle.plate, date: dates[i], fields: fieldsFor(i) }));
+}
