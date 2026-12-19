@@ -318,7 +318,7 @@ export default function ReportsPage() {
     <main className="min-w-0 flex-1 overflow-y-auto scroll-thin">
       <div className="mx-auto w-full max-w-[1680px] space-y-3 px-5 py-4 xl:px-7">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-navy-200 pb-3">
-          <div><h1 className="text-[24px] font-bold leading-7 tracking-tight text-[#0b1f3a]">Reports &amp; Analytics</h1><p className="mt-1 text-xs text-navy-700">Access 58 comprehensive reports to monitor, analyse and optimise your fleet operations.</p></div>
+          <div><h1 className="text-[20px] font-semibold leading-6 tracking-tight text-[#0b1f3a]">Reports &amp; Analytics</h1><p className="mt-1 text-[12px] leading-[18px] font-normal text-navy-600">Access 58 comprehensive reports to monitor, analyse and optimise your fleet operations.</p></div>
           <div className="flex items-center gap-2"><span className="flex items-center gap-2 border-l border-navy-200 pl-4 text-blue-700"><FileBarChart2 className="size-6"/><span className="leading-tight"><b className="block text-lg text-navy-900">58</b><small className="text-[11px] text-navy-600">Reports</small></span></span><Button variant="outline" size="sm" className="h-8 bg-white" onClick={() => { setSearch(""); setFeedback("Catalogue refreshed from the local demo definitions."); }}><RefreshCw className="size-3.5"/>Refresh</Button></div>
         </header>
         <nav aria-label="Report categories" className="flex items-center gap-3 overflow-x-auto border-b border-navy-200 scroll-thin">

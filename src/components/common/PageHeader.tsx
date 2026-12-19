@@ -15,8 +15,8 @@ export function PageHeader({
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
         {breadcrumb && <p className="text-[11px] font-medium text-navy-500">{breadcrumb}</p>}
-        <h1 className="text-[20px] font-semibold leading-7 tracking-tight text-navy-900">{title}</h1>
-        {subtitle && <p className="text-xs text-navy-500">{subtitle}</p>}
+        <h1 className="text-[20px] font-semibold leading-6 tracking-tight text-navy-900">{title}</h1>
+        {subtitle && <p className="text-[12px] leading-[18px] font-normal text-navy-500">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
