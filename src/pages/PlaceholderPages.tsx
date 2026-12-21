@@ -333,11 +333,11 @@ const OPERATION_MODULES = [
 ];
 
 const OPERATIONS_CARDS = [
-  { title: "Fuel Monitor", stat: "3 New Alerts", note: "Sample fuel indicators", icon: Fuel, to: "/reports?report=fuel-consumption", tone: "blue" },
-  { title: "Safety Operations", stat: "2 Events", note: "Events to review", icon: ShieldCheck, to: "/reports?report=harsh-braking", tone: "amber" },
-  { title: "AI Management", stat: "1 Insight", note: "Demo insight", icon: Cpu, to: "/reports?report=adas-summary", tone: "violet" },
-  { title: "School Bus", stat: "0 Exceptions", note: "No route exception shown", icon: BusFront, to: "/reports?report=school-summary", tone: "green" },
-  { title: "Geofences", stat: `${GEOFENCES.length} Zones`, note: "Configured demo zones", icon: MapPin, to: "/operations#geofences", tone: "violet" },
+  { title: "Fuel Monitor", stat: "3 New Alerts", icon: Fuel, to: "/reports?report=fuel-consumption", tone: "blue" },
+  { title: "Safety Operations", stat: "2 Events", icon: ShieldCheck, to: "/reports?report=harsh-braking", tone: "amber" },
+  { title: "AI Management", stat: "1 Insight", icon: Cpu, to: "/reports?report=adas-summary", tone: "violet" },
+  { title: "School Bus", stat: "0 Exceptions", icon: BusFront, to: "/reports?report=school-summary", tone: "green" },
+  { title: "Geofences", stat: "1 Alert", icon: MapPin, to: "/operations#geofences", tone: "violet" },
 ];
 
 export function OperationsPage() {
@@ -360,7 +360,7 @@ export function OperationsPage() {
   const schoolVehicle = vehicles.find((vehicle) => /bus/i.test(vehicle.type)) ?? vehicles[1] ?? vehicles[0];
   const offlineVehicle = vehicles.find((vehicle) => vehicle.status === "offline") ?? vehicles[2] ?? vehicles[0];
   const attention = useMemo(() => [
-    { id: "fuel-demo", priority: "High", title: "Fuel consumption anomaly", plate: fuelVehicle?.plate ?? "—", time: SIM_NOW_ISO, status: "Open", vehicle: fuelVehicle?.plate },
+    { id: "fuel-demo", priority: "High", title: "Fuel consumption spike", plate: fuelVehicle?.plate ?? "—", time: SIM_NOW_ISO, status: "Open", vehicle: fuelVehicle?.plate },
     { id: safetyEvent?.id ?? "safety-demo", priority: "Medium", title: `Safety event: ${safetyEvent?.type ?? "Driving event"}`, plate: safetyEvent?.plate ?? "—", time: safetyEvent?.time ?? SIM_NOW_ISO, status: "Under Review", vehicle: safetyEvent?.plate },
     { id: geofenceEvent?.id ?? "geofence-demo", priority: "Medium", title: "Geofence exit — Restricted Zone", plate: geofenceEvent?.plate ?? "—", time: geofenceEvent?.time ?? SIM_NOW_ISO, status: "Pending", vehicle: geofenceEvent?.plate },
     { id: "school-demo", priority: "Low", title: "School route deviation", plate: schoolVehicle?.plate ?? "—", time: SIM_NOW_ISO, status: "Resolved", vehicle: schoolVehicle?.plate },
@@ -403,7 +403,7 @@ export function OperationsPage() {
       <div className="mx-auto w-full max-w-[1680px] space-y-3 px-4 py-3 xl:px-6">
         <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <div className="min-w-0">
-            <div className="mb-1 flex items-center gap-1.5 text-[11px] text-navy-500"><LayoutDashboard className="size-3.5"/><span>Fleet</span><ChevronRight className="size-3"/><span>Operations</span></div>
+            <div className="mb-1 flex items-center gap-1.5 text-[11px] text-navy-500"><LayoutDashboard className="size-3.5"/><span>Home</span><ChevronRight className="size-3"/><span>Operations</span></div>
             <h1 className="text-[20px] font-semibold leading-6 tracking-tight text-navy-900">Operations Overview</h1>
             <p className="mt-0.5 text-[12px] leading-[18px] text-navy-600">Monitor operational performance, exceptions and pending actions.</p>
           </div>
@@ -421,14 +421,15 @@ export function OperationsPage() {
 
         <section aria-label="Operational summary" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
           {[
-            { title: "Fuel Spend", value: OPERATIONS_SNAPSHOT.fuelSpend, sub: "↑ 5% vs previous period", icon: Fuel, tone: "blue" },
-            { title: "Safety Events", value: OPERATIONS_SNAPSHOT.safetyEvents, sub: "↑ 2 new events", icon: ShieldCheck, tone: "amber" },
-            { title: "School Bus Operations", value: OPERATIONS_SNAPSHOT.schoolOperations, sub: "All routes active", icon: BusFront, tone: "blue" },
-            { title: "Geofence Alerts", value: OPERATIONS_SNAPSHOT.geofenceAlerts, sub: "Requires attention", icon: MapPin, tone: "green" },
-            { title: "Pending Actions", value: OPERATIONS_SNAPSHOT.pendingActions, sub: "Review required", icon: ClipboardCheck, tone: "violet" },
-          ].map((metric) => <article key={metric.title} className="flex min-h-[92px] min-w-0 items-center gap-3 rounded-md border border-navy-200 bg-white px-3 py-2.5 shadow-sm">
+            { title: "Fuel Spend", value: OPERATIONS_SNAPSHOT.fuelSpend, sub: "↑ 5% vs previous period", icon: Fuel, tone: "blue", spark: "1,24 10,18 18,21 27,12 36,15 45,8 55,11" },
+            { title: "Safety Events", value: OPERATIONS_SNAPSHOT.safetyEvents, sub: "↑ 2 new events", icon: ShieldCheck, tone: "amber", spark: "1,21 10,17 18,20 27,12 36,15 45,9 55,12" },
+            { title: "School Bus Operations", value: OPERATIONS_SNAPSHOT.schoolOperations, sub: "All routes active", icon: BusFront, tone: "blue", spark: "1,20 10,17 18,18 27,12 36,16 45,8 55,10" },
+            { title: "Geofence Alerts", value: OPERATIONS_SNAPSHOT.geofenceAlerts, sub: "Requires attention", icon: MapPin, tone: "green", spark: "1,23 10,18 18,20 27,11 36,14 45,7 55,9" },
+            { title: "Pending Actions", value: OPERATIONS_SNAPSHOT.pendingActions, sub: "Review required", icon: ClipboardCheck, tone: "violet", spark: "1,22 10,20 18,15 27,18 36,11 45,13 55,6" },
+          ].map((metric) => <article key={metric.title} className="flex min-h-[92px] min-w-0 items-center gap-2.5 rounded-md border border-navy-200 bg-white px-3 py-2.5 shadow-sm">
             <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-full", metric.tone === "amber" ? "bg-amber-50 text-amber-600" : metric.tone === "green" ? "bg-emerald-50 text-emerald-600" : metric.tone === "violet" ? "bg-violet-50 text-violet-600" : "bg-blue-50 text-blue-700")}><metric.icon className="size-5"/></span>
-            <div className="min-w-0"><h2 className="truncate text-xs font-medium text-navy-700">{metric.title}</h2><div className="mt-0.5 text-[20px] font-semibold leading-6 tabular-nums text-navy-900">{metric.value}</div><p className="mt-0.5 truncate text-[10px] text-navy-500">{metric.sub}</p></div>
+            <div className="min-w-0 flex-1"><h2 className="truncate text-xs font-medium text-navy-700">{metric.title}</h2><div className="mt-0.5 text-[20px] font-semibold leading-6 tabular-nums text-navy-900">{metric.value}</div><p className="mt-0.5 truncate text-[10px] text-navy-500">{metric.sub}</p></div>
+            <svg aria-hidden="true" viewBox="0 0 56 28" className={cn("hidden h-7 w-14 shrink-0 sm:block", metric.tone === "amber" ? "text-amber-400" : metric.tone === "green" ? "text-emerald-400" : metric.tone === "violet" ? "text-violet-400" : "text-blue-400")}><polyline points={metric.spark} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>
           </article>)}
         </section>
 
@@ -442,7 +443,7 @@ export function OperationsPage() {
 
         <section aria-labelledby="activity-title" className="rounded-md border border-navy-200 bg-white p-2.5 shadow-sm">
           <div className="mb-2 flex items-center justify-between"><div className="flex items-center gap-2"><Activity className="size-4 text-blue-700"/><div><h2 id="activity-title" className="text-sm font-semibold leading-4">Module Activity</h2><p className="text-[10px] text-navy-500">Recent activity across operations modules</p></div></div><button type="button" onClick={() => { const details = document.getElementById("geofences") as HTMLDetailsElement | null; if (details) { details.open = true; details.scrollIntoView({ behavior: "smooth", block: "start" }); } }} className="flex items-center gap-1 text-[11px] font-semibold text-blue-700">View All Modules<ArrowRight className="size-3.5"/></button></div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">{OPERATIONS_CARDS.map(({ title, stat, note, icon: Icon, to, tone }) => <Link key={title} to={to} className="flex min-w-0 items-center gap-2.5 rounded-md border border-navy-200 bg-white px-2.5 py-2 transition-colors hover:border-blue-300 hover:bg-blue-50/40"><span className={cn("flex size-9 shrink-0 items-center justify-center rounded-full", tone === "amber" ? "bg-amber-50 text-amber-600" : tone === "green" ? "bg-emerald-50 text-emerald-600" : tone === "violet" ? "bg-violet-50 text-violet-600" : "bg-blue-50 text-blue-700")}><Icon className="size-4"/></span><span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold text-navy-900">{title}</span><span className="block truncate text-[11px] font-medium text-navy-700">{stat}</span><span className="block truncate text-[10px] text-navy-500">{note}</span></span><span aria-hidden="true" className="text-blue-700"><ArrowRight className="size-3.5"/></span></Link>)}</div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">{OPERATIONS_CARDS.map(({ title, stat, icon: Icon, to, tone }) => <Link key={title} to={to} className="flex min-w-0 items-center gap-2.5 rounded-md border border-navy-200 bg-white px-2.5 py-2 transition-colors hover:border-blue-300 hover:bg-blue-50/40"><span className={cn("flex size-9 shrink-0 items-center justify-center rounded-full", tone === "amber" ? "bg-amber-50 text-amber-600" : tone === "green" ? "bg-emerald-50 text-emerald-600" : tone === "violet" ? "bg-violet-50 text-violet-600" : "bg-blue-50 text-blue-700")}><Icon className="size-4"/></span><span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold text-navy-900">{title}</span><span className="block truncate text-[11px] font-medium text-navy-700">{stat}</span><span className="mt-0.5 block truncate text-[10px] font-medium text-blue-700">View Details →</span></span><span aria-hidden="true" className="text-blue-700"><ArrowRight className="size-3.5"/></span></Link>)}</div>
         </section>
 
         <details id="geofences" className="group rounded-md border border-navy-200 bg-white px-3 py-2 shadow-sm">
