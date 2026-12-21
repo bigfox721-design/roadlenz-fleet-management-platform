@@ -4,8 +4,8 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import DashboardPage from "@/pages/DashboardPage";
 import LiveFleetPage from "@/pages/LiveFleetPage";
 import ReportsPage from "@/pages/ReportsPage";
+import { OperationsPage } from "@/pages/OperationsPage";
 import {
-  OperationsPage,
   PlaybackPage,
   ServerPage,
   TrackPage,
