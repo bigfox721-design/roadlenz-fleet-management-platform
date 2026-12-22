@@ -335,8 +335,7 @@ export function TrackPage() {
       />
 
       <section className={cn("flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-page", compact ? "gap-1 p-1" : "gap-1 p-1.5")}>
-        <header className="flex min-h-7 shrink-0 items-center justify-between px-1"><h1 className="text-sm font-semibold leading-5 text-navy-900">Track / History</h1><span className="text-[11px] leading-4 text-navy-500">Route playback &amp; trip details</span></header>
-        {/* Tracking controls: a distinct, balanced row beneath the page heading. */}
+        {/* Tracking controls lead the page; the former title strip is removed so the map can take its space. */}
         <div className="flex shrink-0 flex-wrap items-center gap-1.5 rounded-md border border-navy-200 bg-white px-2.5 py-1.5 xl:flex-nowrap">
           <div className="flex rounded-md border border-navy-200 p-0.5">
             {(["history", "live"] as const).map((m) => (
