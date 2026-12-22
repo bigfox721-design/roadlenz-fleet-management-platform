@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, Pause, Play, Video, Volume2, VolumeX } from "lucide-react";
+import { Camera, Maximize2, Minimize2, Pause, Play, Video, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { QUALITY_META, type StreamQuality } from "@/data/videoStream";
 import { VideoPlayer } from "./VideoPlayer";
@@ -34,6 +34,9 @@ export function VideoPanel({
   const assigned = panel.assignment;
   const hasSignal = panel.status === "playing" || panel.status === "paused";
   const videoRef = useRef<HTMLVideoElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [fallbackFullscreen, setFallbackFullscreen] = useState(false);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const [hasFrame, setHasFrame] = useState(false);
@@ -52,6 +55,46 @@ export function VideoPanel({
     const recorder = recorderRef.current;
     if (recorder && recorder.state !== "inactive") recorder.stop();
   }, []);
+
+  useEffect(() => {
+    const syncFullscreen = () => {
+      const active = document.fullscreenElement === panelRef.current;
+      setFullscreen(active);
+      if (!document.fullscreenElement) setFallbackFullscreen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && fallbackFullscreen) setFallbackFullscreen(false);
+    };
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("fullscreenchange", syncFullscreen);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [fallbackFullscreen]);
+
+  const toggleFullscreen = async () => {
+    const element = panelRef.current;
+    if (fullscreen || fallbackFullscreen) {
+      if (document.fullscreenElement === element) {
+        try { await document.exitFullscreen(); } catch { setFallbackFullscreen(false); }
+      } else {
+        setFallbackFullscreen(false);
+        setFullscreen(false);
+      }
+      return;
+    }
+    if (element?.requestFullscreen) {
+      try {
+        await element.requestFullscreen();
+        setFullscreen(true);
+      } catch {
+        setFallbackFullscreen(true);
+      }
+    } else {
+      setFallbackFullscreen(true);
+    }
+  };
 
   const video = videoRef.current;
   const captureStream = (element: HTMLVideoElement) => {
@@ -132,6 +175,7 @@ export function VideoPanel({
 
   return (
     <div
+      ref={panelRef}
       onMouseDown={onActivate}
       onFocus={onActivate}
       tabIndex={0}
@@ -140,7 +184,9 @@ export function VideoPanel({
       data-assigned={assigned ? `${assigned.plate}:${assigned.channel}` : ""}
       aria-label={assigned ? `Panel ${slot}: ${assigned.plate} ${assigned.channel}` : `Panel ${slot} empty`}
       className={cn(
-        "group relative flex min-h-0 flex-col overflow-hidden rounded-md border bg-[#0b1a2e] [container-type:inline-size] [container-name:video-panel]",
+        "group relative flex min-h-0 flex-col overflow-hidden rounded-md border bg-[#0b1a2e] [container-type:inline-size] [container-name:video-panel] [&:fullscreen]:fixed [&:fullscreen]:inset-0 [&:fullscreen]:z-[2147483647] [&:fullscreen]:h-[100dvh] [&:fullscreen]:w-screen [&:fullscreen]:max-w-none [&:fullscreen]:rounded-none [&:fullscreen]:border-0",
+        fallbackFullscreen && "fixed inset-0 z-[2147483647] h-[100dvh] w-screen max-w-none rounded-none border-0 before:fixed before:inset-0 before:-z-10 before:bg-black",
+        fullscreen && "rounded-none border-0",
         isActive ? "border-electric-400 ring-1 ring-electric-400/50" : "border-[#2a4a72]"
       )}
     >
@@ -166,6 +212,15 @@ export function VideoPanel({
         ) : (
           <span className="truncate text-xs text-navy-400">Panel {slot} · empty</span>
         )}
+        <button
+          type="button"
+          onClick={(event) => { event.stopPropagation(); void toggleFullscreen(); }}
+          aria-label={fullscreen || fallbackFullscreen ? "Exit camera fullscreen" : "Expand camera fullscreen"}
+          title={fullscreen || fallbackFullscreen ? "Exit fullscreen (Escape)" : "Expand this camera"}
+          className="ml-auto flex size-5 shrink-0 items-center justify-center rounded text-navy-200 transition-colors hover:bg-white/15 hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-electric-400"
+        >
+          {fullscreen || fallbackFullscreen ? <Minimize2 className="size-3" /> : <Maximize2 className="size-3" />}
+        </button>
       </div>
 
       <div className="relative min-h-0 flex-1">
@@ -177,14 +232,16 @@ export function VideoPanel({
         ) : (
           <VideoPlayer
             panel={panel}
-            dense={dense}
+            dense={dense && !fullscreen && !fallbackFullscreen}
             videoRef={videoRef}
             onFrameReady={() => setHasFrame(true)}
             onStreamError={() => setHasFrame(false)}
           />
         )}
 
-        {assigned && hasSignal && !dense && (
+        {recording && <span className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded bg-black/70 px-1.5 py-1 text-[10px] font-bold tracking-wide text-red-400"><span className="size-1.5 animate-pulse rounded-full bg-red-500" /> REC</span>}
+
+        {assigned && hasSignal && (!dense || fullscreen || fallbackFullscreen) && (
           <span className="absolute bottom-1.5 left-1.5 rounded-sm bg-black/55 px-1.5 py-[1px] text-xs font-bold tracking-wide text-white">
             {QUALITY_META[panel.session?.quality ?? quality].short === "SUB" ? "SD" : "FHD"}
           </span>
@@ -202,6 +259,7 @@ export function VideoPanel({
       >
         <PanelAction
           label={panel.status === "playing" ? "Pause" : "Play"}
+          pressed={panel.status === "playing"}
           disabled={!assigned || !hasFrame}
           disabledReason={unavailableReason}
           onClick={() => {
@@ -219,6 +277,7 @@ export function VideoPanel({
         <PanelAction
           separator
           label={panel.muted ? "Unmute" : "Mute"}
+          pressed={!panel.muted}
           disabled={!assigned || !hasFrame}
           disabledReason={unavailableReason}
           onClick={onToggleMute}
@@ -251,9 +310,11 @@ function PanelAction({
   separator = false,
   onClick,
   recording = false,
+  pressed,
 }: {
   children: React.ReactNode;
   label: string;
+  pressed?: boolean;
   disabled: boolean;
   disabledReason: string;
   separator?: boolean;
@@ -264,7 +325,7 @@ function PanelAction({
     <button
       type="button"
       aria-label={label}
-      aria-pressed={recording}
+      aria-pressed={pressed ?? recording}
       title={disabled ? `${label} — ${disabledReason}` : label}
       disabled={disabled}
       onClick={(event) => {
@@ -272,7 +333,7 @@ function PanelAction({
         onClick();
       }}
       className={cn(
-        "relative box-border flex h-[clamp(20px,8cqw,34px)] min-h-0 w-[clamp(20px,8cqw,34px)] min-w-0 shrink-0 items-center justify-center rounded-sm bg-transparent text-white transition-colors [&_svg]:h-[clamp(12px,5cqw,22px)] [&_svg]:w-[clamp(12px,5cqw,22px)]",
+        "relative box-border flex h-[clamp(20px,8cqw,34px)] min-h-0 w-[clamp(20px,8cqw,34px)] min-w-0 shrink-0 items-center justify-center rounded-sm bg-transparent text-white transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-electric-400 [&_svg]:h-[clamp(12px,5cqw,22px)] [&_svg]:w-[clamp(12px,5cqw,22px)]",
         separator && "before:absolute before:-left-[clamp(2px,1.5cqw,6px)] before:top-1/2 before:h-[clamp(12px,5cqw,22px)] before:-translate-y-1/2 before:border-l before:border-white/35 before:content-['']",
         disabled ? "cursor-not-allowed opacity-55" : "hover:bg-white/15 hover:text-white",
         recording && "text-red-500 hover:text-red-400"
