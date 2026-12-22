@@ -6,6 +6,7 @@ import { filterVehicles } from "@/lib/fleet";
 import { STATUS_META } from "@/lib/status";
 import type { CompanyName, StatusFilter, Vehicle } from "@/types/fleet";
 import { cn } from "@/utils/cn";
+import { BackButton } from "@/components/common/BackButton";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
@@ -78,12 +79,15 @@ export function VehicleSidebar() {
     <aside className="flex h-full w-[250px] shrink-0 flex-col border-r border-navy-200 bg-white">
       {/* Heading */}
       <div className="border-b border-navy-100 px-3 pb-2.5 pt-3">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-sm font-semibold text-navy-900">Live Fleet</h2>
-            <p className="text-[11px] text-navy-500">
-              {filtered.length} of {vehicles.length} vehicles shown
-            </p>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <BackButton fallbackTo="/dashboard" />
+            <div className="min-w-0">
+              <h2 className="text-base font-semibold text-navy-900">Live Fleet</h2>
+              <p className="text-[11px] text-navy-500">
+                {filtered.length} of {vehicles.length} vehicles shown
+              </p>
+            </div>
           </div>
           <div className="flex items-center gap-1.5 text-[10px] font-medium text-navy-500" title={`Feed updated ${lastUpdated.toLocaleTimeString()}`}>
             <RefreshCw className="size-3 text-st-online" />

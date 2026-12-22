@@ -4,6 +4,18 @@
 @theme {
   --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
+  /* Shared compact enterprise typography scale. */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.25rem;
+  --text-3xl: 1.5rem;
+  --text-4xl: 1.75rem;
+  --text-5xl: 2rem;
+  --text-6xl: 2.25rem;
+
   --color-navy-50: #f5f7fa;
   --color-navy-100: #eceff4;
   --color-navy-200: #dbe1ea;
@@ -48,7 +60,7 @@
 
   body {
     @apply bg-page text-navy-900 antialiased;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.4;
   }
 
