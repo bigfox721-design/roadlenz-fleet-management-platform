@@ -6,23 +6,25 @@ export function PageHeader({
   subtitle,
   breadcrumb,
   actions,
+  compact = false,
 }: {
   title: string;
   subtitle?: string;
   breadcrumb?: string;
   actions?: ReactNode;
+  compact?: boolean;
 }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-3">
-      <div className="flex min-w-0 items-center gap-2">
+    <div className={`flex flex-wrap items-end justify-between ${compact ? "gap-2" : "gap-3"}`}>
+      <div className={`flex min-w-0 items-center ${compact ? "gap-1.5" : "gap-2"}`}>
         <BackButton />
         <div className="min-w-0">
-          {breadcrumb && <p className="text-xs font-medium text-navy-500">{breadcrumb}</p>}
-          <h1 className="text-xl font-semibold leading-6 tracking-tight text-navy-900">{title}</h1>
-          {subtitle && <p className="text-sm leading-5 font-normal text-navy-600">{subtitle}</p>}
+          {breadcrumb && <p className={`font-medium text-navy-500 ${compact ? "text-[11px] leading-4" : "text-xs"}`}>{breadcrumb}</p>}
+          <h1 className={`font-semibold tracking-tight text-navy-900 ${compact ? "text-lg leading-5" : "text-xl leading-6"}`}>{title}</h1>
+          {subtitle && <p className={`font-normal text-navy-600 ${compact ? "text-xs leading-4" : "text-sm leading-5"}`}>{subtitle}</p>}
         </div>
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className={`flex flex-wrap items-center ${compact ? "gap-1.5" : "gap-2"}`}>{actions}</div>}
     </div>
   );
 }
