@@ -174,3 +174,177 @@
   color: #3d4f69;
   text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff;
 }
+/* ---------- Video Monitor: map clusters ---------- */
+.rl-vcluster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background: var(--c);
+  color: #fff;
+  font: 700 12px/1 var(--font-sans);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(11, 31, 58, 0.35), 0 2px 6px rgba(11, 31, 58, 0.3);
+  transform: translate(-1px, -1px);
+}
+
+.rl-vcluster.is-selected {
+  box-shadow: 0 0 0 4px rgba(31, 111, 235, 0.3), 0 0 0 1px #0b1f3a;
+}
+
+/* Simulated video surface: a faint signal raster, never footage. */
+.rl-video-raster {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(148, 185, 255, 0.5) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(148, 185, 255, 0.3) 0 1px, transparent 1px 4px);
+}
+
+/* ---------- Track module map markers ---------- */
+.rl-endpoint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  border: 2px solid #fff;
+  color: #fff;
+  font: 700 12px/1 var(--font-sans);
+  box-shadow: 0 2px 6px rgba(11, 31, 58, 0.4);
+}
+
+.rl-s {
+  background: #16a34a;
+}
+
+.rl-e {
+  background: #dc2626;
+}
+
+/* Intermediate recorded position: small circular dot, white ring, soft shadow.
+   Namespaced rl-trk-* so it cannot clash with the Live Fleet .rl-dot marker.
+   Replaces the old square "P" parking badge. */
+.rl-trk-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #1f6feb;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(11, 31, 58, 0.35);
+}
+
+.rl-gap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #f97316;
+  border: 1.5px solid #fff;
+  color: #fff;
+  font: 700 12px/1 var(--font-sans);
+}
+
+.rl-playhead {
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background: #1f6feb;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.35), 0 2px 6px rgba(11, 31, 58, 0.45);
+}
+
+.rl-arrow {
+  color: #1a5dd0;
+  font: 700 12px/16px var(--font-sans);
+  text-align: center;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff;
+}
+
+/* Range input used by the playback timeline */
+.rl-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: #dbe1ea;
+  outline: none;
+}
+
+.rl-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #1f6feb;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(11, 31, 58, 0.4);
+  cursor: pointer;
+}
+
+.rl-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #1f6feb;
+  border: 2px solid #fff;
+  cursor: pointer;
+}
+
+/* Start / End location labels shown next to the endpoint markers */
+.leaflet-tooltip.rl-trk-label {
+  padding: 3px 7px;
+  border: 1px solid #dbe1ea;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(11, 31, 58, 0.16);
+  color: #0b1f3a;
+  white-space: nowrap;
+}
+
+.leaflet-tooltip.rl-trk-label::before {
+  display: none;
+}
+
+.rl-trk-label-title {
+  display: block;
+  font: 700 12px/1.3 var(--font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.rl-trk-label-sub {
+  display: block;
+  font: 600 12px/1.35 var(--font-sans);
+  color: #0b1f3a;
+}
+
+/* Recorded stop marker (Track). Larger than a plain recorded dot so it reads as
+   a stop, but still a clean circle — no square "P" badge. */
+.rl-trk-stop {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #eab308;
+  border: 2.5px solid #fff;
+  box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.28), 0 1px 4px rgba(11, 31, 58, 0.4);
+}
+
+/* Selected stop card shown by the map */
+.rl-trk-stopcard {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 600;
+  width: 208px;
+  padding: 8px 10px;
+  border: 1px solid #dbe1ea;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(11, 31, 58, 0.16);
+}
