@@ -135,7 +135,10 @@ export function OperationsPage() {
         <header className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
           <div className="min-w-0">
             <p className="text-[11px] font-medium text-navy-500">Fleet / Operations</p>
-            <h1 className="mt-2 text-xl font-semibold leading-6 tracking-tight text-navy-900">Operations Overview</h1>
+            <div className="mt-2 flex items-center gap-2">
+              <button type="button" aria-label="Go back to previous page" title="Back" onClick={() => navigate(-1)} className="flex size-7 shrink-0 items-center justify-center rounded-md border border-navy-200 bg-white text-navy-700 transition-colors hover:border-blue-300 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"><ArrowLeft className="size-4"/></button>
+              <h1 className="text-xl font-semibold leading-6 tracking-tight text-navy-900">Operations Overview</h1>
+            </div>
             <p className="text-xs leading-4 text-navy-600">Monitor operational performance, exceptions and pending actions.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
