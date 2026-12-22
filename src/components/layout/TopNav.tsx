@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { Bell, ChevronDown, LogOut, Search, Settings, User, Radio } from "lucide-react";
+import { Bell, ChevronDown, LogOut, Search, Settings, User, Radio, ShieldCheck } from "lucide-react";
 import { useFleet } from "@/context/FleetContext";
 import { ALARM_EVENTS } from "@/data/fleetData";
 import { filterVehicles } from "@/lib/fleet";
@@ -25,6 +25,7 @@ export const NAV_ITEMS = [
   { to: "/playback", label: "Playback" },
   { to: "/reports", label: "Reports" },
   { to: "/operations", label: "Operations" },
+  { to: "/administration/users", label: "Admin", icon: ShieldCheck },
   { to: "/server", label: "Server" },
 ];
 
