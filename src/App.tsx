@@ -30,6 +30,7 @@ export default function App() {
             <Route path="/playback" element={<PlaybackPage />} />
             <Route path="/reports" element={<ReportsPage />} />
             <Route path="/operations" element={<OperationsPage />} />
+            <Route path="/operations/:module" element={<OperationsPage />} />
             <Route path="/server" element={<ServerPage />} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Route>
