@@ -140,7 +140,7 @@ export function VideoPanel({
       data-assigned={assigned ? `${assigned.plate}:${assigned.channel}` : ""}
       aria-label={assigned ? `Panel ${slot}: ${assigned.plate} ${assigned.channel}` : `Panel ${slot} empty`}
       className={cn(
-        "group relative flex min-h-0 flex-col overflow-hidden rounded-md border bg-[#0b1a2e]",
+        "group relative flex min-h-0 flex-col overflow-hidden rounded-md border bg-[#0b1a2e] [container-type:inline-size] [container-name:video-panel]",
         isActive ? "border-electric-400 ring-1 ring-electric-400/50" : "border-[#2a4a72]"
       )}
     >
@@ -198,7 +198,7 @@ export function VideoPanel({
         role="toolbar"
         aria-label={`Panel ${slot} camera actions`}
         data-panel-actions
-        className="relative z-10 box-border flex h-10 min-h-10 w-full shrink-0 items-center justify-start gap-[10px] overflow-visible bg-black py-1 pl-3 pr-1"
+        className="relative z-10 box-border flex h-10 min-h-10 w-full shrink-0 items-center justify-start gap-[clamp(2px,2cqw,10px)] overflow-visible bg-black py-1 pl-[clamp(4px,2.4cqw,12px)] pr-1"
       >
         <PanelAction
           label={panel.status === "playing" ? "Pause" : "Play"}
@@ -272,8 +272,8 @@ function PanelAction({
         onClick();
       }}
       className={cn(
-        "relative box-border flex h-[34px] min-h-[34px] w-[34px] min-w-[34px] shrink-0 items-center justify-center rounded-sm bg-transparent text-white transition-colors [&_svg]:h-[22px] [&_svg]:w-[22px]",
-        separator && "before:absolute before:-left-[6px] before:top-1/2 before:h-[22px] before:-translate-y-1/2 before:border-l before:border-white/35 before:content-['']",
+        "relative box-border flex h-[clamp(20px,8cqw,34px)] min-h-0 w-[clamp(20px,8cqw,34px)] min-w-0 shrink-0 items-center justify-center rounded-sm bg-transparent text-white transition-colors [&_svg]:h-[clamp(12px,5cqw,22px)] [&_svg]:w-[clamp(12px,5cqw,22px)]",
+        separator && "before:absolute before:-left-[clamp(2px,1.5cqw,6px)] before:top-1/2 before:h-[clamp(12px,5cqw,22px)] before:-translate-y-1/2 before:border-l before:border-white/35 before:content-['']",
         disabled ? "cursor-not-allowed opacity-55" : "hover:bg-white/15 hover:text-white",
         recording && "text-red-500 hover:text-red-400"
       )}
