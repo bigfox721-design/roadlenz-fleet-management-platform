@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { localizeApplicationDocument } from "@/i18n/localizeDocument";
 
 export const PREFERENCES_STORAGE_KEY = "roadlenz-demo-preferences-v1";
 export const preferenceDefaults = {
@@ -82,6 +83,8 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     if (typeof document !== "undefined" && typeof window !== "undefined") applyTheme(loaded.theme);
     return loaded;
   });
+
+  useEffect(() => localizeApplicationDocument(preferences.language), [preferences.language]);
 
   useEffect(() => {
     applyTheme(preferences.theme);
