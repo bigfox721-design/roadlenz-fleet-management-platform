@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   Bell,
+  Building2,
   ChevronDown,
   ClipboardList,
   LayoutDashboard,
@@ -10,6 +11,7 @@ import {
   PlayCircle,
   Radio,
   Search,
+  ServerCog,
   Settings,
   Truck,
   User,
@@ -238,6 +240,40 @@ function MoreSections() {
   </div>;
 }
 
+const MORE_SECTION_META = [
+  { subtitle: "Manage companies, vehicles and users", icon: Building2 },
+  { subtitle: "Access platform and workspace tools", icon: ServerCog },
+];
+
+function MoreMegaMenu() {
+  return <div className="max-h-[min(78dvh,680px)] overflow-y-auto px-4 py-3 sm:px-5" aria-label="More navigation sections">
+    {MORE_SECTIONS.map((section, index) => {
+      const meta = MORE_SECTION_META[index];
+      const CategoryIcon = meta.icon;
+      return <section key={section.title} className={cn(index > 0 && "mt-3 border-t border-navy-200 pt-3")}>
+        <div className="mb-2.5 flex items-center gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-blue-100 bg-blue-50 text-electric-700"><CategoryIcon className="size-5" strokeWidth={2}/></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold leading-5 text-navy-900">{section.title}</span>
+            <span className="block text-xs leading-4 text-navy-500">{meta.subtitle}</span>
+          </span>
+          <ChevronDown className="size-4 shrink-0 rotate-180 text-electric-700" aria-hidden="true"/>
+        </div>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-0.5" role="region" aria-label={section.title}>
+          {section.items.map((entry) => {
+            const Icon = entry.icon;
+            return <DropdownMenuItem key={entry.id} asChild className="min-h-8 rounded-md p-0 focus:bg-blue-50 data-[highlighted]:bg-blue-50">
+              <NavLink to={entry.path} className={({ isActive }) => cn("flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-xs text-navy-800 outline-none transition-colors", isActive && "bg-blue-50 font-medium text-electric-800")}>
+                <Icon className="size-4 shrink-0 text-electric-700" strokeWidth={1.9}/><span className="min-w-0 truncate">{entry.label}</span>
+              </NavLink>
+            </DropdownMenuItem>;
+          })}
+        </div>
+      </section>;
+    })}
+  </div>;
+}
+
 export function TopNav() {
   return (
     <header className="flex h-[52px] shrink-0 items-center gap-3 overflow-hidden bg-navy-900 px-3 text-white 2xl:gap-5 2xl:px-4">
@@ -279,8 +315,8 @@ export function TopNav() {
               <ChevronDown className="!size-3.5" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" sideOffset={8} className="w-[min(280px,calc(100vw-24px))] max-h-[70dvh] overflow-y-auto rounded-md border-navy-200 p-1 shadow-md shadow-navy-950/10">
-            <MoreSections />
+          <DropdownMenuContent align="end" sideOffset={6} className="w-[min(720px,calc(100vw-24px))] overflow-hidden rounded-xl border border-navy-200 bg-white p-0 shadow-xl shadow-navy-950/15">
+            <MoreMegaMenu />
           </DropdownMenuContent>
         </DropdownMenu>
       </nav>
