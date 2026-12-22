@@ -77,7 +77,7 @@ export function VehiclePopup({
 }: VehiclePopupProps) {
   return (
     <div
-      className="pointer-events-auto relative flex w-[min(390px,calc(100cqw-24px))] min-w-0 flex-col overflow-hidden rounded-md border border-navy-200 bg-white shadow-[0_5px_16px_-6px_rgba(11,31,58,0.28)]"
+      className="pointer-events-auto relative flex w-[min(370px,calc(100cqw-24px))] min-w-0 flex-col overflow-hidden rounded-md border border-navy-200 bg-white shadow-[0_5px_16px_-6px_rgba(11,31,58,0.28)]"
       role="dialog"
       aria-label={`Vehicle information for ${v.plate}`}
     >
@@ -152,32 +152,36 @@ export function VehiclePopup({
 
       {/* Existing vehicle actions */}
       <div className="flex items-center gap-1 px-1.5 py-1.5">
-        <Button size="sm" onClick={onLiveVideo} className="h-8 min-w-0 flex-1 [flex-shrink:1] gap-1 whitespace-normal px-1 text-center text-[9px] leading-tight">
-          <Video className="size-3 shrink-0" /> Live Video
+        <Button size="icon" aria-label="Live Video" title="Live Video" onClick={onLiveVideo} className="size-7 shrink-0 p-0">
+          <Video className="size-4" />
         </Button>
-        <Button size="sm" variant="secondary" onClick={onPlayback} className="h-8 min-w-0 flex-1 [flex-shrink:1] gap-1 whitespace-normal px-1 text-center text-[9px] leading-tight">
-          <PlayCircle className="size-3 shrink-0" /> Playback
+        <Button size="icon" variant="secondary" aria-label="Playback" title="Playback" onClick={onPlayback} className="size-7 shrink-0 p-0">
+          <PlayCircle className="size-4" />
         </Button>
         <Button
-          size="sm"
+          size="icon"
           variant={trackOn ? "default" : "outline"}
           onClick={onToggleTrack}
+          aria-label={trackOn ? "Stop tracking vehicle" : "Track Vehicle"}
+          title={trackOn ? "Stop tracking vehicle" : "Track Vehicle"}
           aria-pressed={trackOn}
-          className="h-8 min-w-0 flex-1 [flex-shrink:1] gap-1 whitespace-normal px-1 text-center text-[9px] leading-tight"
+          className="size-7 shrink-0 p-0"
         >
-          <Crosshair className="size-3 shrink-0" /> {trackOn ? "Tracking" : "Track Vehicle"}
+          <Crosshair className="size-4" />
         </Button>
         <Button
-          size="sm"
+          size="icon"
           variant={historyOn ? "default" : "outline"}
           onClick={onToggleHistory}
+          aria-label="Location history"
+          title="Location history"
           aria-pressed={historyOn}
-          className="h-8 min-w-0 flex-1 [flex-shrink:1] gap-1 whitespace-normal px-1 text-center text-[9px] leading-tight"
+          className="size-7 shrink-0 p-0"
         >
-          <History className="size-3 shrink-0" /> Location
+          <History className="size-4" />
         </Button>
-        <Button size="sm" variant="secondary" onClick={onSendCommand} className="h-8 min-w-0 flex-1 [flex-shrink:1] gap-1 whitespace-normal px-1 text-center text-[9px] leading-tight">
-          <Send className="size-3 shrink-0" /> Command
+        <Button size="icon" variant="secondary" aria-label="Send Command" title="Send Command" onClick={onSendCommand} className="size-7 shrink-0 p-0">
+          <Send className="size-4" />
         </Button>
       </div>
 
