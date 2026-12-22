@@ -22,10 +22,12 @@ import {
   StatusDoughnut,
 } from "@/components/dashboard/DashboardWidgets";
 import { STATUS_META } from "@/lib/status";
+import { usePreferences } from "@/context/PreferencesContext";
 
 export default function DashboardPage() {
   const { vehicles, counts, selectedPlate, selectVehicle, lastUpdated, setStatusFilter, setCompanyFilter } = useFleet();
   const navigate = useNavigate();
+  const { preferences } = usePreferences();
 
   const [range, setRange] = useState<string>("Today");
   const [trendRange, setTrendRange] = useState<TrendRange>("1H");
@@ -63,7 +65,7 @@ export default function DashboardPage() {
 
   return (
     <div className="flex h-full flex-col overflow-y-auto scroll-thin">
-      <div className="mx-auto w-full max-w-[1440px] space-y-3 px-4 py-3">
+      <div className={`mx-auto w-full max-w-[1440px] px-4 py-3 ${preferences.compactDashboard ? "space-y-2" : "space-y-3"}`}>
         {/* Heading + controls */}
         <PageHeader
           breadcrumb="Overview / Dashboard"
@@ -91,8 +93,8 @@ export default function DashboardPage() {
           }
         />
 
-        {/* A. KPI cards */}
-        <div className="grid grid-cols-6 gap-3">
+        {/* A. Fleet summary cards */}
+        {preferences.showFleetSummary && <div className={`grid grid-cols-6 ${preferences.compactDashboard ? "gap-2" : "gap-3"}`}>
           {kpis.map((k) => (
             <KpiCard
               key={k.key}
@@ -105,7 +107,7 @@ export default function DashboardPage() {
               onClick={() => toggleKpi(k.key)}
             />
           ))}
-        </div>
+        </div>}
 
         {/* Filtered records (driven by KPI cards) */}
         {kpiFilter && (
@@ -120,7 +122,7 @@ export default function DashboardPage() {
         )}
 
         {/* B, C, D */}
-        <div className="grid grid-cols-12 gap-3">
+        <div className={`grid grid-cols-12 ${preferences.compactDashboard ? "gap-2" : "gap-3"}`}>
           <DashboardPanel
             title="Vehicle Status Distribution"
             description={`${counts.total} vehicles · click a segment to filter`}
@@ -143,17 +145,17 @@ export default function DashboardPage() {
             </div>
           </DashboardPanel>
 
-          <DashboardPanel
+          {preferences.showRecentActivity && <DashboardPanel
             title="Recent Alarms"
             description="Latest alarm events across the fleet"
             className="col-span-12 xl:col-span-4"
           >
             <RecentAlarms onRowClick={(plate) => { selectVehicle(plate, { fly: true }); navigate("/live-fleet"); }} />
-          </DashboardPanel>
+          </DashboardPanel>}
         </div>
 
         {/* E, F */}
-        <div className="grid grid-cols-12 gap-3">
+        <div className={`grid grid-cols-12 ${preferences.compactDashboard ? "gap-2" : "gap-3"}`}>
           <DashboardPanel
             title="Vehicle Movement Analytics"
             description="Fleet totals · last 7 days"

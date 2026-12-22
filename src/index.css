@@ -348,3 +348,156 @@
   background: #fff;
   box-shadow: 0 4px 14px rgba(11, 31, 58, 0.16);
 }
+
+/* Application-wide ROADLENZ dark theme. The existing navy/electric tokens remain
+   the single styling system; only their light surfaces and semantic text adapt. */
+html[data-roadlenz-theme="dark"] {
+  color-scheme: dark;
+  --color-page: #091322;
+  --color-navy-50: #111b2b;
+  --color-navy-100: #1b273a;
+  --color-navy-200: #334155;
+  --color-navy-300: #475569;
+  --color-navy-400: #64748b;
+  --color-navy-500: #9aa8bb;
+  --color-navy-600: #b8c4d4;
+  --color-navy-700: #d2dae5;
+  --color-navy-800: #e5eaf1;
+  --color-electric-50: #132746;
+  --color-electric-100: #1b345a;
+  --color-electric-300: #7eabff;
+  --color-electric-400: #83adff;
+}
+
+html[data-roadlenz-theme="dark"] body {
+  background-color: #091322;
+  color: #e5eaf1;
+}
+
+html[data-roadlenz-theme="dark"] .bg-white,
+html[data-roadlenz-theme="dark"] [class*="bg-white/"],
+html[data-roadlenz-theme="dark"] .bg-page,
+html[data-roadlenz-theme="dark"] [class~="bg-[#f4f7fc]"],
+html[data-roadlenz-theme="dark"] [class~="bg-[#f0f4fa]"],
+html[data-roadlenz-theme="dark"] [class~="bg-[#f2f5fa]"],
+html[data-roadlenz-theme="dark"] [class~="bg-[#f6f8fc]"],
+html[data-roadlenz-theme="dark"] [class~="bg-[#f7f9fc]"],
+html[data-roadlenz-theme="dark"] [class~="bg-[#f8faff]"],
+html[data-roadlenz-theme="dark"] [class~="bg-[#e8ecf1]"] {
+  background-color: #111c2d !important;
+}
+html[data-roadlenz-theme="dark"] button.bg-white,
+html[data-roadlenz-theme="dark"] a.bg-white {
+  background-color: #111c2d !important;
+}
+
+html[data-roadlenz-theme="dark"] [class*="bg-slate-50"],
+html[data-roadlenz-theme="dark"] [class*="bg-slate-100"],
+html[data-roadlenz-theme="dark"] [class*="bg-slate-200"],
+html[data-roadlenz-theme="dark"] [class*="bg-indigo-50"],
+html[data-roadlenz-theme="dark"] [class*="bg-sky-50"],
+html[data-roadlenz-theme="dark"] [class*="bg-gray-50"],
+html[data-roadlenz-theme="dark"] [class*="bg-blue-50"],
+html[data-roadlenz-theme="dark"] [class*="bg-electric-50"],
+html[data-roadlenz-theme="dark"] [class*="bg-emerald-50"],
+html[data-roadlenz-theme="dark"] [class*="bg-green-50"],
+html[data-roadlenz-theme="dark"] [class*="bg-amber-50"],
+html[data-roadlenz-theme="dark"] [class*="bg-orange-50"],
+html[data-roadlenz-theme="dark"] [class*="bg-rose-50"],
+html[data-roadlenz-theme="dark"] [class*="bg-red-50"],
+html[data-roadlenz-theme="dark"] [class*="bg-teal-50"] {
+  background-color: #18263a !important;
+}
+
+html[data-roadlenz-theme="dark"] [class*="bg-blue-100"],
+html[data-roadlenz-theme="dark"] [class*="bg-electric-100"],
+html[data-roadlenz-theme="dark"] [class*="bg-emerald-100"],
+html[data-roadlenz-theme="dark"] [class*="bg-green-100"],
+html[data-roadlenz-theme="dark"] [class*="bg-amber-100"],
+html[data-roadlenz-theme="dark"] [class*="bg-rose-100"],
+html[data-roadlenz-theme="dark"] [class*="bg-red-100"],
+html[data-roadlenz-theme="dark"] [class*="bg-teal-100"] {
+  background-color: #20334c !important;
+}
+
+html[data-roadlenz-theme="dark"] .text-navy-950,
+html[data-roadlenz-theme="dark"] .text-navy-900,
+html[data-roadlenz-theme="dark"] .text-navy-800,
+html[data-roadlenz-theme="dark"] .text-navy-700,
+html[data-roadlenz-theme="dark"] .text-navy-600,
+html[data-roadlenz-theme="dark"] .text-slate-900,
+html[data-roadlenz-theme="dark"] .text-gray-900 {
+  color: #e5eaf1 !important;
+}
+html[data-roadlenz-theme="dark"] .text-navy-500,
+html[data-roadlenz-theme="dark"] .text-navy-400,
+html[data-roadlenz-theme="dark"] .text-navy-300,
+html[data-roadlenz-theme="dark"] .text-navy-200,
+html[data-roadlenz-theme="dark"] .text-slate-800,
+html[data-roadlenz-theme="dark"] .text-slate-700,
+html[data-roadlenz-theme="dark"] .text-slate-600,
+html[data-roadlenz-theme="dark"] .text-slate-500,
+html[data-roadlenz-theme="dark"] .text-slate-400,
+html[data-roadlenz-theme="dark"] .text-gray-700,
+html[data-roadlenz-theme="dark"] .text-gray-600,
+html[data-roadlenz-theme="dark"] .text-gray-500,
+html[data-roadlenz-theme="dark"] .text-gray-400 {
+  color: #aab7c9 !important;
+}
+
+html[data-roadlenz-theme="dark"] .text-indigo-700,
+html[data-roadlenz-theme="dark"] .text-sky-700,
+html[data-roadlenz-theme="dark"] [class~="text-[#0b1f3a]"],
+html[data-roadlenz-theme="dark"] .text-blue-900,
+html[data-roadlenz-theme="dark"] .text-blue-800,
+html[data-roadlenz-theme="dark"] .text-blue-700,
+html[data-roadlenz-theme="dark"] .text-electric-800,
+html[data-roadlenz-theme="dark"] .text-electric-700 {
+  color: #91b8ff !important;
+}
+html[data-roadlenz-theme="dark"] .text-amber-950,
+html[data-roadlenz-theme="dark"] .text-amber-900,
+html[data-roadlenz-theme="dark"] .text-amber-800,
+html[data-roadlenz-theme="dark"] .text-amber-700,
+html[data-roadlenz-theme="dark"] .text-orange-800,
+html[data-roadlenz-theme="dark"] .text-rose-800,
+html[data-roadlenz-theme="dark"] .text-rose-700,
+html[data-roadlenz-theme="dark"] .text-red-800,
+html[data-roadlenz-theme="dark"] .text-red-700,
+html[data-roadlenz-theme="dark"] .text-emerald-800,
+html[data-roadlenz-theme="dark"] .text-emerald-700,
+html[data-roadlenz-theme="dark"] .text-green-800,
+html[data-roadlenz-theme="dark"] .text-green-700,
+html[data-roadlenz-theme="dark"] .text-teal-800,
+html[data-roadlenz-theme="dark"] .text-teal-700 {
+  color: #a8d5c2 !important;
+}
+
+html[data-roadlenz-theme="dark"] [class*="border-slate-100"],
+html[data-roadlenz-theme="dark"] [class*="border-slate-200"],
+html[data-roadlenz-theme="dark"] [class*="border-gray-100"],
+html[data-roadlenz-theme="dark"] [class*="border-gray-200"] {
+  border-color: #334155 !important;
+}
+html[data-roadlenz-theme="dark"] input,
+html[data-roadlenz-theme="dark"] select,
+html[data-roadlenz-theme="dark"] textarea {
+  color-scheme: dark;
+}
+html[data-roadlenz-theme="dark"] .recharts-default-tooltip {
+  background-color: #111c2d !important;
+  border-color: #334155 !important;
+  color: #e5eaf1 !important;
+}
+html[data-roadlenz-theme="dark"] .leaflet-popup-content-wrapper,
+html[data-roadlenz-theme="dark"] .leaflet-popup-tip {
+  background-color: #111c2d;
+  color: #e5eaf1;
+}
+html[data-roadlenz-theme="dark"] .leaflet-control-attribution {
+  background: rgba(17, 28, 45, 0.9) !important;
+  color: #b8c4d4 !important;
+}
+html[data-roadlenz-theme="dark"] .leaflet-control-attribution a {
+  color: #91b8ff !important;
+}

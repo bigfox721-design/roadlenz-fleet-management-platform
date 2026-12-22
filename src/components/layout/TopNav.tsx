@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   Bell,
   Building2,
@@ -20,6 +20,7 @@ import {
   Settings2,
 } from "lucide-react";
 import { useFleet } from "@/context/FleetContext";
+import { usePreferences } from "@/context/PreferencesContext";
 import { ALARM_EVENTS } from "@/data/fleetData";
 import { MORE_MENU_GROUPS } from "@/data/moreNavigation";
 import { filterVehicles } from "@/lib/fleet";
@@ -135,7 +136,9 @@ function VehicleSearch() {
 
 function NotificationsMenu() {
   const [unread, setUnread] = useState(2);
-  const items = ALARM_EVENTS.slice(0, 4);
+  const { preferences } = usePreferences();
+  const items = ALARM_EVENTS.filter((event) => !preferences.criticalOnly || event.priority === "High").slice(0, 4);
+  if (!preferences.inAppAlerts) return null;
   return (
     <DropdownMenu onOpenChange={(open) => open && setUnread(0)}>
       <DropdownMenuTrigger asChild>
@@ -150,6 +153,8 @@ function NotificationsMenu() {
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-80">
         <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+        <div className="px-2 pb-1 text-[10px] text-navy-500">Email alerts preference: {preferences.emailAlerts ? "On" : "Off"} · email delivery is not connected.</div>
+        {items.length === 0 && <div className="px-2 py-3 text-xs text-navy-500">No high-priority demo alerts are available.</div>}
         {items.map((a) => (
           <DropdownMenuItem key={a.id} className="items-start py-2" onSelect={() => undefined}>
             <span
@@ -180,11 +185,12 @@ function NotificationsMenu() {
 }
 
 function ProfileMenu() {
-  const navigate = useNavigate();
+  const location = useLocation();
+  const accountRouteActive = ["/profile", "/preferences", "/system-status"].includes(location.pathname);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button type="button" className="flex h-8 items-center gap-2 rounded-md px-1.5 text-left hover:bg-white/10" aria-label="Profile menu">
+        <button type="button" className={cn("flex h-8 items-center gap-2 rounded-md px-1.5 text-left hover:bg-white/10", accountRouteActive && "bg-white/10")} aria-label="Profile menu" aria-current={accountRouteActive ? "page" : undefined}>
           <span className="flex size-6 items-center justify-center rounded-full bg-electric-500 text-xs font-bold text-white">AK</span>
           <span className="hidden leading-tight xl:block">
             <span className="block text-xs font-medium text-white">Arun Kumar</span>
@@ -197,14 +203,14 @@ function ProfileMenu() {
         <DropdownMenuLabel>Arun Kumar · Fleet Manager</DropdownMenuLabel>
         <div className="px-2 pb-2 text-xs text-navy-500">RoadLenz Logistics · Chennai Region</div>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => navigate("/operations")}>
-          <User className="size-3.5 text-navy-500" /> My profile
+        <DropdownMenuItem asChild>
+          <NavLink to="/profile" className={({isActive})=>cn(isActive&&"bg-navy-50 font-medium text-electric-700")}><User className="size-3.5 text-navy-500" /> My Profile</NavLink>
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => navigate("/server")}>
-          <Radio className="size-3.5 text-navy-500" /> System status
+        <DropdownMenuItem asChild>
+          <NavLink to="/preferences" className={({isActive})=>cn(isActive&&"bg-navy-50 font-medium text-electric-700")}><Settings className="size-3.5 text-navy-500" /> Preferences</NavLink>
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => navigate("/operations")}>
-          <Settings className="size-3.5 text-navy-500" /> Preferences
+        <DropdownMenuItem asChild>
+          <NavLink to="/system-status" className={({isActive})=>cn(isActive&&"bg-navy-50 font-medium text-electric-700")}><Radio className="size-3.5 text-navy-500" /> System Status</NavLink>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem>

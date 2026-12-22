@@ -1,4 +1,5 @@
 import type { Vehicle } from "@/types/fleet";
+import { fmtLocalDate, fmtLocalTime } from "@/lib/format";
 import { hashString, mulberry32 } from "./sim";
 import { SIM_NOW_MS } from "./vehicles";
 import { CAMERA_LABELS, videoProfile, type CameraId } from "./videoCameras";
@@ -196,9 +197,7 @@ export function fromInputs(date: string, time: string): number {
 
 /** 24-hour clock with seconds, as used by the transport readout. */
 export function fmtClockOfDay(ms: number): string {
-  const d = new Date(ms);
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  return fmtLocalTime(new Date(ms), true);
 }
 
 /** `H:MM:SS` duration, matching the transport's elapsed / total readout. */
@@ -212,9 +211,7 @@ export function fmtDuration(ms: number): string {
 }
 
 export function fmtShortDate(ms: number): string {
-  const d = new Date(ms);
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
+  return fmtLocalDate(new Date(ms));
 }
 
 /* ------------------------------------------------------------------ */

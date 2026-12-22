@@ -6,6 +6,7 @@ import { DEMO_REPORT_RECORDS, DEMO_REPORT_VEHICLES, createDemoReportRecords } fr
 import { SIM_NOW_MS } from "@/data/vehicles";
 import { cn } from "@/utils/cn";
 import { BackButton } from "@/components/common/BackButton";
+import { fmtDateTime } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 
 type CategoryId = "gps" | "driving" | "alarms" | "video" | "ai" | "fuel" | "passenger" | "school" | "device";
@@ -280,7 +281,7 @@ export default function ReportsPage() {
   const runDownload = (report: Report, plates: string[], from: string, to: string, format: ExportFormat, filters: ReportFilters = activeReportFilters) => {
     const rows = getReportRows(report, plates, from, to, filters);
     if (!rows.rows.length) throw new Error("No demo records match this report, vehicle scope and date range.");
-    const generatedAt = new Date().toLocaleString();
+    const generatedAt = fmtDateTime(new Date().toISOString());
     exportReport(report, rows, { vehicles: plates, start: from, end: to, generatedAt }, format);
     return { rows: rows.rows.length, generatedAt };
   };
@@ -297,11 +298,11 @@ export default function ReportsPage() {
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to generate this demo report."); }
     finally { setBusy(false); }
   };
-  const showPreview = (report: Report, plates = selectedVehicles, from = chosenRange[0], to = chosenRange[1], generatedAt = new Date().toLocaleString(), filters: ReportFilters = activeReportFilters) => setPreview({ report, vehicles: plates, start: from, end: to, generatedAt, filters });
+  const showPreview = (report: Report, plates = selectedVehicles, from = chosenRange[0], to = chosenRange[1], generatedAt = fmtDateTime(new Date().toISOString()), filters: ReportFilters = activeReportFilters) => setPreview({ report, vehicles: plates, start: from, end: to, generatedAt, filters });
   const makeSchedule = (report: Report, schedule?: Schedule) => setScheduleDraft(schedule ? { ...schedule } : { id: `${Date.now()}`, reportId: report.id, vehicles: [...selectedVehicles], start: chosenRange[0], end: chosenRange[1], cadence: "Weekly", format: "CSV", enabled: true });
   const saveSchedule = () => {
     if (!scheduleDraft || !scheduleDraft.start || !scheduleDraft.end || scheduleDraft.start > scheduleDraft.end) { setError("Choose a valid date range for this schedule."); return; }
-    const saved = { ...scheduleDraft, updated: new Date().toLocaleString() };
+    const saved = { ...scheduleDraft, updated: fmtDateTime(new Date().toISOString()) };
     setSchedules(current => current.some(item => item.id === saved.id) ? current.map(item => item.id === saved.id ? saved : item) : [saved, ...current]);
     setScheduleDraft(null); setFeedback(`${REPORTS.find(report => report.id === saved.reportId)?.name ?? "Report"} schedule saved locally for UI testing.`); setError("");
   };

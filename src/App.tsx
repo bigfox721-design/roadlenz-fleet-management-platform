@@ -2,6 +2,7 @@ import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import { FleetProvider } from "@/context/FleetContext";
 import { FleetAdminProvider } from "@/context/FleetAdminContext";
 import { AdministrationProvider } from "@/context/AdministrationContext";
+import { PreferencesProvider } from "@/context/PreferencesContext";
 import { AppLayout } from "@/components/layout/AppLayout";
 import DashboardPage from "@/pages/DashboardPage";
 import LiveFleetPage from "@/pages/LiveFleetPage";
@@ -14,12 +15,14 @@ import PlaybackPage from "@/pages/PlaybackPage";
 import { FleetAdminPage } from "@/pages/FleetAdminPage";
 import { AdministrationPage } from "@/pages/AdministrationPage";
 import { MoreAdminPage } from "@/pages/MoreAdminPage";
+import { PreferencesPage, ProfilePage, SystemStatusPage } from "@/pages/AccountPages";
 import { AlertsPage } from "@/pages/DemoModulePages";
 import { MORE_PAGE_ITEMS } from "@/data/moreNavigation";
 
 /** HashRouter keeps every route working on static hosts without rewrites. */
 export default function App() {
   return (
+    <PreferencesProvider>
     <FleetProvider>
       <FleetAdminProvider>
         <AdministrationProvider>
@@ -33,6 +36,9 @@ export default function App() {
                 <Route path="/video-monitor" element={<VideoMonitorPage />} />
                 <Route path="/playback" element={<PlaybackPage />} />
                 <Route path="/reports" element={<ReportsPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
+                <Route path="/preferences" element={<PreferencesPage />} />
+                <Route path="/system-status" element={<SystemStatusPage />} />
                 <Route path="/operations" element={<OperationsPage />} />
                 <Route path="/operations/:module" element={<OperationsPage />} />
                 <Route path="/administration" element={<Navigate to="/administration/users" replace />} />
@@ -57,5 +63,6 @@ export default function App() {
         </AdministrationProvider>
       </FleetAdminProvider>
     </FleetProvider>
+    </PreferencesProvider>
   );
 }

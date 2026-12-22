@@ -6,6 +6,7 @@ import { filterVehicles } from "@/lib/fleet";
 import { STATUS_META } from "@/lib/status";
 import type { CompanyName, StatusFilter, Vehicle } from "@/types/fleet";
 import { cn } from "@/utils/cn";
+import { fmtLocalTime } from "@/lib/format";
 import { BackButton } from "@/components/common/BackButton";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -89,9 +90,9 @@ export function VehicleSidebar() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-1.5 text-[10px] font-medium text-navy-500" title={`Feed updated ${lastUpdated.toLocaleTimeString()}`}>
+          <div className="flex items-center gap-1.5 text-[10px] font-medium text-navy-500" title={`Feed updated ${fmtLocalTime(lastUpdated, true)}`}>
             <RefreshCw className="size-3 text-st-online" />
-            <span className="tabular-nums">{lastUpdated.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>
+            <span className="tabular-nums">{fmtLocalTime(lastUpdated, true)}</span>
           </div>
         </div>
 
