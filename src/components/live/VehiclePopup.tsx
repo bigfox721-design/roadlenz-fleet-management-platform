@@ -44,10 +44,10 @@ export interface VehiclePopupProps {
 
 function MetaCell({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
   return (
-    <div className="grid min-w-0 grid-cols-[6.25rem_minmax(0,1fr)] items-start gap-x-3 py-1 text-xs leading-[1.25rem]">
-      <span className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-navy-500">
-        <Icon aria-hidden="true" className="size-3.5 shrink-0" />
-        <span>{label}</span>
+    <div className="grid min-w-0 grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-center gap-x-1.5 py-1 text-[11px] leading-4">
+      <span className="flex min-w-0 items-center gap-1 whitespace-nowrap text-navy-500">
+        <Icon aria-hidden="true" className="size-3 shrink-0" />
+        <span className="truncate">{label}</span>
       </span>
       <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] font-medium tabular-nums text-navy-800">{children}</span>
     </div>
@@ -56,12 +56,10 @@ function MetaCell({ icon: Icon, label, children }: { icon: LucideIcon; label: st
 
 function StatCell({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
   return (
-    <div className="min-w-0 px-2.5 py-1.5">
-      <div className="flex items-center gap-1 text-[10px] font-medium text-navy-500">
-        <Icon className="size-3 shrink-0" />
-        <span className="truncate">{label}</span>
-      </div>
-      <div className="mt-0.5 truncate text-xs font-semibold text-navy-900">{children}</div>
+    <div className="flex min-w-0 items-center gap-1.5 px-2 py-1.5">
+      <Icon aria-hidden="true" className="size-3 shrink-0 text-navy-500" />
+      <span className="min-w-0 truncate text-[10px] font-medium text-navy-500">{label}</span>
+      <span className="ml-auto min-w-0 whitespace-normal text-right [overflow-wrap:anywhere] text-[11px] font-semibold text-navy-900">{children}</span>
     </div>
   );
 }
@@ -79,24 +77,23 @@ export function VehiclePopup({
 }: VehiclePopupProps) {
   return (
     <div
-      className="pointer-events-auto relative flex w-[min(420px,calc(100cqw-24px))] min-w-0 max-h-[calc(100dvh-32px)] flex-col overflow-y-auto rounded-md border border-navy-200 bg-white shadow-[0_12px_28px_-12px_rgba(11,31,58,0.45)]"
+      className="pointer-events-auto relative flex w-[min(390px,calc(100cqw-24px))] min-w-0 flex-col overflow-hidden rounded-md border border-navy-200 bg-white shadow-[0_5px_16px_-6px_rgba(11,31,58,0.28)]"
       role="dialog"
       aria-label={`Vehicle information for ${v.plate}`}
     >
       {/* Header: image · registration · status · close */}
-      <div className="flex items-start gap-3 p-3 pb-2">
-        <div className="h-[62px] w-[96px] shrink-0 overflow-hidden rounded border border-navy-200 bg-navy-50">
+      <div className="flex items-center gap-2 px-3 py-2">
+        <div className="h-10 w-14 shrink-0 overflow-hidden rounded border border-navy-200 bg-navy-50">
           <TruckThumbnail className="size-full" />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="min-w-0 break-words text-base font-bold leading-5 tracking-tight text-navy-900">{v.plate}</span>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="min-w-0 truncate text-sm font-bold leading-5 tracking-tight text-navy-900">{v.plate}</span>
             <StatusBadge status={v.status} />
           </div>
-          <p className="mt-0.5 truncate text-xs text-navy-800">
-            {v.type} · {v.company}
+          <p className="truncate text-[10px] leading-4 text-navy-800">
+            {v.type} · {v.company} · Driver: {v.driver}
           </p>
-          <p className="truncate text-xs text-navy-700">Driver: {v.driver}</p>
         </div>
         <button
           type="button"
@@ -110,7 +107,7 @@ export function VehiclePopup({
       </div>
 
       {/* Location · GPS time · speed · heading */}
-      <div className="grid grid-cols-1 gap-x-4 px-3 pb-2">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-0 px-3 pb-2">
         <MetaCell icon={Truck} label="Type">{v.type}</MetaCell>
         <MetaCell icon={MapPin} label="Location">{v.location}, Chennai</MetaCell>
         <MetaCell icon={Clock} label="Fix Time">{fmtDateTime(v.gpsTime)}</MetaCell>
@@ -120,7 +117,7 @@ export function VehiclePopup({
       </div>
 
       {/* Ignition · satellites · GSM · fuel */}
-      <div className="grid grid-cols-4 divide-x divide-navy-100 border-y border-navy-100 bg-navy-50/40">
+      <div className="grid grid-cols-2 divide-x divide-y divide-navy-100 border-y border-navy-100 bg-navy-50/40">
         <StatCell icon={Power} label="Ignition">
           <span className={v.ignition ? "text-green-700" : "text-navy-500"}>{v.ignition ? "ON" : "OFF"}</span>
         </StatCell>
@@ -154,33 +151,33 @@ export function VehiclePopup({
       </div>
 
       {/* Existing vehicle actions */}
-      <div className="flex items-center gap-1 p-2">
-        <Button size="sm" onClick={onLiveVideo} className="px-2">
-          <Video /> Live Video
+      <div className="flex items-center gap-1 px-1.5 py-1.5">
+        <Button size="sm" onClick={onLiveVideo} className="h-8 min-w-0 flex-1 [flex-shrink:1] gap-1 whitespace-normal px-1 text-center text-[9px] leading-tight">
+          <Video className="size-3 shrink-0" /> Live Video
         </Button>
-        <Button size="sm" variant="secondary" onClick={onPlayback} className="px-2">
-          <PlayCircle /> Playback
+        <Button size="sm" variant="secondary" onClick={onPlayback} className="h-8 min-w-0 flex-1 [flex-shrink:1] gap-1 whitespace-normal px-1 text-center text-[9px] leading-tight">
+          <PlayCircle className="size-3 shrink-0" /> Playback
         </Button>
         <Button
           size="sm"
           variant={trackOn ? "default" : "outline"}
           onClick={onToggleTrack}
           aria-pressed={trackOn}
-          className="px-2"
+          className="h-8 min-w-0 flex-1 [flex-shrink:1] gap-1 whitespace-normal px-1 text-center text-[9px] leading-tight"
         >
-          <Crosshair /> {trackOn ? "Tracking" : "Track Vehicle"}
+          <Crosshair className="size-3 shrink-0" /> {trackOn ? "Tracking" : "Track Vehicle"}
         </Button>
         <Button
           size="sm"
           variant={historyOn ? "default" : "outline"}
           onClick={onToggleHistory}
           aria-pressed={historyOn}
-          className="px-2"
+          className="h-8 min-w-0 flex-1 [flex-shrink:1] gap-1 whitespace-normal px-1 text-center text-[9px] leading-tight"
         >
-          <History /> Location History
+          <History className="size-3 shrink-0" /> Location
         </Button>
-        <Button size="sm" variant="secondary" onClick={onSendCommand} className="px-2">
-          <Send /> Send Command
+        <Button size="sm" variant="secondary" onClick={onSendCommand} className="h-8 min-w-0 flex-1 [flex-shrink:1] gap-1 whitespace-normal px-1 text-center text-[9px] leading-tight">
+          <Send className="size-3 shrink-0" /> Command
         </Button>
       </div>
 
