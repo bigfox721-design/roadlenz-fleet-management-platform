@@ -173,6 +173,18 @@ export function VideoPanel({
     }
   };
 
+  const fullscreenControl = (
+    <button
+      type="button"
+      onClick={(event) => { event.stopPropagation(); void toggleFullscreen(); }}
+      aria-label={fullscreen || fallbackFullscreen ? "Exit camera fullscreen" : "Expand camera fullscreen"}
+      title={fullscreen || fallbackFullscreen ? "Exit fullscreen (Escape)" : "Expand this camera"}
+      className="flex size-5 shrink-0 items-center justify-center rounded text-navy-200 transition-colors hover:bg-white/15 hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-electric-400"
+    >
+      {fullscreen || fallbackFullscreen ? <Minimize2 className="size-3" /> : <Maximize2 className="size-3" />}
+    </button>
+  );
+
   return (
     <div
       ref={panelRef}
@@ -190,44 +202,32 @@ export function VideoPanel({
         isActive ? "border-electric-400 ring-1 ring-electric-400/50" : "border-[#2a4a72]"
       )}
     >
-      <div className={cn("flex shrink-0 items-center gap-1.5 border-b border-white/10 bg-[#122744] px-2", dense ? "h-[17px]" : "h-[24px]")}>
-        {assigned ? (
-          <>
-            <span className="truncate text-xs font-semibold text-white">{assigned.plate}</span>
-            {!dense && <span className="text-xs text-navy-300">•</span>}
-            <span className={cn("truncate", dense ? "text-xs text-navy-300" : "text-xs text-navy-200")}>
-              {assigned.channel}{!dense && channel ? ` – ${channel.label}` : ""}
-            </span>
-            <span
-              className={cn(
-                "ml-auto flex shrink-0 items-center gap-1 text-xs font-medium",
-                panel.status === "playing" ? "text-green-400" : panel.status === "paused" ? "text-navy-300" : "text-orange-400"
-              )}
-              title={panel.status === "no-signal" ? panel.reason ?? "No signal" : panel.status}
-            >
-              <span className={cn("size-1.5 rounded-full", panel.status === "playing" ? "bg-green-400" : panel.status === "paused" ? "bg-navy-400" : "bg-orange-400")} />
-              {panel.status === "playing" ? "Live" : panel.status === "paused" ? "Paused" : panel.status === "connecting" || panel.status === "buffering" ? "Connecting" : panel.status === "no-signal" || panel.status === "error" ? "Offline" : "Waiting"}
-            </span>
-          </>
-        ) : (
-          <span className="truncate text-xs text-navy-400">Panel {slot} · empty</span>
-        )}
-        <button
-          type="button"
-          onClick={(event) => { event.stopPropagation(); void toggleFullscreen(); }}
-          aria-label={fullscreen || fallbackFullscreen ? "Exit camera fullscreen" : "Expand camera fullscreen"}
-          title={fullscreen || fallbackFullscreen ? "Exit fullscreen (Escape)" : "Expand this camera"}
-          className="ml-auto flex size-5 shrink-0 items-center justify-center rounded text-navy-200 transition-colors hover:bg-white/15 hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-electric-400"
-        >
-          {fullscreen || fallbackFullscreen ? <Minimize2 className="size-3" /> : <Maximize2 className="size-3" />}
-        </button>
-      </div>
+      {assigned && (
+        <div className={cn("flex shrink-0 items-center gap-1.5 border-b border-white/10 bg-[#122744] px-2", dense ? "h-[17px]" : "h-[24px]")}>
+          <span className="truncate text-xs font-semibold text-white">{assigned.plate}</span>
+          {!dense && <span className="text-xs text-navy-300">•</span>}
+          <span className={cn("truncate", dense ? "text-xs text-navy-300" : "text-xs text-navy-200")}>
+            {assigned.channel}{!dense && channel ? ` – ${channel.label}` : ""}
+          </span>
+          <span
+            className={cn(
+              "ml-auto flex shrink-0 items-center gap-1 text-xs font-medium",
+              panel.status === "playing" ? "text-green-400" : panel.status === "paused" ? "text-navy-300" : "text-orange-400"
+            )}
+            title={panel.status === "no-signal" ? panel.reason ?? "No signal" : panel.status}
+          >
+            <span className={cn("size-1.5 rounded-full", panel.status === "playing" ? "bg-green-400" : panel.status === "paused" ? "bg-navy-400" : "bg-orange-400")} />
+            {panel.status === "playing" ? "Live" : panel.status === "paused" ? "Paused" : panel.status === "connecting" || panel.status === "buffering" ? "Connecting" : panel.status === "no-signal" || panel.status === "error" ? "Offline" : "Waiting"}
+          </span>
+          {fullscreenControl}
+        </div>
+      )}
+      {!assigned && <div className="absolute right-1 top-1 z-20">{fullscreenControl}</div>}
 
       <div className="relative min-h-0 flex-1">
         {!assigned ? (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-center">
+          <div className="absolute inset-0 flex items-center justify-center">
             <Camera className={cn("text-navy-600", dense ? "size-4" : "size-7")} />
-            {!dense && <><span className="text-xs font-semibold text-navy-400">Panel {slot}</span><span className="text-xs text-navy-500">Choose a channel</span></>}
           </div>
         ) : (
           <VideoPlayer
