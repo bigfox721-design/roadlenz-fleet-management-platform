@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight, ChevronsLeft, ChevronsRight, Search, Truck, 
 import type { CompanyName, Vehicle, VehicleStatus } from "@/types/fleet";
 import { COMPANIES } from "@/data/vehicles";
 import { STATUS_META } from "@/lib/status";
+import { vehicleStatusDisplay } from "@/lib/vehicleStatusDisplay";
 import { cn } from "@/utils/cn";
 import { Input } from "@/components/ui/input";
 import { StatusBadge } from "@/components/common/StatusBadge";
@@ -30,8 +31,8 @@ function SelectedVehicleCard({ vehicle }: { vehicle: Vehicle }) {
             <span className="truncate text-[12px] font-bold text-navy-900">{vehicle.plate}</span>
             <StatusBadge status={vehicle.status} className="ml-auto h-4 gap-1 px-1 text-[10px]" />
           </div>
-          <p className="truncate text-[11px] text-navy-500">
-            {vehicle.location} · {vehicle.type}
+          <p className={cn("truncate text-[11px]", STATUS_META[vehicle.status].text)} title={vehicleStatusDisplay(vehicle)}>
+            {vehicleStatusDisplay(vehicle)}
           </p>
         </div>
       </div>
@@ -192,8 +193,8 @@ export function TrackSidebar({ vehicles, selectedPlate, onSelect, collapsed, onT
                             <span className={cn("block truncate text-[12px] font-semibold", isSelected ? "text-electric-700" : "text-navy-900")}>
                               {v.plate}
                             </span>
-                            <span className="block truncate text-[11px] text-navy-500">
-                              {v.location} · {v.type}
+                            <span className={cn("block truncate text-[11px]", STATUS_META[v.status].text)} title={vehicleStatusDisplay(v)}>
+                              {vehicleStatusDisplay(v)}
                             </span>
                           </span>
                           <span className={cn("size-1.5 shrink-0 rounded-full", STATUS_META[v.status].dot)} />

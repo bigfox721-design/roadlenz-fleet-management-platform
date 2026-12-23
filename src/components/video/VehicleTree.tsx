@@ -1,6 +1,7 @@
 import { ChevronDown, ChevronRight, Truck, VideoOff } from "lucide-react";
 import type { CompanyName, Vehicle } from "@/types/fleet";
 import { STATUS_META } from "@/lib/status";
+import { vehicleStatusDisplay } from "@/lib/vehicleStatusDisplay";
 import { CAPABILITY_META, videoProfile } from "@/data/videoCameras";
 import { cn } from "@/utils/cn";
 import { CameraChannelList } from "./CameraChannelList";
@@ -141,8 +142,8 @@ export function VehicleTree({
                           {prof.capability === "no-video" && <VideoOff className="size-3 shrink-0 text-navy-400" />}
                           {prof.capability === "offline" && <VideoOff className="size-3 shrink-0 text-slate-400" />}
                         </span>
-                        <span className="mt-px block truncate text-xs leading-4 text-navy-500">
-                          {v.location} · {v.type}
+                        <span className={cn("mt-px block truncate text-xs leading-4", STATUS_META[v.status].text)} title={vehicleStatusDisplay(v)}>
+                          {vehicleStatusDisplay(v)}
                         </span>
                       </span>
                       <span

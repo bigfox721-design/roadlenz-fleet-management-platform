@@ -4,6 +4,7 @@ import { useFleet } from "@/context/FleetContext";
 import { COMPANIES } from "@/data/vehicles";
 import { filterVehicles } from "@/lib/fleet";
 import { STATUS_META } from "@/lib/status";
+import { vehicleStatusDisplay } from "@/lib/vehicleStatusDisplay";
 import type { CompanyName, StatusFilter, Vehicle } from "@/types/fleet";
 import { cn } from "@/utils/cn";
 import { fmtLocalTime } from "@/lib/format";
@@ -37,8 +38,8 @@ function VehicleRow({ vehicle, selected, onSelect }: { vehicle: Vehicle; selecte
         <span className={cn("block truncate text-xs font-semibold tracking-wide", selected ? "text-electric-700" : "text-navy-900")}>
           {vehicle.plate}
         </span>
-        <span className="block truncate text-[10px] text-navy-500">
-          {vehicle.location} · {vehicle.type}
+        <span className={cn("block truncate text-[10px]", meta.text)} title={vehicleStatusDisplay(vehicle)}>
+          {vehicleStatusDisplay(vehicle)}
         </span>
       </span>
       <span className="flex shrink-0 flex-col items-end gap-0.5">
