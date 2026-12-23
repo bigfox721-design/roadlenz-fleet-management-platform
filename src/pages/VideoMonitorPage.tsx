@@ -39,21 +39,9 @@ export default function VideoMonitorPage() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const monitorRef = useRef<HTMLDivElement>(null);
-  const [wallFullscreen, setWallFullscreen] = useState(false);
-
-  const toggleWallFullscreen = useCallback(async () => {
-    if (document.fullscreenElement) {
-      await document.exitFullscreen();
-      return;
-    }
-    await monitorRef.current?.requestFullscreen();
-  }, []);
-
-  useEffect(() => {
-    const syncFullscreen = () => setWallFullscreen(document.fullscreenElement === monitorRef.current);
-    document.addEventListener("fullscreenchange", syncFullscreen);
-    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  const [cameraWorkspaceFullscreen, setCameraWorkspaceFullscreen] = useState(false);
+  const toggleCameraWorkspaceFullscreen = useCallback(() => {
+    setCameraWorkspaceFullscreen((active) => !active);
   }, []);
 
   /** Camera/map split remains draggable within the expanded workspace. */
@@ -194,9 +182,10 @@ export default function VideoMonitorPage() {
   const showMap = mode !== "camera";
 
   return (
-    <div ref={monitorRef} className={`relative flex ${wallFullscreen ? "h-screen w-screen" : "h-full w-full"} min-h-0 flex-col overflow-hidden bg-page`}>
+    <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-page">
       {/* ---------------- Top: navigator + monitoring ---------------- */}
       <div className="flex min-h-0 flex-1">
+        <div className={cameraWorkspaceFullscreen ? "hidden" : "flex"}>
         <VehicleChannelSidebar
           vehicles={vehicles}
           selected={picked}
@@ -210,11 +199,15 @@ export default function VideoMonitorPage() {
           collapsed={sidebarCollapsed}
           onToggleCollapsed={() => setSidebarCollapsed((c) => !c)}
         />
+        </div>
 
         <section className="flex min-h-0 min-w-0 flex-1 flex-col">
           <VideoToolbar
             mode={wall.viewMode}
-            onMode={wall.setViewMode}
+            onMode={(nextMode) => {
+              if (nextMode === "map") setCameraWorkspaceFullscreen(false);
+              wall.setViewMode(nextMode);
+            }}
             layout={wall.layout}
             onLayout={wall.setLayout}
             quality={wall.quality}
@@ -233,8 +226,8 @@ export default function VideoMonitorPage() {
             }}
             onResetLayout={layout.reset}
             onSettings={() => setSettingsOpen(true)}
-            onFullscreen={toggleWallFullscreen}
-            fullscreen={wallFullscreen}
+            onFullscreen={toggleCameraWorkspaceFullscreen}
+            fullscreen={cameraWorkspaceFullscreen}
           />
 
           {/* Picked-camera hint */}
@@ -267,7 +260,7 @@ export default function VideoMonitorPage() {
               {showVideo && (
                 <div
                   className="flex h-full min-h-0 min-w-0 flex-col"
-                  style={showMap ? { width: `${layout.splitPct}%`, flex: "0 0 auto" } : { flex: "1 1 0%" }}
+                  style={showMap && !cameraWorkspaceFullscreen ? { width: `${layout.splitPct}%`, flex: "0 0 auto" } : { width: "100%", flex: "1 1 0%" }}
                 >
                   <VideoGrid
                     panels={wall.panels}
@@ -283,7 +276,7 @@ export default function VideoMonitorPage() {
                 </div>
               )}
 
-              {showVideo && showMap && (
+              {showVideo && showMap && !cameraWorkspaceFullscreen && (
                 <SplitHandle
                   orientation="vertical"
                   label="Resize camera and map areas"
@@ -296,7 +289,11 @@ export default function VideoMonitorPage() {
               )}
 
               {showMap && (
-                <div className="flex min-w-0 flex-1">
+                <div
+                  aria-hidden={cameraWorkspaceFullscreen}
+                  inert={cameraWorkspaceFullscreen}
+                  className={cameraWorkspaceFullscreen ? "pointer-events-none invisible absolute inset-0" : "flex min-w-0 flex-1"}
+                >
                   <VideoMap vehicles={vehicles} selectedPlate={focusedPlate} onSelect={handleMapSelect} fill />
                 </div>
               )}

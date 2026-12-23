@@ -144,8 +144,9 @@ export function VideoToolbar({
           <Settings />
         </ToolButton>
         <ToolButton
-          label={fullscreen ? "Exit fullscreen video wall" : "Enter fullscreen video wall"}
+          label={fullscreen ? "Exit camera workspace fullscreen" : "Expand camera workspace"}
           onClick={onFullscreen}
+          disabled={!videoVisible}
           className="hidden md:flex"
         >
           {fullscreen ? <Minimize2 /> : <Maximize2 />}
@@ -167,6 +168,7 @@ export function VideoToolbar({
         {/* Overflow for narrow viewports */}
         <OverflowMenu
           disabled={!hasPanels}
+          fullscreenDisabled={!videoVisible}
           audioOn={audioOn}
           onAudio={onAudio}
           onFullscreen={onFullscreen}
@@ -181,6 +183,7 @@ export function VideoToolbar({
 
 function OverflowMenu({
   disabled,
+  fullscreenDisabled,
   audioOn,
   onAudio,
   onFullscreen,
@@ -189,6 +192,7 @@ function OverflowMenu({
   onSnapshotAll,
 }: {
   disabled: boolean;
+  fullscreenDisabled: boolean;
   audioOn: boolean;
   onAudio: () => void;
   onFullscreen: () => void;
@@ -217,7 +221,7 @@ function OverflowMenu({
     { label: "Refresh streams", run: onRefresh, disabled },
     { label: audioOn ? "Mute all audio" : "Unmute all audio", run: onAudio, disabled },
     { label: "Snapshot all panels", run: onSnapshotAll, disabled },
-    { label: "Fullscreen first camera", run: onFullscreen, disabled },
+    { label: "Expand camera workspace", run: onFullscreen, disabled: fullscreenDisabled },
     { label: "Clear panels", run: onClearPanels, disabled, danger: true },
   ];
 
