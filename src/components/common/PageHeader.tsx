@@ -20,8 +20,8 @@ export function PageHeader({
         <BackButton />
         <div className="min-w-0">
           {breadcrumb && <p className={`font-medium text-navy-500 ${compact ? "text-[11px] leading-4" : "text-xs"}`}>{breadcrumb}</p>}
-          <h1 className={`font-semibold tracking-tight text-navy-900 ${compact ? "text-lg leading-5" : "text-xl leading-6"}`}>{title}</h1>
-          {subtitle && <p className={`font-normal text-navy-600 ${compact ? "text-xs leading-4" : "text-sm leading-5"}`}>{subtitle}</p>}
+          <h1 className={`font-semibold tracking-tight text-navy-900 ${compact ? "text-base leading-5" : "text-lg leading-6"}`}>{title}</h1>
+          {subtitle && <p className={`font-normal text-navy-600 ${compact ? "text-xs leading-4" : "text-[13px] leading-5"}`}>{subtitle}</p>}
         </div>
       </div>
       {actions && <div className={`flex flex-wrap items-center ${compact ? "gap-1.5" : "gap-2"}`}>{actions}</div>}

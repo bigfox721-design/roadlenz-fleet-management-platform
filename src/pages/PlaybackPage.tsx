@@ -494,7 +494,7 @@ export default function PlaybackPage() {
           <div className="w-[380px] rounded-lg border border-navy-200 bg-white shadow-xl" role="dialog" aria-label="Playback settings">
             <div className="flex items-center gap-2 border-b border-navy-200 px-3 py-2">
               <Info className="size-4 text-electric-600" />
-              <h3 className="text-lg font-semibold text-navy-900">Playback settings</h3>
+              <h3 className="text-sm font-semibold text-navy-900">Playback settings</h3>
             </div>
             <div className="space-y-2 px-3 py-2.5 text-xs">
               <SettingRow label="Vehicle" value={`${vehicle.plate} · ${vehicle.company}`} />
