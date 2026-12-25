@@ -20,9 +20,9 @@ export type VehicleTabValue = (typeof VEHICLE_TABS)[number]["value"];
 
 function KvGrid({ items }: { items: KV[] }) {
   return (
-    <dl className="grid grid-cols-4 gap-x-6 gap-y-2">
+    <dl className="grid grid-cols-4 gap-x-5 gap-y-1.5">
       {items.map((it) => (
-        <div key={it.label} className="min-w-0 border-b border-navy-100 pb-1.5">
+        <div key={it.label} className="min-w-0 border-b border-navy-100 pb-1">
           <dt className="text-[10px] font-semibold uppercase tracking-wide text-navy-500">{it.label}</dt>
           <dd className="truncate text-xs font-medium tabular-nums text-navy-900">{it.value}</dd>
         </div>

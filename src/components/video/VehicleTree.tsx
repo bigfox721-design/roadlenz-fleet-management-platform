@@ -142,7 +142,7 @@ export function VehicleTree({
                           {prof.capability === "no-video" && <VideoOff className="size-3 shrink-0 text-navy-400" />}
                           {prof.capability === "offline" && <VideoOff className="size-3 shrink-0 text-slate-400" />}
                         </span>
-                        <span className={cn("mt-px block truncate text-xs leading-4", STATUS_META[v.status].text)} title={vehicleStatusDisplay(v)}>
+                        <span className={cn("mt-px block whitespace-normal text-xs leading-4", STATUS_META[v.status].text)} title={vehicleStatusDisplay(v)}>
                           {vehicleStatusDisplay(v)}
                         </span>
                       </span>

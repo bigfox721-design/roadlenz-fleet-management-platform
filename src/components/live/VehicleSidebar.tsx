@@ -38,7 +38,7 @@ function VehicleRow({ vehicle, selected, onSelect }: { vehicle: Vehicle; selecte
         <span className={cn("block truncate text-xs font-semibold tracking-wide", selected ? "text-electric-700" : "text-navy-900")}>
           {vehicle.plate}
         </span>
-        <span className={cn("block truncate text-[10px]", meta.text)} title={vehicleStatusDisplay(vehicle)}>
+        <span className={cn("block whitespace-normal text-[10px] leading-[14px]", meta.text)} title={vehicleStatusDisplay(vehicle)}>
           {vehicleStatusDisplay(vehicle)}
         </span>
       </span>

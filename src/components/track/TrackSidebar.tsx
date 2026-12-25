@@ -31,7 +31,7 @@ function SelectedVehicleCard({ vehicle }: { vehicle: Vehicle }) {
             <span className="truncate text-[12px] font-bold text-navy-900">{vehicle.plate}</span>
             <StatusBadge status={vehicle.status} className="ml-auto h-4 gap-1 px-1 text-[10px]" />
           </div>
-          <p className={cn("truncate text-[11px]", STATUS_META[vehicle.status].text)} title={vehicleStatusDisplay(vehicle)}>
+          <p className={cn("whitespace-normal text-[11px] leading-4", STATUS_META[vehicle.status].text)} title={vehicleStatusDisplay(vehicle)}>
             {vehicleStatusDisplay(vehicle)}
           </p>
         </div>
@@ -193,7 +193,7 @@ export function TrackSidebar({ vehicles, selectedPlate, onSelect, collapsed, onT
                             <span className={cn("block truncate text-[12px] font-semibold", isSelected ? "text-electric-700" : "text-navy-900")}>
                               {v.plate}
                             </span>
-                            <span className={cn("block truncate text-[11px]", STATUS_META[v.status].text)} title={vehicleStatusDisplay(v)}>
+                            <span className={cn("block whitespace-normal text-[11px] leading-4", STATUS_META[v.status].text)} title={vehicleStatusDisplay(v)}>
                               {vehicleStatusDisplay(v)}
                             </span>
                           </span>
