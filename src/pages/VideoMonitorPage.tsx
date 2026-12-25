@@ -1,0 +1,404 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useFleet } from "@/context/FleetContext";
+import { videoProfile, type CameraId } from "@/data/videoCameras";
+import { useVideoWall } from "@/hooks/useVideoWall";
+import { VehicleChannelSidebar, type SelectedCamera } from "@/components/video/VehicleChannelSidebar";
+import { VideoGrid } from "@/components/video/VideoGrid";
+import { VideoToolbar } from "@/components/video/VideoToolbar";
+import { VideoMap } from "@/components/video/VideoMap";
+import { SplitHandle } from "@/components/video/SplitHandle";
+import { useVideoLayout } from "@/hooks/useVideoLayout";
+import { DEMO_MODE } from "@/data/videoStream";
+import { clearActivePanels, publishActivePanels } from "@/lib/panelActivity";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+
+/*
+ * VIDEO MONITOR
+ *
+ * Regions: navigator | (video wall + optional map), with the platform's own
+ * header and fixed status footer supplied by AppLayout.
+ *
+ * The three viewing modes change only which regions are rendered — panel
+ * assignments live in `useVideoWall`, which is not remounted on mode change, so
+ * switching Camera + Map -> Camera Only -> Map Only and back preserves every
+ * camera the operator placed.
+ */
+
+export default function VideoMonitorPage() {
+  const { vehicles, selectVehicle, selectedPlate } = useFleet();
+
+  const [picked, setPicked] = useState<SelectedCamera | null>(null);
+  /**
+   * THE selection. One list drives the navigator highlight, the map selection,
+   * the map selection and vehicle sidebar, so those views cannot disagree
+   * about which vehicle is being looked at.
+   */
+  const [selected, setSelected] = useState<string[]>([]);
+  const [audioOn, setAudioOn] = useState(true);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [cameraWorkspaceFullscreen, setCameraWorkspaceFullscreen] = useState(false);
+  const toggleCameraWorkspaceFullscreen = useCallback(() => {
+    setCameraWorkspaceFullscreen((active) => !active);
+  }, []);
+
+  /** Camera/map split remains draggable within the expanded workspace. */
+  const layout = useVideoLayout();
+  const splitAreaRef = useRef<HTMLDivElement>(null);
+
+  const byPlate = useMemo(() => new Map(vehicles.map((v) => [v.plate, v])), [vehicles]);
+
+  /** The one vehicle the map card follows when multiple vehicles are selected. */
+  const focusedPlate = selected[0] ?? null;
+
+  /* Selection actions: replace (single pick) or toggle (multi pick). */
+  const selectOne = useCallback((plate: string) => setSelected([plate]), []);
+  const toggleSelected = useCallback(
+    (plate: string) =>
+      setSelected((prev) => (prev.includes(plate) ? prev.filter((p) => p !== plate) : [...prev, plate])),
+    []
+  );
+  const setSelectedMany = useCallback((plates: string[], on: boolean) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      for (const p of plates) {
+        if (on) next.add(p);
+        else next.delete(p);
+      }
+      return [...next];
+    });
+  }, []);
+
+  /* Follow the shell's vehicle selection when it changes elsewhere in the app. */
+  useEffect(() => {
+    if (selectedPlate) setSelected((prev) => (prev.includes(selectedPlate) ? prev : [selectedPlate]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedPlate]);
+
+  const channelHealth = useCallback(
+    (plate: string, channel: CameraId) => {
+      const v = byPlate.get(plate);
+      if (!v) return "offline" as const;
+      if (v.status === "offline") return "offline" as const;
+      const c = videoProfile(v).channels.find((x) => x.id === channel);
+      if (!c) return "disconnected" as const;
+      return c.health;
+    },
+    [byPlate]
+  );
+
+  const wall = useVideoWall({ channelHealth });
+  const mode = wall.viewMode;
+
+  const onWall = useMemo(
+    () => new Set(wall.panels.filter((p) => p.assignment).map((p) => `${p.assignment!.plate}:${p.assignment!.channel}`)),
+    [wall.panels]
+  );
+
+  /* ---------------- assignment ---------------- */
+
+  const targetPanel = useCallback(
+    () =>
+      wall.panels[wall.activePanel]?.assignment === null
+        ? wall.activePanel
+        : wall.panels.find((p) => p.assignment === null)?.index ?? wall.activePanel,
+    [wall.panels, wall.activePanel]
+  );
+
+  const handleSelectCamera = useCallback(
+    (camera: SelectedCamera | null) => {
+      setPicked(camera);
+      if (!camera) return;
+      wall.assign(targetPanel(), { plate: camera.plate, channel: camera.channel });
+      /* A camera pick is a vehicle pick: keep the context in step. */
+      selectOne(camera.plate);
+    },
+    [wall, targetPanel]
+  );
+
+  /** Map click: makes that vehicle the selection and syncs the shell + panels. */
+  const handleMapSelect = useCallback(
+    (plate: string) => {
+      selectOne(plate);
+      selectVehicle(plate);
+    },
+    [selectOne, selectVehicle]
+  );
+
+  /* ---------------- toolbar actions ---------------- */
+
+  const handleSnapshotAll = useCallback(() => {
+    for (const p of wall.panels) if (p.assignment) wall.takeSnapshot(p.index);
+  }, [wall]);
+
+  const handleRefresh = useCallback(() => {
+    setRefreshing(true);
+    wall.refresh();
+    setTimeout(() => setRefreshing(false), 600);
+  }, [wall]);
+
+  const handleAudio = useCallback(() => {
+    setAudioOn((on) => {
+      wall.muteAll(on);
+      return !on;
+    });
+  }, [wall]);
+
+
+
+  /* ---------------- draggable split ---------------- */
+
+  /* ---------------- resizable splits ---------------- */
+
+  const dragCameraMap = useCallback(
+    (clientX: number) => {
+      const el = splitAreaRef.current;
+      if (el) layout.setSplitFromPointer(clientX, el.getBoundingClientRect());
+    },
+    [layout]
+  );
+
+  const nudgeCameraMap = useCallback(
+    (delta: number) => {
+      const el = splitAreaRef.current;
+      if (el) layout.nudgeSplit(delta, el.getBoundingClientRect().width);
+    },
+    [layout]
+  );
+
+
+
+  /* ---------------- derived ---------------- */
+
+  /* Keep the global footer's "Active Panels" figure truthful. */
+  useEffect(() => {
+    publishActivePanels(wall.activeCount);
+  }, [wall.activeCount]);
+  useEffect(() => () => clearActivePanels(), []);
+
+  const showVideo = mode !== "map";
+  const showMap = mode !== "camera";
+
+  return (
+    <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-page">
+      {/* ---------------- Top: navigator + monitoring ---------------- */}
+      <div className="flex min-h-0 flex-1">
+        <div className={cameraWorkspaceFullscreen ? "hidden" : "flex"}>
+        <VehicleChannelSidebar
+          vehicles={vehicles}
+          selected={picked}
+          onSelectCamera={handleSelectCamera}
+          onWall={onWall}
+          checked={new Set(selected)}
+          onToggleChecked={toggleSelected}
+          onSetChecked={setSelectedMany}
+          focusedPlate={focusedPlate}
+          onFocusVehicle={selectOne}
+          collapsed={sidebarCollapsed}
+          onToggleCollapsed={() => setSidebarCollapsed((c) => !c)}
+        />
+        </div>
+
+        <section className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <VideoToolbar
+            mode={wall.viewMode}
+            onMode={(nextMode) => {
+              if (nextMode === "map") setCameraWorkspaceFullscreen(false);
+              wall.setViewMode(nextMode);
+            }}
+            layout={wall.layout}
+            onLayout={wall.setLayout}
+            quality={wall.quality}
+            onQuality={wall.applyQuality}
+            activeCount={wall.activeCount}
+            onRefresh={handleRefresh}
+            refreshing={refreshing}
+            audioOn={audioOn}
+            onAudio={handleAudio}
+            onSnapshotAll={handleSnapshotAll}
+            onClearPanels={wall.clearAll}
+            onClearAll={() => {
+              wall.clearAll();
+              setSelected([]);
+              setPicked(null);
+            }}
+            onResetLayout={layout.reset}
+            onSettings={() => setSettingsOpen(true)}
+            onFullscreen={toggleCameraWorkspaceFullscreen}
+            fullscreen={cameraWorkspaceFullscreen}
+          />
+
+          {/* Picked-camera hint */}
+          {showVideo && picked && (
+            <div className="flex h-6 shrink-0 items-center gap-1.5 border-b border-electric-100 bg-electric-50 px-2 text-xs text-electric-800">
+              <span className="font-semibold">Picked:</span>
+              <span className="rounded-sm bg-white px-1 font-semibold tabular-nums">{picked.plate}</span>
+              <span className="rounded-sm bg-white px-1 font-semibold">{picked.channel}</span>
+              <span className="text-electric-700/80">
+                {onWall.has(`${picked.plate}:${picked.channel}`) ? "already on the wall" : "assigned to the next free panel"}
+              </span>
+              <button
+                type="button"
+                onClick={() => wall.assign(targetPanel(), { plate: picked.plate, channel: picked.channel })}
+                className="ml-auto rounded-sm border border-electric-300 bg-white px-1.5 py-px font-semibold text-electric-700 hover:bg-electric-50"
+              >
+                Assign to active panel
+              </button>
+              <button type="button" onClick={() => setPicked(null)} className="text-electric-600 hover:text-electric-800">
+                clear
+              </button>
+            </div>
+          )}
+
+          {/* The workspace fills all remaining height beneath the toolbar. */}
+          <div
+            ref={splitAreaRef}
+            className="relative flex min-h-0 min-w-0 flex-1"
+          >
+              {showVideo && (
+                <div
+                  className="flex h-full min-h-0 min-w-0 flex-col"
+                  style={showMap && !cameraWorkspaceFullscreen ? { width: `${layout.splitPct}%`, flex: "0 0 auto" } : { width: "100%", flex: "1 1 0%" }}
+                >
+                  <VideoGrid
+                    panels={wall.panels}
+                    layout={wall.layout}
+                    quality={wall.quality}
+                    vehiclesByPlate={byPlate}
+                    activePanel={wall.activePanel}
+                    onActivate={wall.setActivePanel}
+                    onTogglePlay={wall.togglePlay}
+                    onToggleMute={wall.toggleMute}
+                    onSnapshot={wall.takeSnapshot}
+                  />
+                </div>
+              )}
+
+              {showVideo && showMap && !cameraWorkspaceFullscreen && (
+                <SplitHandle
+                  orientation="vertical"
+                  label="Resize camera and map areas"
+                  onDrag={dragCameraMap}
+                  onNudge={nudgeCameraMap}
+                  valueNow={Math.round(layout.splitPct)}
+                  valueMin={42}
+                  valueMax={86}
+                />
+              )}
+
+              {showMap && (
+                <div
+                  aria-hidden={cameraWorkspaceFullscreen}
+                  inert={cameraWorkspaceFullscreen}
+                  className={cameraWorkspaceFullscreen ? "pointer-events-none invisible absolute inset-0" : "flex min-w-0 flex-1"}
+                >
+                  <VideoMap vehicles={vehicles} selectedPlate={focusedPlate} onSelect={handleMapSelect} fill />
+                </div>
+              )}
+          </div>
+        </section>
+      </div>
+
+      {/* ---------------- Grid shrink confirmation ---------------- */}
+      <Dialog open={wall.pendingLayout !== null} onOpenChange={(o) => !o && wall.cancelLayout()}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Reduce the video grid?</DialogTitle>
+            <DialogDescription>
+              Panels beyond {wall.pendingLayout} hold camera assignments.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="px-4 py-3 text-xs leading-4 text-navy-700">
+            <p className="rounded-md border border-orange-200 bg-orange-50 px-2 py-1.5 text-xs text-orange-800">
+              Switching to {wall.pendingLayout} panels will remove the camera{" "}
+              {(() => {
+                const lost = wall.panels
+                  .slice(wall.pendingLayout ?? 0)
+                  .filter((p) => p.assignment)
+                  .map((p) => p.index + 1);
+                return lost.length === 1 ? `assigned to panel ${lost[0]}` : `assignments in panels ${lost.join(", ")}`;
+              })()}
+              . This cannot be undone.
+            </p>
+          </div>
+          <div className="flex justify-end gap-1.5 border-t border-navy-100 px-4 py-2">
+            <Button variant="outline" size="sm" onClick={wall.cancelLayout} aria-label="Keep current layout">
+              Keep layout
+            </Button>
+            <Button variant="danger" size="sm" onClick={wall.confirmLayout} aria-label="Confirm grid reduction">
+              Reduce grid
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* ---------------- Settings ---------------- */}
+      <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Video settings</DialogTitle>
+            <DialogDescription>Applies to every open panel.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2.5 px-4 py-3 text-xs text-navy-700">
+            <Row label="Viewing mode">
+              <span className="font-semibold">
+                {wall.viewMode === "camera" ? "Camera Only" : wall.viewMode === "map" ? "Map Only" : "Camera + Map"}
+              </span>
+            </Row>
+            <Row label="Stream mode">
+              <span className="font-semibold">{wall.quality === "main" ? "Main Stream" : "Sub Stream"}</span>
+            </Row>
+            <Row label="Stream source">
+              <span className="font-semibold text-orange-700">
+                {DEMO_MODE ? "None — demonstration mode" : "Gateway connected"}
+              </span>
+            </Row>
+            <Row label="Active panels">
+              <span className="font-semibold tabular-nums">
+                {wall.activeCount} of {wall.layout}
+              </span>
+            </Row>
+            <Row label="Recording">
+              <span className="font-semibold text-navy-500">Not available — no recording service</span>
+            </Row>
+            <Row label="Microphone">
+              <span className="font-semibold text-navy-500">Not available — no capture path</span>
+            </Row>
+            <p className="rounded-md border border-navy-200 bg-navy-50 px-2 py-1.5 text-xs leading-4 text-navy-600">
+              No MDVR gateway is connected, so panels show simulated placeholders rather than footage. Stream URLs are
+              issued per session by the backend once RTSP/HLS/WebRTC publishing is configured.
+            </p>
+          </div>
+          <div className="flex justify-end gap-1.5 border-t border-navy-100 px-4 py-2">
+            <Button variant="outline" size="sm" onClick={() => setSettingsOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => {
+                setSettingsOpen(false);
+                wall.refresh();
+              }}
+            >
+              Apply &amp; reconnect
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+
+    </div>
+  );
+}
+
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-2 border-b border-navy-100 pb-1.5">
+      <span className="text-navy-500">{label}</span>
+      {children}
+    </div>
+  );
+}

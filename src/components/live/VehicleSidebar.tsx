@@ -4,8 +4,11 @@ import { useFleet } from "@/context/FleetContext";
 import { COMPANIES } from "@/data/vehicles";
 import { filterVehicles } from "@/lib/fleet";
 import { STATUS_META } from "@/lib/status";
+import { vehicleStatusDisplay } from "@/lib/vehicleStatusDisplay";
 import type { CompanyName, StatusFilter, Vehicle } from "@/types/fleet";
 import { cn } from "@/utils/cn";
+import { fmtLocalTime } from "@/lib/format";
+import { BackButton } from "@/components/common/BackButton";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
@@ -35,8 +38,8 @@ function VehicleRow({ vehicle, selected, onSelect }: { vehicle: Vehicle; selecte
         <span className={cn("block truncate text-xs font-semibold tracking-wide", selected ? "text-electric-700" : "text-navy-900")}>
           {vehicle.plate}
         </span>
-        <span className="block truncate text-[10px] text-navy-500">
-          {vehicle.location} · {vehicle.type}
+        <span className={cn("block whitespace-normal text-[10px] leading-[14px]", meta.text)} title={vehicleStatusDisplay(vehicle)}>
+          {vehicleStatusDisplay(vehicle)}
         </span>
       </span>
       <span className="flex shrink-0 flex-col items-end gap-0.5">
@@ -78,16 +81,19 @@ export function VehicleSidebar() {
     <aside className="flex h-full w-[250px] shrink-0 flex-col border-r border-navy-200 bg-white">
       {/* Heading */}
       <div className="border-b border-navy-100 px-3 pb-2.5 pt-3">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-sm font-semibold text-navy-900">Live Fleet</h2>
-            <p className="text-[11px] text-navy-500">
-              {filtered.length} of {vehicles.length} vehicles shown
-            </p>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <BackButton fallbackTo="/dashboard" />
+            <div className="min-w-0">
+              <h2 className="text-base font-semibold text-navy-900">Live Fleet</h2>
+              <p className="text-[11px] text-navy-500">
+                {filtered.length} of {vehicles.length} vehicles shown
+              </p>
+            </div>
           </div>
-          <div className="flex items-center gap-1.5 text-[10px] font-medium text-navy-500" title={`Feed updated ${lastUpdated.toLocaleTimeString()}`}>
+          <div className="flex items-center gap-1.5 text-[10px] font-medium text-navy-500" title={`Feed updated ${fmtLocalTime(lastUpdated, true)}`}>
             <RefreshCw className="size-3 text-st-online" />
-            <span className="tabular-nums">{lastUpdated.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>
+            <span className="tabular-nums">{fmtLocalTime(lastUpdated, true)}</span>
           </div>
         </div>
 

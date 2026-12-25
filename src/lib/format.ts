@@ -1,54 +1,69 @@
-const IST = "Asia/Kolkata";
+import { loadPreferences, localeForLanguage } from "@/context/PreferencesContext";
 
 const upperMeridiem = (s: string) => s.replace(/\b(am|pm)\b/i, (m) => m.toUpperCase());
+const dateLocaleSettings = () => {
+  const preferences = loadPreferences();
+  return { preferences, locale: localeForLanguage(preferences.language) };
+};
+const hour12For = (timeFormat: string) => timeFormat !== "24-hour";
 
-/** 1,234 (Indian grouping) */
-export const fmtInt = (n: number) => n.toLocaleString("en-IN", { maximumFractionDigits: 0 });
+/** Locale-aware numbers use the currently saved language preference. */
+export const fmtInt = (n: number) => n.toLocaleString(dateLocaleSettings().locale, { maximumFractionDigits: 0 });
 
-export const fmtDec = (n: number, digits = 1) =>
-  n.toLocaleString("en-IN", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+export const fmtDec = (n: number, digits = 1) => {
+  const { locale } = dateLocaleSettings();
+  return n.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+};
 
-/** "23 Nov 2026, 11:24 AM" */
+function formattedDate(date: Date, dateFormat: string, locale: string, timeZone: string) {
+  const options: Intl.DateTimeFormatOptions = dateFormat === "YYYY-MM-DD"
+    ? { year: "numeric", month: "2-digit", day: "2-digit" }
+    : dateFormat === "DD/MM/YYYY" || dateFormat === "MM/DD/YYYY"
+      ? { year: "numeric", month: "2-digit", day: "2-digit" }
+      : { year: "numeric", month: "short", day: "2-digit" };
+  const parts = Object.fromEntries(new Intl.DateTimeFormat(locale, { ...options, timeZone }).formatToParts(date).map(part => [part.type, part.value]));
+  if (dateFormat === "YYYY-MM-DD") return `${parts.year}-${parts.month}-${parts.day}`;
+  if (dateFormat === "MM/DD/YYYY") return `${parts.month}/${parts.day}/${parts.year}`;
+  if (dateFormat === "DD/MM/YYYY") return `${parts.day}/${parts.month}/${parts.year}`;
+  return `${parts.day} ${parts.month} ${parts.year}`;
+}
+function formattedTime(date: Date, locale: string, timeZone: string, timeFormat: string, seconds = false) {
+  return upperMeridiem(new Intl.DateTimeFormat(locale, { timeZone, hour: "2-digit", minute: "2-digit", ...(seconds ? { second: "2-digit" as const } : {}), hour12: hour12For(timeFormat) }).format(date));
+}
+
+export function fmtLocalTime(date: Date, seconds = false): string {
+  const { preferences, locale } = dateLocaleSettings();
+  return formattedTime(date, locale, preferences.timezone, preferences.timeFormat, seconds);
+}
+
+export function fmtLocalDate(date: Date): string {
+  const { preferences, locale } = dateLocaleSettings();
+  return formattedDate(date, preferences.dateFormat, locale, preferences.timezone);
+}
+
+/** Locale, timezone and date/time format aware timestamp. */
 export function fmtDateTime(iso: string): string {
-  return upperMeridiem(
-    new Date(iso).toLocaleString("en-GB", {
-      timeZone: IST,
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true,
-    })
-  );
+  const { preferences, locale } = dateLocaleSettings();
+  const date = new Date(iso);
+  return `${formattedDate(date, preferences.dateFormat, locale, preferences.timezone)}, ${formattedTime(date, locale, preferences.timezone, preferences.timeFormat)}`;
 }
 
-/** "11:24 AM" */
+/** Locale and timezone aware time. */
 export function fmtTime(iso: string): string {
-  return upperMeridiem(
-    new Date(iso).toLocaleString("en-GB", { timeZone: IST, hour: "2-digit", minute: "2-digit", hour12: true })
-  );
+  const { preferences, locale } = dateLocaleSettings();
+  return formattedTime(new Date(iso), locale, preferences.timezone, preferences.timeFormat);
 }
 
-/** "11:24" (24h, for chart axes) */
+/** Locale and timezone aware chart time. */
 export function fmtHm(iso: string): string {
-  return new Date(iso).toLocaleTimeString("en-GB", { timeZone: IST, hour: "2-digit", minute: "2-digit", hour12: false });
+  const { preferences, locale } = dateLocaleSettings();
+  return formattedTime(new Date(iso), locale, preferences.timezone, preferences.timeFormat);
 }
 
-/** "23 Nov 2026, 11:24:08 AM" */
+/** Locale and timezone aware clock timestamp. */
 export function fmtClock(d: Date): string {
-  return upperMeridiem(
-    d.toLocaleString("en-GB", {
-      timeZone: IST,
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: true,
-    })
-  );
+  const { preferences, locale } = dateLocaleSettings();
+  return `${formattedDate(d, preferences.dateFormat, locale, preferences.timezone)}, ${formattedTime(d, locale, preferences.timezone, preferences.timeFormat, true)}`;
 }
 
 export function fmtTimeAgo(iso: string, nowMs: number): string {

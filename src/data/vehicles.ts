@@ -153,6 +153,19 @@ const SPECIAL_VEHICLES: SpecialVehicle[] = [
   },
 ];
 
+const SAMPLE_PLATE_STATUSES: { plate: string; status: VehicleStatus }[] = [
+  { plate: "TN01AY4369", status: "offline" },
+  { plate: "TN01CK3292", status: "online" },
+  { plate: "TN01ZM2454", status: "offline" },
+  { plate: "TN02YV2274", status: "parked" },
+  { plate: "TN05CW1992", status: "offline" },
+  { plate: "TN05CY6098", status: "online" },
+  { plate: "TN21WM4351", status: "online" },
+  { plate: "TN09MK0673", status: "driving" },
+  { plate: "TN14DM2560", status: "offline" },
+  { plate: "TN13JR8449", status: "driving" },
+];
+
 function buildVehicles(): Vehicle[] {
   const rand = mulberry32(20261123);
   const pick = <T,>(arr: readonly T[]): T => arr[Math.floor(rand() * arr.length)];
@@ -174,7 +187,10 @@ function buildVehicles(): Vehicle[] {
     if (idx >= 0) plates[idx] = sp.plate;
   }
 
-  const used = new Set<string>(SPECIAL_VEHICLES.map((s) => s.plate));
+  const used = new Set<string>([
+    ...SPECIAL_VEHICLES.map((s) => s.plate),
+    ...SAMPLE_PLATE_STATUSES.map((sample) => sample.plate),
+  ]);
   const RTO = ["01", "02", "04", "05", "06", "07", "09", "10", "11", "12", "13", "14", "15", "16", "18", "19", "20", "21", "22"];
   const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
   const letter = () => LETTERS[Math.floor(rand() * LETTERS.length)];
@@ -187,6 +203,21 @@ function buildVehicles(): Vehicle[] {
     } while (used.has(plate));
     used.add(plate);
     plates[i] = plate;
+  }
+
+  // Stable named sample registrations for the three vehicle-list demos.
+  // Keep each slot's original status, company and coordinates unchanged.
+  const sampleSlots = new Set<number>();
+  for (const sample of SAMPLE_PLATE_STATUSES) {
+    const slotIndex = slots.findIndex((slot, i) =>
+      slot.status === sample.status &&
+      !sampleSlots.has(i) &&
+      !SPECIAL_VEHICLES.some((special) => special.plate === plates[i])
+    );
+    if (slotIndex >= 0) {
+      plates[slotIndex] = sample.plate;
+      sampleSlots.add(slotIndex);
+    }
   }
 
   return slots.map((slot, i) => {

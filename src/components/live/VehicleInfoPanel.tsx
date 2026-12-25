@@ -53,7 +53,7 @@ export function VehicleInfoPanel({ vehicle: v, collapsed, onToggleCollapsed, onS
   }
 
   return (
-    <div className="flex h-[188px] shrink-0 flex-col border-t border-navy-200 bg-white">
+    <div className="flex h-[156px] shrink-0 flex-col border-t border-navy-200 bg-white">
       <Tabs defaultValue="overview" className="flex min-h-0 flex-1 flex-col">
         {/* Tab row: horizontally arranged tabs with the panel collapse control */}
         <div className="flex h-9 shrink-0 items-center justify-between border-b border-navy-100 px-3">
@@ -80,7 +80,7 @@ export function VehicleInfoPanel({ vehicle: v, collapsed, onToggleCollapsed, onS
           <TabsContent
             key={t.value}
             value={t.value}
-            className="scroll-thin min-h-0 flex-1 overflow-y-auto px-3 py-2.5 focus-visible:outline-none"
+            className="scroll-thin min-h-0 flex-1 overflow-y-auto px-3 py-1.5 focus-visible:outline-none"
           >
             <VehicleTabBody tab={t.value} vehicle={v} onPlayMedia={onPlayMedia} />
           </TabsContent>

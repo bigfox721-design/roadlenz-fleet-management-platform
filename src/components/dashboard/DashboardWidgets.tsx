@@ -137,7 +137,7 @@ export function StatusDoughnut({
             </>
           ) : (
             <>
-              <span className="text-[22px] font-semibold leading-6 tabular-nums text-navy-900">{counts.total}</span>
+              <span className="text-xl font-semibold leading-6 tabular-nums text-navy-900">{counts.total}</span>
               <span className="text-[11px] text-navy-500">Total Vehicles</span>
             </>
           )}
