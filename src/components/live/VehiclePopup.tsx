@@ -1,19 +1,14 @@
 import type { ReactNode } from "react";
 import {
   Camera,
-  Clock,
+  Clock3,
   Compass,
-  Crosshair,
   Fuel,
   Gauge,
-  History,
   MapPin,
-  PlayCircle,
   Power,
   Satellite,
-  Send,
   Signal,
-  Video,
   Truck,
   X,
   type LucideIcon,
@@ -22,14 +17,9 @@ import { compass, fmtDateTime, fmtDec } from "@/lib/format";
 import type { Vehicle } from "@/types/fleet";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { TruckThumbnail } from "@/components/common/TruckThumbnail";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/utils/cn";
 
-/**
- * Compact floating card shown on the map for the selected vehicle.
- * Every value comes from the same `Vehicle` record the rest of the workspace
- * uses; the actions reuse the existing page handlers.
- */
+/** Compact selected-vehicle information card displayed over the Live Fleet map. */
 export interface VehiclePopupProps {
   vehicle: Vehicle;
   trackOn: boolean;
@@ -42,56 +32,78 @@ export interface VehiclePopupProps {
   onSendCommand: () => void;
 }
 
-function MetaCell({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
+function InfoCell({
+  icon: Icon,
+  label,
+  children,
+  className,
+}: {
+  icon: LucideIcon;
+  label: string;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <div className="grid min-w-0 grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-center gap-x-1.5 py-0.5 text-[10px] leading-[14px]">
-      <span className="flex min-w-0 items-center gap-1 whitespace-nowrap text-navy-500">
-        <Icon aria-hidden="true" className="size-3 shrink-0" />
+    <div className={cn("flex min-w-0 flex-col justify-center gap-1 px-2.5 py-2", className)}>
+      <div className="flex min-w-0 items-center gap-1.5 text-[11px] font-medium leading-4 text-navy-500">
+        <Icon aria-hidden="true" className="size-3.5 shrink-0 text-navy-700" />
         <span className="truncate">{label}</span>
-      </span>
-      <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] font-medium tabular-nums text-navy-800">{children}</span>
+      </div>
+      <div className="min-w-0 break-words text-[12px] font-semibold leading-4 tabular-nums text-navy-900">
+        {children}
+      </div>
     </div>
   );
 }
 
-function StatCell({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
-  return (
-    <div className="flex min-w-0 items-center gap-1.5 px-1.5 py-1">
-      <Icon aria-hidden="true" className="size-3 shrink-0 text-navy-500" />
-      <span className="min-w-0 truncate text-[9px] font-medium text-navy-500">{label}</span>
-      <span className="ml-auto min-w-0 whitespace-normal text-right [overflow-wrap:anywhere] text-[10px] font-semibold text-navy-900">{children}</span>
-    </div>
-  );
-}
+const STATUS_VALUE: Record<Vehicle["status"], string> = {
+  online: "Online",
+  driving: "Driving",
+  parked: "Parked",
+  offline: "Offline",
+  alarm: "Alarm",
+};
 
-export function VehiclePopup({
-  vehicle: v,
-  trackOn,
-  historyOn,
-  onClose,
-  onLiveVideo,
-  onPlayback,
-  onToggleTrack,
-  onToggleHistory,
-  onSendCommand,
-}: VehiclePopupProps) {
+export function VehiclePopup({ vehicle: v, onClose }: VehiclePopupProps) {
+  const statusTone = {
+    online: "text-emerald-700",
+    driving: "text-blue-700",
+    parked: "text-amber-700",
+    offline: "text-navy-600",
+    alarm: "text-red-700",
+  }[v.status];
+
+  const cells = [
+    { icon: Truck, label: "Type", value: v.type },
+    { icon: MapPin, label: "Location", value: `${v.location}, Chennai` },
+    { icon: Gauge, label: "Speed", value: `${Math.round(v.speed)} km/h` },
+    { icon: Compass, label: "Direction", value: `${v.heading}° ${compass(v.heading)}` },
+    { icon: Clock3, label: "Fix Time", value: fmtDateTime(v.gpsTime) },
+    { icon: Signal, label: "Status", value: <span className={statusTone}>{STATUS_VALUE[v.status]}</span> },
+    { icon: Gauge, label: "Odometer", value: `${fmtDec(v.odometer)} km` },
+    { icon: Camera, label: "Camera", value: v.cameras.join(" | ") || "—" },
+    { icon: Power, label: "Ignition", value: <span className={v.ignition ? "text-emerald-700" : "text-navy-600"}>{v.ignition ? "ON" : "OFF"}</span> },
+    { icon: Satellite, label: "Satellites", value: v.satellites },
+    { icon: Fuel, label: "Fuel", value: `${v.fuel}%` },
+    { icon: Signal, label: "GSM", value: <span className={v.gsm === "Strong" ? "text-emerald-700" : "text-navy-900"}>{v.gsm}</span> },
+  ];
+
   return (
     <div
-      className="pointer-events-auto relative flex w-[min(330px,calc(100cqw-24px))] min-w-0 flex-col overflow-hidden rounded-md border border-navy-200 bg-white shadow-[0_5px_16px_-6px_rgba(11,31,58,0.28)]"
+      className="pointer-events-auto relative flex w-[min(440px,calc(100cqw-24px))] min-w-0 flex-col overflow-hidden rounded-lg border border-navy-200 bg-white shadow-[0_8px_24px_-8px_rgba(7,20,38,0.38)]"
       role="dialog"
       aria-label={`Vehicle information for ${v.plate}`}
     >
-      {/* Header: image · registration · status · close */}
-      <div className="flex items-center gap-1.5 px-2 py-1.5">
-        <div className="h-8 w-11 shrink-0 overflow-hidden rounded border border-navy-200 bg-navy-50">
+      <header className="flex min-w-0 items-center gap-2.5 bg-navy-900 px-3 py-2.5 text-white">
+        <div className="size-12 shrink-0 overflow-hidden rounded-md border border-white/20 bg-white">
           <TruckThumbnail className="size-full" />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <span className="min-w-0 truncate text-[13px] font-bold leading-4 tracking-tight text-navy-900">{v.plate}</span>
-            <StatusBadge status={v.status} />
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="truncate text-[15px] font-semibold leading-5 tracking-tight">{v.plate}</span>
+            <StatusBadge status={v.status} className="h-[21px] border-white/20 bg-white/10 text-white [&>span]:bg-current" />
           </div>
-          <p className="truncate text-[9px] leading-3 text-navy-800">
+          <p className="mt-0.5 truncate text-[11px] leading-4 text-white/80">
             {v.type} · {v.company} · Driver: {v.driver}
           </p>
         </div>
@@ -100,92 +112,25 @@ export function VehiclePopup({
           onClick={onClose}
           aria-label="Close vehicle information"
           title="Close"
-          className="-mr-1 -mt-1 shrink-0 rounded p-1 text-navy-500 transition-colors hover:bg-navy-100 hover:text-navy-900"
+          className="-mr-1 -mt-1 shrink-0 rounded p-1.5 text-white/90 transition-colors hover:bg-white/10 hover:text-white"
         >
-          <X className="size-4" />
+          <X className="size-5" />
         </button>
-      </div>
+      </header>
 
-      {/* Location · GPS time · speed · heading */}
-      <div className="grid grid-cols-2 gap-x-2 gap-y-0 px-2 pb-1">
-        <MetaCell icon={Truck} label="Type">{v.type}</MetaCell>
-        <MetaCell icon={MapPin} label="Location">{v.location}, Chennai</MetaCell>
-        <MetaCell icon={Clock} label="Fix Time">{fmtDateTime(v.gpsTime)}</MetaCell>
-        <MetaCell icon={Gauge} label="Speed">{Math.round(v.speed)} km/h</MetaCell>
-        <MetaCell icon={Signal} label="Status"><StatusBadge status={v.status} /></MetaCell>
-        <MetaCell icon={Compass} label="Heading">{v.heading}° {compass(v.heading)}</MetaCell>
-      </div>
-
-      {/* Ignition · satellites · GSM · fuel */}
-      <div className="grid grid-cols-2 divide-x divide-y divide-navy-100 border-y border-navy-100 bg-navy-50/40">
-        <StatCell icon={Power} label="Ignition">
-          <span className={v.ignition ? "text-green-700" : "text-navy-500"}>{v.ignition ? "ON" : "OFF"}</span>
-        </StatCell>
-        <StatCell icon={Satellite} label="Satellites">
-          {v.satellites}
-        </StatCell>
-        <StatCell icon={Signal} label="GSM">
-          <span
-            className={cn(
-              v.gsm === "Strong" && "text-green-700",
-              v.gsm === "Weak" && "text-orange-600",
-              v.gsm === "None" && "text-navy-500"
-            )}
+      <div className="grid grid-cols-4 divide-x divide-y divide-navy-200 bg-white">
+        {cells.map(({ icon, label, value }, index) => (
+          <InfoCell
+            key={label}
+            icon={icon}
+            label={label}
+            className={index % 4 === 3 ? "border-r-0" : ""}
           >
-            {v.gsm}
-          </span>
-        </StatCell>
-        <StatCell icon={Fuel} label="Fuel">
-          {v.fuel}%
-        </StatCell>
+            {value}
+          </InfoCell>
+        ))}
       </div>
 
-      {/* Odometer · camera */}
-      <div className="grid grid-cols-2 divide-x divide-navy-100 border-b border-navy-100">
-        <StatCell icon={Gauge} label="Odometer">
-          {fmtDec(v.odometer)} km
-        </StatCell>
-        <StatCell icon={Camera} label="Camera">
-          {v.cameras.join(" | ")}
-        </StatCell>
-      </div>
-
-      {/* Existing vehicle actions */}
-      <div className="flex items-center gap-1 px-1.5 py-1.5">
-        <Button size="icon" aria-label="Live Video" title="Live Video" onClick={onLiveVideo} className="size-7 shrink-0 p-0">
-          <Video className="size-4" />
-        </Button>
-        <Button size="icon" variant="secondary" aria-label="Playback" title="Playback" onClick={onPlayback} className="size-7 shrink-0 p-0">
-          <PlayCircle className="size-4" />
-        </Button>
-        <Button
-          size="icon"
-          variant={trackOn ? "default" : "outline"}
-          onClick={onToggleTrack}
-          aria-label={trackOn ? "Stop tracking vehicle" : "Track Vehicle"}
-          title={trackOn ? "Stop tracking vehicle" : "Track Vehicle"}
-          aria-pressed={trackOn}
-          className="size-7 shrink-0 p-0"
-        >
-          <Crosshair className="size-4" />
-        </Button>
-        <Button
-          size="icon"
-          variant={historyOn ? "default" : "outline"}
-          onClick={onToggleHistory}
-          aria-label="Location history"
-          title="Location history"
-          aria-pressed={historyOn}
-          className="size-7 shrink-0 p-0"
-        >
-          <History className="size-4" />
-        </Button>
-        <Button size="icon" variant="secondary" aria-label="Send Command" title="Send Command" onClick={onSendCommand} className="size-7 shrink-0 p-0">
-          <Send className="size-4" />
-        </Button>
-      </div>
-
-      {/* Map pointer */}
       <span
         aria-hidden="true"
         className="absolute -bottom-[6px] left-1/2 size-3 -translate-x-1/2 rotate-45 border-b border-r border-navy-200 bg-white"
